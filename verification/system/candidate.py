@@ -5,6 +5,8 @@ import csv
 import hashlib
 import json
 import math
+import os
+from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,8 +32,20 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def check_inputs(inputs, expected=()):
-    current = {Path(p).resolve(): value for p, value in inputs.items()}
+def replay_path(path, *, original, penzai):
+    """Relocate a recorded path without reading or altering the original checkout."""
+    path = Path(os.path.normpath(path))
+    host = original.parent / "penzai"
+    if path.is_relative_to(original):
+        return ROOT / path.relative_to(original)
+    if path.is_relative_to(host):
+        return penzai / path.relative_to(host)
+    return path
+
+
+def check_inputs(inputs, expected=(), *, locate=Path):
+    current = {locate(p).resolve(): value for p, value in inputs.items()}
+    require(len(current) == len(inputs), "Ambiguous evidence paths")
     require(
         current and all(p.resolve() in current for p in expected),
         "Missing evidence inputs",
@@ -65,7 +79,7 @@ def margins(report):
     return worst
 
 
-def return_review(channel, evidence):
+def return_review(channel, evidence, *, locate=Path):
     """Keep the raw screen visible even when reset-only launch paths qualify."""
     if channel["raw_all_paths_passed"] is True:
         return
@@ -90,10 +104,27 @@ def return_review(channel, evidence):
             evidence / "gates/reset/stop/stop.json",
             *(evidence / f"formal/return_release_{task}/PASS" for task in ("prove", "cover")),
         ],
+        locate=locate,
     )
 
 
-def verify(build, layout, evidence, penzai):
+def verify(build, layout, evidence, penzai, *, replay=False):
+    signoff = read(layout / "signoff/signoff-report.json")
+    locate = Path
+    host_base = penzai
+    if replay:
+        # The archived build keeps its path relative to the silicon repository.
+        # Resolve the Vivado manifest in its original directory structure first.
+        odb = Path(signoff["odb"])
+        local = (layout.resolve() / "chip_top.odb").relative_to(ROOT)
+        require(
+            odb.is_absolute() and odb.parts[-len(local.parts):] == local.parts,
+            "Recorded layout does not match the selected build",
+        )
+        original = odb.parents[len(local.parts) - 1]
+        locate = partial(replay_path, original=original, penzai=penzai)
+        host_base = original.parent / "penzai"
+    check = partial(check_inputs, locate=locate)
     views = {
         k: sha(layout / f"chip_top.{ext}")
         for k, ext in (
@@ -159,14 +190,13 @@ def verify(build, layout, evidence, penzai):
     ):
         run = read(evidence / "gates" / name / "run.json")
         if name in ("bridge", "rev3-bridge"):
-            check_inputs(run["bridge_sha256"])
+            check(run["bridge_sha256"])
         require(
             run["status"] == "PASS"
             and run["netlist_sha256"] == views["pnl"]
             and run["tests_passed"] == tests,
             f"Gate test failed or stale: {name}",
         )
-    signoff = read(layout / "signoff/signoff-report.json")
     worst = margins(signoff)
     phase = read(layout / "phase-gates/phase-gates.json")
     require(
@@ -179,7 +209,7 @@ def verify(build, layout, evidence, penzai):
         layout / "chip_top.sdc",
         *(layout / "signoff/spef" / f"{rc}.spef" for rc in ("min", "nom", "max")),
     ]
-    check_inputs(signoff["inputs"], [*timing, layout / "chip_top.def"])
+    check(signoff["inputs"], [*timing, layout / "chip_top.def"])
     require(
         len(phase["inputs"]) > len(timing)
         and phase["inputs"]
@@ -187,7 +217,7 @@ def verify(build, layout, evidence, penzai):
         "STA and clock-gate models or parasitics differ",
     )
     for tag in ("odb", "def"):
-        require(sha(Path(signoff[tag])) == views[tag], "Unrelated STA input")
+        require(sha(locate(signoff[tag])) == views[tag], "Unrelated STA input")
     fanout = read(layout / "fanout/fanout.json")
     pads = read(layout / "pad-load/pad-load.json")
     require(
@@ -196,13 +226,21 @@ def verify(build, layout, evidence, penzai):
     )
     host = read(evidence / "link/bridge-review.json")
     channel = read(evidence / "link/polling.json")
-    return_review(channel, evidence)
+    return_review(channel, evidence, locate=locate)
     link = evidence / "link"
     reset = evidence / "reset"
     db = layout / "chip_top.odb"
     gds_file = build / "backend-final/final/gds/chip_top.gds"
-    check_inputs(read(link / "inputs.json"), [db, gds_file])
-    check_inputs(
+    inputs = read(link / "inputs.json")
+    # A fresh board extraction replaces the live geometry. A saved replay can
+    # use its own copy, still checked against the original manifest digest.
+    snapshot = link / "native.json"
+    if replay and snapshot.is_file():
+        recorded = str(original / "build/boards/geometry/native.json")
+        require(recorded in inputs, "Missing recorded board geometry")
+        inputs[snapshot] = inputs.pop(recorded)
+    check(inputs, [db, gds_file])
+    check(
         channel["inputs"],
         [
             link / "bridge-review.json",
@@ -210,6 +248,7 @@ def verify(build, layout, evidence, penzai):
             link / "bridge-steady-paths.json",
         ],
     )
+    host["route"] = locate(host["route"])
     check_host_route(host)
     sources = Path(host["route"]) / "source_files.tsv"
     require(
@@ -218,13 +257,13 @@ def verify(build, layout, evidence, penzai):
     )
     with sources.open() as f:
         files = {
-            penzai / "fpga/build" / r["path"]: r["sha256"]
+            host_base / "fpga/build" / r["path"]: r["sha256"]
             for r in csv.DictReader(f, delimiter="\t")
         }
     require(len(files) == host["export"]["checked_sources"], "Incomplete FPGA sources")
-    check_inputs(files)
+    check(files)
     stop = read(evidence / "gates/reset/stop/stop.json")
-    check_inputs(stop["inputs"])
+    check(stop["inputs"])
     require(
         read(evidence / "pad/flat-results.json")["gds_sha256"] == gds,
         "Stale pad extraction",
@@ -232,11 +271,11 @@ def verify(build, layout, evidence, penzai):
     routed = read(reset / "summary.json")
     release = read(reset / "as-routed/reset.json")
     assertion = read(reset / "as-routed/controlled-assertion.json")
-    check_inputs(routed["inputs"], [db, gds_file])
-    check_inputs(
+    check(routed["inputs"], [db, gds_file])
+    check(
         release["inputs"], [db, reset / "summary.json", link / "bridge-review.json"]
     )
-    check_inputs(
+    check(
         assertion["inputs"],
         [reset / "as-routed/reset.json", evidence / "gates/reset/stop/stop.json"],
     )
@@ -300,32 +339,42 @@ def verify(build, layout, evidence, penzai):
         "fpga/bridge/kr260_asic_bridge_top.v",
         "fpga/bridge/axi_asic_bridge.sv",
     ]
-    return dict(
-        scope="Engineering checks only. Review power, package limits, controlled reset, precheck and the assigned shuttle ID separately.",
-        views=views,
-        gds=gds,
-        rtl=rtl,
-        penzai={p: sha(penzai / p) for p in source_files},
-        host=host["route_sha256"],
-        timing=worst,
-        return_stagger=eq["return_stagger"],
-        raw_all_paths_passed=channel["raw_all_paths_passed"],
-        controlled_release=channel["controlled_release"],
-        link_ns=channel["ns"],
-        reset_ns=reset_ns,
-        checks=checks,
-    )
+    return {
+        "scope": "Engineering checks only. Review power, package limits, controlled reset, precheck and the assigned shuttle ID separately.",
+        "views": views,
+        "gds": gds,
+        "rtl": rtl,
+        "penzai": {p: sha(penzai / p) for p in source_files},
+        "host": host["route_sha256"],
+        "timing": worst,
+        "return_stagger": eq["return_stagger"],
+        "raw_all_paths_passed": channel["raw_all_paths_passed"],
+        "controlled_release": channel["controlled_release"],
+        "link_ns": channel["ns"],
+        "reset_ns": reset_ns,
+        "checks": checks,
+    }
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     for name in ("build", "layout", "evidence", "penzai"):
         ap.add_argument("--" + name, type=Path, required=True)
+    ap.add_argument(
+        "--replay",
+        action="store_true",
+        help="Recheck moved evidence against the saved report without writing files",
+    )
     args = ap.parse_args()
     out = args.evidence / "candidate.json"
-    out.unlink(missing_ok=True)
-    report = verify(args.build, args.layout, args.evidence, args.penzai)
-    out.write_text(json.dumps(report, indent=2) + "\n")
+    if not args.replay:
+        out.unlink(missing_ok=True)
+    report = verify(args.build, args.layout, args.evidence, args.penzai, replay=args.replay)
+    if args.replay:
+        require(report == read(out), "Replay differs from the saved engineering report")
+        print("Reproduced the saved engineering report")
+    else:
+        out.write_text(json.dumps(report, indent=2) + "\n")
     failed = [k for k, v in report["checks"].items() if v is not True]
     print("Engineering report", out)
     if failed:

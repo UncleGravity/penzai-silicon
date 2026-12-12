@@ -4,7 +4,15 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from verification.system.candidate import CORNERS, check_inputs, margins, return_review, sha
+from verification.system.candidate import (
+    CORNERS,
+    ROOT,
+    check_inputs,
+    margins,
+    replay_path,
+    return_review,
+    sha,
+)
 
 
 class CandidateTests(unittest.TestCase):
@@ -58,3 +66,22 @@ class CandidateTests(unittest.TestCase):
             view.write_bytes(b"two")
             with self.assertRaises(ValueError):
                 check_inputs(hashes, [view])
+
+    def test_archived_input_paths_and_hashes(self):
+        with TemporaryDirectory() as folder:
+            host = Path(folder)
+            original = Path("/original/chip")
+
+            def locate(path):
+                return replay_path(path, original=original, penzai=host)
+
+            fpga = original.parent / "penzai/fpga/build"
+            self.assertEqual(locate(fpga / "../../../chip/hardware/a.sv"), ROOT / "hardware/a.sv")
+            self.assertEqual(locate("/original/chip-other/file"), Path("/original/chip-other/file"))
+            path = host / "driver.cpp"
+            path.write_bytes(b"driver")
+            hashes = {"/original/penzai/driver.cpp": sha(path)}
+            check_inputs(hashes, [path], locate=locate)
+            path.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "File changed"):
+                check_inputs(hashes, [path], locate=locate)

@@ -42,8 +42,9 @@ for interruptions during traffic on the routed chip.
 ## Check software reset on a routed Penzai bridge
 
 Use [matching Penzai and penzai-silicon checkouts](../../../docs/workspace.md#pair-the-hardware-and-runtime).
-The Penzai Vivado scripts for this bridge expect the hardware checkout in a
-sibling directory named `waferspace`. The local simulations accept `penzai-silicon`.
+Keep the repositories side by side as `penzai/` and `penzai-silicon/` for
+Vivado staging. For an older routed image, use its matching source archive
+and the [read-only replay](../../../verification/README.md#recheck-a-relocated-layout).
 
 In a fresh directory on the Vivado machine, run [stop_paths.tcl](stop_paths.tcl)
 from Windows Command Prompt. It reads the completed checkpoint without changing it.

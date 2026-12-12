@@ -70,3 +70,20 @@ describe what passed and which electrical assumptions still need a bench check.
 - [system](system) checks agreement across implementations. [benchmarks](benchmarks) replay optional captured workloads. Store model weights and audio outside Git.
 - [physical](physical) checks the actual filled layout. [electrical](electrical) contains transistor and distributed-network studies. Domain assumptions belong with each test.
 - [silicon](silicon) uses the same client for simulation and eventual bench work.
+
+## Recheck a relocated layout
+
+The saved reports name the original checkout. For a local copy of the Mask 05 engineering run, keep the directory structure under `build/` and `artifacts/`. Use the matching archived Penzai sources so the FPGA build script hashes agree. In the physical shell, run the following from the repository root.
+
+```sh
+base=artifacts/releases/lean-dec9
+(cd "$base" && shasum -a 256 -c SHA256SUMS)
+host=$(mktemp -d)
+tar -xzf "$base/penzai.tar.gz" -C "$host"
+chip=build/asic/profile2-lean-18519922-mask05
+python3 -B verification/system/candidate.py --replay --build "$chip" \
+  --layout "$chip/candidate" --penzai "$host" \
+  --evidence build/verification/lean-18519922-mask05
+```
+
+Replay reads the original location from the timing report, maps the two source roots in memory, checks file hashes and compares the result with the saved `candidate.json`. If the review contains `link/native.json`, replay verifies that saved PCB extraction against the recorded digest. This lets `make pcb-sim` refresh the live geometry independently. Replay leaves the report untouched. A new route or FPGA image needs its own review.

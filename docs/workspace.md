@@ -25,7 +25,7 @@ Put the two directories next to each other as `penzai/` and `penzai-silicon/`. T
 nix develop .#core --command make check-silu-host silicon-test PENZAI="$PWD/../penzai"
 ```
 
-For a standalone Penzai CMake build, explicitly select this repository. From the Penzai directory, run
+Penzai locates a sibling named `penzai-silicon` automatically. The CMake example sets the path explicitly so you can also use it with a differently named checkout. From the Penzai directory, run
 
 ```sh
 cmake -S . -B build/quick -DPENZAI_WITH_VERILATOR=ON \
@@ -35,7 +35,7 @@ ctest --test-dir build/quick -R asic_wire --output-on-failure
 ./build/quick/penzai_bench --backend asic-sim --format q2 --m 1 --n 16 --k 64
 ```
 
-The CMake variable retains its original spelling. The optional Vivado bridge scripts in the reviewed runtime expect the hardware checkout at `../waferspace`. Use a separate checkout at that path for those scripts if needed. Follow the [KR260 instructions](../hardware/targets/kr260-host/README.md) and [board precautions](../hardware/boards/bringup.md) before connecting hardware.
+The CMake option keeps its original spelling for compatibility. The Vivado bridge scripts use the same sibling layout in Penzai commit `ac67ccf`. Follow the [KR260 instructions](../hardware/targets/kr260-host/README.md) and [board precautions](../hardware/boards/bringup.md) before connecting hardware.
 
 ## What lives outside Git
 
