@@ -1,0 +1,33 @@
+{
+  "upstream": "https://github.com/wafer-space/chip-on-board-wire-bonded-pcbs",
+  "commit": "5cb466897372ac6c9df03142287858c1c8b1c9a7",
+  "license": "Apache-2.0; see LICENSE",
+  "files": [
+    {
+      "file": "CONN-SMD_70P-P0.40_HCTL_HC-PBB40C-70DP-0.4V-02.kicad_mod",
+      "sha256": "cd46c09a485f68c251cd789560b6f8155f53e5c991434ee5aaa2265ef5b7a72b",
+      "source": "lib/WaferSpace.pretty/CONN-SMD_70P-P0.40_HCTL_HC-PBB40C-70DP-0.4V-02.kicad_mod"
+    },
+    {
+      "file": "LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "source": "LICENSE"
+    },
+    {
+      "file": "cob-geometry.json",
+      "sha256": "37ff1b7477efb5b7bbf3fead479cc6119bf3d8ba773e99d717784aee5ee95d14",
+      "source": "Native-verified Run 2 geometry at the pinned commit, with independently preserved original interface geometry for compatibility validation."
+    }
+  ],
+  "reviewed_date": "2026-10-28",
+  "board_source": {
+    "path": "run-2/1x0p5-cob/mezzanine-1x0p5.kicad_pcb",
+    "bytes": 950073,
+    "sha256": "c3507da7e8d3a11dedd90dfe76a22be25fd35968575a52ee7a6b13b8373516fe"
+  },
+  "schematic_source": {
+    "path": "run-2/1x0p5-cob/mezzanine-1x0p5.kicad_sch",
+    "bytes": 140067,
+    "sha256": "002df1ed07483b2e83c7843e23be7db6a299850658fbdc1d0552270d547424ba"
+  }
+}

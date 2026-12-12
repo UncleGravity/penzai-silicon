@@ -1,0 +1,75 @@
+{
+  "retrieved_at_utc": "2026-10-13T01:49:09.284316+00:00",
+  "boardstore_commit": "40fad97cf36f3d856c6759d83c2390de1566ffa7",
+  "mirror_commit": "79ed44513899a0d98da476ff614ed311e55f31dc",
+  "sources": [
+    {
+      "id": "kr260-board.xml",
+      "url": "https://raw.githubusercontent.com/Xilinx/XilinxBoardStore/40fad97cf36f3d856c6759d83c2390de1566ffa7/boards/Xilinx/kr260_carrier/1.0/board.xml",
+      "sha256": "b8521a94de0e9354b9e756160b0d1ce8e13029b7519fca580f2f2ee1fee3dca3",
+      "bytes": 100591,
+      "note": "AMD official BoardStore, Rev A02"
+    },
+    {
+      "id": "k26-pins.xml",
+      "url": "https://raw.githubusercontent.com/Xilinx/XilinxBoardStore/40fad97cf36f3d856c6759d83c2390de1566ffa7/boards/Xilinx/kr260_som/1.1/part0_pins.xml",
+      "sha256": "32b1e09ef4af127b16aa3071c5b033df9767d1d1a2d5762da5b38d9ad2564971",
+      "bytes": 21611,
+      "note": "AMD official BoardStore"
+    },
+    {
+      "id": "pmods.png",
+      "url": "https://raw.githubusercontent.com/fabioc9675/KRIA_Starter_Guide/79ed44513899a0d98da476ff614ed311e55f31dc/Tutorial/T04_Images/pmods.png",
+      "sha256": "feca1addaeef67ab01d6a385636c25659ebbf9b10f26c99dd0ca0897d9d571f2",
+      "bytes": 74898,
+      "note": "Schematic excerpt, third-party mirror; drawing revision not visible"
+    },
+    {
+      "id": "rpi_con.png",
+      "url": "https://raw.githubusercontent.com/fabioc9675/KRIA_Starter_Guide/79ed44513899a0d98da476ff614ed311e55f31dc/Tutorial/T04_Images/rpi_con.png",
+      "sha256": "7a1a2c18ef77265cfc8a7df12d1f4d1e809f902c4da04c7581785af9e7d649be",
+      "bytes": 95002,
+      "note": "Schematic excerpt, third-party mirror; drawing revision not visible"
+    },
+    {
+      "id": "Kria_K26_SOM_Rev1.xdc",
+      "url": "https://raw.githubusercontent.com/fabioc9675/KRIA_Starter_Guide/79ed44513899a0d98da476ff614ed311e55f31dc/Xilinx_Prjs/docs/Kria_K26_SOM_Rev1.xdc",
+      "sha256": "270c600bd650123018c3886be618876e5d9a95159bf649dacdf8fca7e0fe9998",
+      "bytes": 72755,
+      "note": "AMD-authored SOM XDC on third-party mirror; official download requires AMD login"
+    }
+  ],
+  "online_sources": [
+    {
+      "url": "https://docs.amd.com/r/en-US/ds987-k26-som/SOM240_2-Connector-Pinout",
+      "revision": "1.6",
+      "date": "2026-03-25"
+    },
+    {
+      "url": "https://docs.amd.com/r/en-US/ds987-k26-som/SOM240_1-Connector-Pinout",
+      "revision": "1.6",
+      "date": "2026-03-25"
+    },
+    {
+      "url": "https://docs.amd.com/r/en-US/ds987-k26-som/HDIO-HDA-HDB-and-HDC-Banks",
+      "revision": "1.6",
+      "date": "2026-03-25"
+    }
+  ],
+  "failed_downloads": [
+    {
+      "id": "ds987-k26-som.pdf",
+      "url": "https://www.amd.com/content/dam/xilinx/support/documents/data_sheets/ds987-k26-som.pdf",
+      "error": "[Errno 60] Operation timed out",
+      "note": "AMD official PDF, revision must be read from content"
+    }
+  ],
+  "local_host_audits": [
+    {
+      "path": "kr260-host-audit-2026-10-14.json",
+      "date": "2026-10-14",
+      "sha256": "f38abab9470944ecf4dc2c53b8b00a777c39b7087143650d2228fa0531961d56",
+      "scope": "Read-only physical-host identity and exposed runtime state; not a carrier schematic revision or power sequencing verification."
+    }
+  ]
+}

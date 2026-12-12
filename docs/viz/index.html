@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside Shohin · Penzai Silicon</title>
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="data.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body>
+  <header>
+    <a class="wordmark" href="#die" aria-label="Shohin home">
+      <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+        <path fill="currentColor" d="M8 2h26l-6 6H10v4h16l6 6v9l-7 7H1l6-6h17v-5H9l-7-7V8Z"/>
+        <path fill="#faf8f2" d="M10 16h14l3 3H13Z"/>
+      </svg>Shohin
+    </a>
+    <nav aria-label="Explore the chip">
+      <a href="#die"><span>01</span> Die</a>
+      <a href="#compute"><span>02</span> Compute</a>
+      <a href="#link"><span>03</span> Link</a>
+    </nav>
+    <a class="source" href="../../model/example.py">Python example ↗</a>
+  </header>
+
+  <noscript>This guide needs JavaScript. The <a href="../architecture.md">text walkthrough</a> explains the same example.</noscript>
+  <main>
+    <section id="die" aria-labelledby="die-title">
+      <div class="intro">
+        <h1 id="die-title">Inside the chip</h1>
+        <p>Shohin multiplies small pieces of a neural network layer. Four memory banks hold everything it needs for one piece, called a tile.</p>
+      </div>
+      <div class="spread">
+        <figure>
+          <div class="die">
+            <img src="../diagrams/shohin.webp" width="2360" height="1519" alt="The laid-out chip. Four groups of teal SRAM blocks sit inside a ring of gold bond pads.">
+            <div id="overlays"></div>
+          </div>
+          <figcaption><span id="size"></span><span>GF180MCU · Layout render</span></figcaption>
+        </figure>
+        <div class="side">
+          <div class="eyebrow">On-chip memory<span>16 KiB</span></div>
+          <h2>Pick a bank</h2>
+          <p>Each group of four teal blocks stores 4 KiB. Select one on the die or in the list.</p>
+          <div id="banks" class="list"></div>
+          <p id="purpose" aria-live="polite"></p>
+          <a class="next" href="#compute">Follow one output <span>→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="compute" aria-labelledby="compute-title" hidden>
+      <div class="intro">
+        <h1 id="compute-title">One tile, 16 outputs</h1>
+        <p>Each of 16 parallel circuits, called lanes, reads the same 64 inputs with its own weights. Choose an output to see what its lane adds, skips or subtracts.</p>
+      </div>
+      <div class="spread">
+        <figure>
+          <div class="stage">
+            <div class="eyebrow">Output by lane<span>FP32</span></div>
+            <div id="lanes" aria-label="Output lanes"></div>
+            <div class="key"><span id="weightTitle"></span><span><b>+ </b>Add &nbsp; · Skip &nbsp; <i>− </i>Subtract</span></div>
+            <div id="terms"></div>
+          </div>
+          <figcaption><span>64 inputs × 16 columns</span><span>Ternary weights</span></figcaption>
+        </figure>
+        <div class="side">
+          <div class="eyebrow">Shared scaler<span>Bank 3</span></div>
+          <div id="calculation" aria-live="polite"></div>
+          <p>Every 32 inputs produce an integer sum. The scaler multiplies by the input and weight scales, then adds the two contributions.</p>
+          <a class="next" href="#link">Trace the transfers <span>→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="link" aria-labelledby="link-title" hidden>
+      <div class="intro">
+        <h1 id="link-title">Across the wire</h1>
+        <p>The KR260 FPGA sends a word at a time and gets a byte back. Select a command to inspect the actual header for this tile.</p>
+      </div>
+      <div class="spread">
+        <figure>
+          <div class="stage">
+            <div class="bus"><strong>KR260</strong><div><span>32 bits →</span><span>← 8 bits</span></div><strong>Shohin</strong></div>
+            <div class="eyebrow">Command sequence<span id="clock"></span></div>
+            <div id="commands" class="list"></div>
+          </div>
+          <figcaption><span>Successful transfer</span><span>Body sizes exclude framing</span></figcaption>
+        </figure>
+        <div class="side">
+          <div class="eyebrow">V3 command<span id="step"></span></div>
+          <div id="packet" aria-live="polite"></div>
+          <a class="next" href="#die">Back to the die <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>Penzai Silicon <span class="sep">/</span> Architecture guide</span>
+    <span><a href="../architecture.md">Walkthrough</a> <a href="../spec/fp32-block-matmul.md">Command format</a> <a href="../project-status.md">Engineering limits</a></span>
+  </footer>
+</body>
+</html>

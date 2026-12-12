@@ -1,0 +1,199 @@
+{
+  "decision": "HOLD",
+  "revision": "Profile 2 Rev 3",
+  "date": "2026-12-07",
+  "clock_ns": {
+    "period": 40,
+    "high": 23
+  },
+  "tools": {
+    "librelane": "d6d652bb63ce6623bced2d0af418b4969e2da1d3",
+    "pdk": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+    "precheck": "1.8.2",
+    "flake_lock_sha256": "a3d29b7c355857ef6200fae45fae6b5c2e7cb6eae985fb29e545b4268dd0723d"
+  },
+  "precheck": {
+    "stages": 17,
+    "placeholder_only": true,
+    "id": "00000001",
+    "test_output_sha256": "637aaf6a65a3d3ad9398efe0807178177d5b35faf678cd7ed4092980539c5a26"
+  },
+  "engineering": {
+    "scope": "Engineering checks only. Review power, package limits, controlled reset, precheck and the assigned shuttle ID separately.",
+    "views": {
+      "odb": "75649cc5fb8edb3123f0bddfccf520da1cd02f50c34fa075a367019be7c4041b",
+      "def": "a606d35089443212a7752365410cdbb86ce89f32378d885debf0ab8cd35bf5c8",
+      "nl": "f03193929d3e9350efcd9974b0efae401d1e328c8147542b8733ce423a484769",
+      "pnl": "99c083e68924b64077cafa23b45052d76201a1d34be807c2286c2adbc43ec369",
+      "sdc": "a59395c6fb116718276f3645337ac58bade246b097fa80555077d2ee32cfa3a9"
+    },
+    "gds": "a6ed45b8c2621355be0974f2a7b7a0194a696a0b03afbedcb515aa4bc24919a2",
+    "rtl": {
+      "hardware/ip/accelerator/core/fp32_weight_unpack.sv": "125cfe9d5dd1b500c72415ab72e6cbde135b85d96237cbd891f9fd5200fc728c",
+      "hardware/ip/accelerator/core/fp32_block_scaler.sv": "a221d09dafaf1e25e50ce845a863a434aab924a7662233a46270e074b49e37d0",
+      "hardware/ip/accelerator/core/fp32_epilogue.sv": "f9441ede1ae935f81c30ba45e39f2989b152ec40de910f907596c770ddae56b6",
+      "hardware/ip/accelerator/core/fp32_matmul_engine.sv": "6eaf6ae6242b7c4197ff3b8848c401ecf659d12f978f66d4f67f4ae7c9fc403c",
+      "hardware/ip/accelerator/core/fp32_memory_controller.sv": "7fc2a56557bbf4421179e10ec972c076bb89cb71b15c6d0468ab0612730b5895",
+      "hardware/ip/accelerator/platform/link_frontend.sv": "1ffc5783a2fd26f6659be91f59955775785004bbb5ce7db41b7da46fb9389967",
+      "hardware/ip/accelerator/platform/fp32_bank_arbiter.sv": "3c5c00c80bccc5139f6285816493a634990368df3755fbfced037433fc1904ed",
+      "hardware/ip/accelerator/platform/matmul_scratchpad.sv": "97c38c0f44f3af29f9ce750f277b590caec4bb2937054353285f9d8b5979a029",
+      "hardware/ip/accelerator/platform/fp32_matmul_endpoint.sv": "7cc2522778e248ff881d0156b613d54567044e00fddfc63bce40b68de44b01b1",
+      "hardware/targets/gf180-asic/rtl/chip_top.sv": "227adf8f5d17f8563a867900fed8c4efbc4bd12b52d373a224d65d957746007f",
+      "hardware/targets/gf180-asic/rtl/chip_core.sv": "bb63eb5d9744fcfa67800837dfdfbd9f5e19521b1cecbc0f8a661a4ece3b72b6",
+      "hardware/targets/gf180-asic/rtl/platform/chip_config.svh": "7bfd667d23c8b363e7d73a091d2c97db467f16cd569d7b88d41c3082a9fd531e"
+    },
+    "penzai": {
+      "runtime/core/packing.cpp": "6af25d98f2e58188138db04c9d419e53950a2abd3880f632a3904d70c717d60d",
+      "runtime/drivers/asic_kr260.cpp": "34da8e9b23cb94863bc6a449bdb85faf676a43d8eef1ee6806cac395f9b1b51a",
+      "fpga/bridge/kr260_asic_bridge_top.v": "12b3fa0b36fa02950d2148de6b4a2dffd8333cf5b20fd08c7fb671bca95f4fb1",
+      "fpga/bridge/axi_asic_bridge.sv": "3b2250984cb38471b069667600e32796213773a1aa86aaf1cf63bbf7505f4ec2"
+    },
+    "host": {
+      "host.ibs": "54ae23c1254045a7004c3bba095c1cad6c7eb9ac866876af41a76c86cb093085",
+      "routed.dcp": "ebf2544cd31773657545b2a850a247fcf3ee1363f28b5b5074a3bf43888e6e60",
+      "shifted.rpt": "79b67e9389d98a23ee2f21f8a74773c26867ede1030852e894c778b409fc61f2",
+      "sampler-timing.tsv": "cf353f0d106e4f6c9fb79283a0a5c186a43623dcd0ed39368880f69a9d73b1b4",
+      "penzai-asic-bridge-f100.bit": "a620f9122ae1d420445d3094817348f8f0d09e93db017ce238b2d7214349f41b",
+      "penzai-asic-bridge-f100.xsa": "8bd69e38b592367ad8fe70c61aaf5eeeb4b144cb4069c582aa15c0419bb80540",
+      "penzai-asic-bridge-f100.bit.bin": "2da925e52fd9c3ed46c478b707ddb22c2be925864fd92e735e3f8f96a355de1e",
+      "io.rpt": "0d3ed76ae49f771c9af2d1de1fc822ae5c49d685dd61131ed83cb82fb94dc802",
+      "datasheet.rpt": "3e8f9f8728a130f7c207b4b05b0a4d3c0231fce1a1e94b031cafe0d1460ea054",
+      "irq-guard.tsv": "664b6956695a5696de9e57974b54a7262d9ec7a6d41bda07d2b8a73136ec79c4"
+    },
+    "timing": {
+      "setup_slack_ns": 6.1576629,
+      "hold_slack_ns": 0.0857359
+    },
+    "link_ns": {
+      "adjusted": {
+        "forward": {
+          "setup": 1.8181724622723046,
+          "hold": 6.459437894469548
+        },
+        "returns": {
+          "setup": 0.6991332813326805,
+          "hold": 6.325702551862772
+        }
+      },
+      "steady": {
+        "forward": {
+          "setup": 1.8181724622723046,
+          "hold": 6.459437894469548
+        },
+        "returns": {
+          "setup": 6.161247469635923,
+          "hold": 6.325703028862772
+        }
+      }
+    },
+    "reset_ns": {
+      "last_hold_ns": 8.817340432253019,
+      "next_setup_ns": 67.32708368772124,
+      "release_setup_ns": 12.358465381843194,
+      "release_hold_ns": 7.946533269686802
+    },
+    "checks": {
+      "pad_controls": true,
+      "clock_stop": true,
+      "reset_channel": false,
+      "controlled_reset": true,
+      "host_clock": true,
+      "timing": true,
+      "native": true,
+      "internal": true,
+      "clock_gates": true,
+      "fanout": true,
+      "pad_slew": false,
+      "strict": false
+    }
+  },
+  "physical": {
+    "backend_steps": 19,
+    "direct_raw_property_mismatches": 12,
+    "direct_oriented_lvs": {
+      "devices": 35898,
+      "nets": 34851
+    },
+    "supply_pin_checks": 306176,
+    "grounded_fill_screen_ns": {
+      "setup_slack_ns": 6.129941,
+      "hold_slack_ns": 0.0855294
+    }
+  },
+  "electrical_screens": {
+    "scope": "Estimated package and rail models. No transient rating or lifetime waiver.",
+    "read_d31_min_relative_to_local_ground_V": -0.41149154570084473,
+    "read_below_minus_300mV_ns": 0.5445270916262572,
+    "read_pulsed_core_io_V": [
+      2.967474599313086,
+      3.632052197788156
+    ],
+    "warm_reset_io_V": [
+      3.0890416338926316,
+      3.816580193154461
+    ],
+    "sram_trace_min_V": 3.013103261596987,
+    "sram_max_estimated_Q_pf": 0.23152961229232316,
+    "reset_channel": "REVIEW",
+    "output_pad_limit_ns": 1,
+    "outputs_affected": 11
+  },
+  "prototype": {
+    "boards": {
+      "motherboard": {
+        "board_sha256": "0e124654b724751719a22fc919d0f347afa1cb84b9e433eb779f64b8f088d781",
+        "endpoint_sha256": "0733cf455c56b9e646991d8c32b9c16b181207558b12e4340f71ddab46fd0544",
+        "components": 185,
+        "nets": 262,
+        "drc": 0,
+        "opens": 0,
+        "parity": 0
+      },
+      "ecp5-module": {
+        "board_sha256": "0459b6d44902e33d122d1246ea40833f69eaaf609102f9da01e9106af52bea80",
+        "endpoint_sha256": "1423d0df2e81d3a5166076df49382edecde970c2433268972551a232d7b67ecc",
+        "components": 133,
+        "nets": 278,
+        "drc": 0,
+        "opens": 0,
+        "parity": 0
+      }
+    },
+    "ecp5": "PACKED_DECODE_ROUNDTRIP_VERIFIED_NOT_BENCH_VALIDATED",
+    "ecp5_bit_sha256": "e0359d1af5984b8e70272eccab31252032b7f67a3281373826ef67891973b4cc",
+    "kr260_existing_route_sources_verified": 11
+  },
+  "evidence_sha256": {
+    "boards/checks/summary.json": "751a20ac128c98a0b1c358becc8c9430db1c38f10bd696d4f0154705a38d527b",
+    "boards/geometry/compare.json": "bf57c3214649af913cde57b8bd0fade9017756d806043731639ca196056d14a0",
+    "candidate.json": "9c1e46cc72ea0bdc8b1bf157676150e8e4d5caf247fe4f8291048cda55d0cf8f",
+    "ecp-final/pack-review.json": "bfcce2be855f4ea90c43137047517a1cf29664262736aefb79ec26607679d878",
+    "fill/comparison.json": "f950db13074fe190d1e3db0770c8467d3e7c42f3c3afdf100f555fb98b11ffab",
+    "gates/bridge/run.json": "1179f99a507025e8812a45a9064d8bb504fda44e261459a0704f38728fc4b578",
+    "gates/equivalence/summary.json": "87c72ca7f1566370d58417bd0cc7109d32aeb69895c6979c2f69087387f3e36b",
+    "gates/fp32-rev3-gate-array2/run.json": "bb4a8341fa000ced86146d27d479869f74a69b521dc169c5a05200468df5fcdd",
+    "gates/fp32-rev3-gate-array4/run.json": "584e09ae1588a1b1e7381cc354a0bd6b52c0bf06d71decd8107f1171699af1a0",
+    "gates/fp32-rev3-gate-array8/run.json": "e0a63d8f38fce4cb93c6183e56373ddba58ef6228caf2fc87fb29c7fd554d010",
+    "gates/fp32-rev3-gate-chip/run.json": "5abeb79f103cb54c0edbf22fffbb0aa374627d06ccf98a208499555e1eec1edd",
+    "gates/reset/stop/stop.json": "429865353d0799774bcccccdf468236ab73014ab3c010959064d72936709c596",
+    "io/README.md": "738a109dc49df2d11c977b9737e32b0969b98483b13b46a4d726d27689db03f9",
+    "io/final-read-low/summary.json": "8e2e81ac19185544d648a97c44d5a0a37550537d02190f6db7bef0c9ad00e903",
+    "io/final-warm-hdr/summary.json": "a8c6331e93a7a854cc352495f82817080a2b49a6fc827779ae7df7efdb2f6a09",
+    "link/bridge-review.json": "4b16e8820d00acd8ca65efdd80dc403354a1a9723b984bbe4c356c80fa9bfbac",
+    "link/inputs.json": "2b6df9c74af6b919917a905da5912a2d4e885def84dda22ee7c665ea8d5c6116",
+    "link/polling.json": "aa0246debd4b37321901811d864e5996feda483581e0da96debef26ca2b99997",
+    "physical/backend.json": "9aa90f891b5730b34bea8be97eae12e51019379d6978fe8b87a9d64a75f58572",
+    "physical/extraction.json": "8f378d2a6f2c6eede3fdf7c6e3a68602332371b332c180d25d7aab7d6208fcaf",
+    "power/final/q8-readback-high/final-read-low-hdr-pulse-0/summary.json": "b8e54f282d272df24d742b4b9cf2db1ba8a397015b5709d33befdfe748633a0b",
+    "power/final/review.md": "568c8fcb010555244e24754267938c320a7ba597faf072f2b719d8f6aa00a837",
+    "power/final/source-window.json": "864e25bc4e3fd2efabc3a71bd539b31661176cbe20c5a72aac5d5165b176915a",
+    "power/final/summary.json": "0637a72b87bc054a636ac750a708706373ff25e18cbc298135615664804f8a6b",
+    "precheck.log": "ec9f1cec4777260aba3aac065644c29c89c2c7b84bd30337a29e46b7d10bebc0",
+    "reset/as-routed/controlled-assertion.json": "ac13940be68c41444dfda45751093e49beaa76c3aff635a685b47aab13527aab",
+    "reset/as-routed/reset.json": "1442a3a378a043f8966fdc8948fb3ec420eac859191660989405c9a9233a4818",
+    "reset/sensitivity-R41.2.json": "5fe8731da422f16982c5bc630d6ae50684a1207a55838a02ba3aa8eb2d88aa75",
+    "reset/summary.json": "8f21f21d1d1cdd60b919d9ab774313aac3a4f32fa353ce6bfc700e5893023044",
+    "sram/verified.json": "32eb75b844cfdb1fff1d5ec6744d0a65c4837de398b12ff48f6a3eaf298e6de8",
+    "startup/verified.json": "0ce264c8b40f8e69ec6b8bea262b7e2c1ae9d4e9377a71c27a5dfe6d6f12c64d"
+  }
+}

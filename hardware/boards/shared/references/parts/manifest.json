@@ -1,0 +1,54 @@
+{
+  "reviewed_on": "2026-10-24",
+  "files": [
+    {
+      "file": "Murata-DFE201210U.pdf",
+      "sha256": "57671e8cecb19c5fc0fe48a78947ee29aa4970f4b5c5e6868cd00f5e2b4eabfb",
+      "url": "https://www.murata.com/~/media/webrenewal/products/inductor/chip/tokoproducts/wirewoundmetalalloychiptype/m_dfe201210u.ashx?la=en",
+      "notes": {
+        "url": "https://www.murata.com/~/media/webrenewal/products/inductor/chip/tokoproducts/wirewoundmetalalloychiptype/m_dfe201210u.ashx?la=en",
+        "saved_file": "Murata-DFE201210U.pdf",
+        "sha256": "57671e8cecb19c5fc0fe48a78947ee29aa4970f4b5c5e6868cd00f5e2b4eabfb"
+      }
+    },
+    {
+      "file": "NKK_MSN_SlidesNonillum_DP.pdf",
+      "sha256": "3760def0def44e6579111ba8de47555023731125680cd0c227e4821572bee58a",
+      "url": "https://www.nkkswitches.com/pdf/MSN_SlidesNonillum_DP.pdf"
+    },
+    {
+      "file": "../../footprints/models/J_Wurth_WR-BHD_61204021621.step",
+      "sha256": "86bae13a5fdf90c4ee633f6414067af128ba86cbc037ec7bf15a282749531b28",
+      "url": "https://raw.githubusercontent.com/WurthElektronik/KiCad-Library/ddb5a9ea669b907f009f764b245e39d32ac15bd1/3dmodels/Connector_THT_Wurth.3dshapes/J_Wurth_WR-BHD_61204021621.step"
+    },
+    {
+      "file": "License_Terms_WE_KiCad_library.pdf",
+      "sha256": "4f83f2b1aa0344747b40570bb5b63e7fb76acffd1380bef98a47e4ff2461dd32",
+      "url": "https://github.com/WurthElektronik/KiCad-Library/tree/ddb5a9ea669b907f009f764b245e39d32ac15bd1",
+      "notes": "Library revision for the two connector models. The digest identifies the reviewed terms PDF."
+    },
+    {
+      "file": "../../footprints/models/J_Wurth_WR-PHD_61301221021.step",
+      "sha256": "4285605d9a077d06637de330e7a5b8f590aa1e8c97349d39a061265021617be4",
+      "url": "https://raw.githubusercontent.com/WurthElektronik/KiCad-Library/ddb5a9ea669b907f009f764b245e39d32ac15bd1/3dmodels/Connector_THT_Wurth.3dshapes/J_Wurth_WR-PHD_61301221021.step"
+    },
+    {
+      "file": "C19089236.pdf",
+      "sha256": "fcd0c532cddba61833dfa3fc400b2b51261d012149ca211d842e5e4fd72bfaa8",
+      "url": "https://datasheet.lcsc.com/datasheet/pdf/395536115022bf92c2cd1525a476d562.pdf?productCode=C19089236",
+      "notes": "Exact -02 plug manufacturer drawing mirrored by LCSC"
+    },
+    {
+      "file": "C19089262.pdf",
+      "sha256": "f657b4b854745d0983dc699c2baa40bf5f42cb7f390c320080e9c7171c8410be",
+      "url": "https://datasheet.lcsc.com/datasheet/pdf/f2ef933153da158dccaefb106ab7c3d4.pdf?productCode=C19089262",
+      "notes": "Exact -02 socket manufacturer drawing mirrored by LCSC"
+    },
+    {
+      "file": "HRO-TYPE-C-31-M-12.pdf",
+      "sha256": "6ae33d50ac47820114661138dc4e4659f40fdc5d4f485b46685dfec338da1a9e",
+      "url": "https://datasheet.lcsc.com/datasheet/pdf/9e56b777c022540fcce7c7f67825f55e.pdf?productCode=C165948",
+      "notes": "HRO TYPE-C-31-M-12 manufacturer drawing dated2020-12-08, retained with C165948. Current local footprint follows this drawing with explicit locating-hole/ground-corner DFM adjustment."
+    }
+  ]
+}

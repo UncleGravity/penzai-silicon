@@ -1,0 +1,20 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+cover: mode cover
+depth 12
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET -DMATMUL_SINGLE_LOAD_INGRESS link_frontend.sv fp32_memory_controller.sv return_release.sv
+prep -top return_release -flatten
+
+[files]
+hardware/ip/accelerator/platform/link_frontend.sv
+hardware/ip/accelerator/core/fp32_memory_controller.sv
+verification/formal/return_release.sv

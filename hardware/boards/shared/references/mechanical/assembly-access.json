@@ -1,0 +1,303 @@
+{
+  "revision": "assembly-access-02",
+  "date": "2026-12-05",
+  "basis": "outline-01",
+  "status": "Nominal mechanical envelopes and candidate hardware; cable route, tolerances and physical fit not qualified",
+  "units": "mm",
+  "coordinate_frame": "outline-plan motherboard XY; motherboard top Z=0, positive Z up. Host Z offset still unresolved by Pmod seating review.",
+  "board_stack_z": {
+    "motherboard": [
+      -1.6,
+      0
+    ],
+    "module": [
+      2,
+      3.6
+    ],
+    "facing_gap": 2
+  },
+  "module_supports": {
+    "xy": [
+      [
+        34,
+        44
+      ],
+      [
+        86,
+        44
+      ],
+      [
+        34,
+        96
+      ],
+      [
+        86,
+        96
+      ]
+    ],
+    "hole_diameter": 2.2,
+    "keepout_diameter": 6,
+    "spacer": {
+      "mpn": "Wurth Elektronik 960020010",
+      "od": 4,
+      "id": 2.2,
+      "length": 2,
+      "length_tolerance": 0.1,
+      "material": "polyamide",
+      "z": [
+        0,
+        2
+      ]
+    },
+    "screw": {
+      "mpn": "Wurth 0046410208",
+      "thread": "M2x0.4",
+      "length_under_head": 8,
+      "head_diameter": 4,
+      "head_height": 1.6,
+      "head_z": [
+        -3.5,
+        -1.9
+      ],
+      "shaft_z": [
+        -1.9,
+        6.1
+      ]
+    },
+    "washer": {
+      "mpn": "Wurth 04122",
+      "od": 5,
+      "id": 2.2,
+      "thickness": 0.3,
+      "z_each": [
+        [
+          -1.9,
+          -1.6
+        ],
+        [
+          3.6,
+          3.9
+        ]
+      ]
+    },
+    "nut": {
+      "standard": "DIN 934 M2",
+      "across_flats": 4,
+      "vertex_radius": 2.3094010767585034,
+      "height": 1.6,
+      "z": [
+        3.9,
+        5.5
+      ]
+    },
+    "notes": [
+      "Hardware fits nominal diameter 6 mm keepout; driver access is additional.",
+      "Use heads below motherboard and nuts above module for this model.",
+      "Nominal 8 mm screw protrudes 0.6 mm past nut. Check full length and board tolerances.",
+      "Spacer 2.0 ±0.1 mm is not proof of compatibility with actual mated connector height. Match/check supports; do not force the boards with torque."
+    ]
+  },
+  "hctl": {
+    "center_xy": [
+      60,
+      70
+    ],
+    "combined_mating_envelope_size": [
+      17,
+      4,
+      2
+    ],
+    "envelope_z": [
+      0,
+      2
+    ],
+    "socket_body_size": [
+      16.6,
+      2.88,
+      1.9
+    ],
+    "plug_body_size": [
+      15.52,
+      1.85,
+      1.14
+    ],
+    "notes": [
+      "Combined box includes nominal lands/body allowance, not exact interlocking connector solids.",
+      "Separate plug/socket bounding boxes intentionally overlap when mated.",
+      "No manufacturer min/max complete stack tolerance was established."
+    ]
+  },
+  "usb": {
+    "connector": "HRO TYPE-C-31-M-12 / C165948",
+    "body_size": [
+      8.94,
+      7.35,
+      3.26
+    ],
+    "axis_height_above_its_pcb_top": 1.63,
+    "allowance_width": 16,
+    "allowance_depth": 25,
+    "program_mouth_xy": [
+      60,
+      99.915
+    ],
+    "program_body_allowance_xyz": [
+      [
+        52,
+        68
+      ],
+      [
+        100.05,
+        125.05
+      ],
+      [
+        1.98,
+        8.48
+      ]
+    ],
+    "power_mouth_xy": [
+      0.085,
+      70
+    ],
+    "power_body_allowance_xyz": [
+      [
+        -25.05,
+        -0.05
+      ],
+      [
+        62,
+        78
+      ],
+      [
+        -1.62,
+        4.88
+      ]
+    ],
+    "notes": [
+      "Mouth referenced to nominal centered pegs on both boards. The board extends 0.085 mm past the opening.",
+      "Use the 16 × 25 × 6.5 mm plug allowance at a 0.05 mm shoulder-to-board gap. The 0.135 mm mouth-to-shoulder allowance includes 0.085 mm nominal recess. Test both orientations of the selected cable.",
+      "Support the boards when inserting USB. The connector force can reach 20 N."
+    ],
+    "locator_local_y": -2.69,
+    "locator_to_mouth": 6.28,
+    "locator_to_recommended_edge": 5.79,
+    "locator_to_routed_edge": 6.365,
+    "plug_height_allowance": 6.5,
+    "plug_body_gap_assumed": 0.135
+  },
+  "hat": {
+    "host_center_xy": [
+      135.89153102127761,
+      -76.81482678227952
+    ],
+    "motherboard_center_xy": [
+      60,
+      20
+    ],
+    "straight_center_distance": 123.01477620853655,
+    "socket_candidate": "Wurth61204023021",
+    "socket_length_nominal": 55.48,
+    "mated_end_assembly_allowance": [
+      60,
+      12,
+      18
+    ],
+    "ribbon_candidate": "3M3365/40",
+    "ribbon_width_nominal": 50.8,
+    "ribbon_width_tolerance": 0.508,
+    "ribbon_thickness_nominal": 0.889,
+    "ribbon_thickness_tolerance": 0.0762,
+    "planning_bend_radius": 10,
+    "bend_radius_status": "Engineering allowance; not a sourced minimum for the selected assembled harness.",
+    "route_trial_waypoints_xyz": [
+      [
+        135.89153102127761,
+        -76.81482678227952,
+        12
+      ],
+      [
+        174,
+        -76.81482678227952,
+        30
+      ],
+      [
+        174,
+        0,
+        30
+      ],
+      [
+        60,
+        0,
+        30
+      ],
+      [
+        60,
+        20,
+        12
+      ]
+    ],
+    "route_polyline_length": 259.86772005955646,
+    "candidate_finished_cable_length": 300,
+    "notes": [
+      "Trial waypoints are a centerline only, not a qualified developable ribbon sweep.",
+      "Header axes differ by 90 degrees; a broad twist/loop needs extra space and cannot be represented as a narrow bent wire.",
+      "At X=174, a flat ribbon half-width of 25.654 remains beyond carrier right edge X=141.453 by about 6.89 mm.",
+      "The transverse segment over the Pmod/SFP region at Z=30 needs full assembly and actual cable review.",
+      "Full SOM/fan geometry was not checked here. Carrier-only extraction is not evidence that the fan is absent.",
+      "100 mm cannot reach; 150 mm is not a sensible routing allowance. 200 mm only if the actual direct route clears obstacles; 300 mm is an exterior-loop trial.",
+      "Keep red stripe at pin 1 at both ends and continuity-check before power."
+    ],
+    "mated_end_assembly_allowance_dimension_order": "long axis, transverse width, height above local PCB top",
+    "host_socket_long_axis": "Y",
+    "motherboard_socket_long_axis": "X"
+  },
+  "sfp": {
+    "cage_center_x": 110.3621066366355,
+    "cage_x": [
+      102.41301837102559,
+      118.31119490224542
+    ],
+    "bare_cage_side_clearance_to_board": 2.4130183710255864,
+    "accessory_corridor_xyz": [
+      [
+        100.3621066366355,
+        120.3621066366355
+      ],
+      [
+        8,
+        125
+      ],
+      [
+        -3,
+        18
+      ]
+    ],
+    "corridor_width": 20,
+    "corridor_side_clearance_to_board": 0.36210663663550235,
+    "centered_accessory_width_at_zero_board_clearance": 20.724213273271005,
+    "notes": [
+      "20 mm-wide corridor is a planning envelope, not a universal SFP/cable boot specification.",
+      "A 22 mm-wide centered boot would overlap the 100 mm motherboard edge.",
+      "Keep cable exiting +Y then turning toward +X, away from the module.",
+      "Actual transceiver/latch/boot and bend radius remain to select/check; the corridor may need more height."
+    ]
+  },
+  "sources": {
+    "spacer": "https://www.we-online.com/components/products/datasheet/960020010.pdf",
+    "washer": "https://eshop.wuerth.de/Flat-washer-For-hexagon-head-bolts-and-nuts-DIN-125-A4-stainless-steel-WSH-DIN125-A-140HV-A4-D22/04122.sku/en/US/EUR/",
+    "screw": "https://eshop.wuerth.de/Pan-head-screw-with-cross-recess-Z-DIN-7985-steel-48-zinc-plated-blue-passivated-A2K-SCR-RSD-DIN7985-48-Z1-A2K-M2X8/0046410208.sku/en/US/EUR/",
+    "nut": "https://eshop.wuerth.com.mt/images/uploaded/datasheets/3178.pdf",
+    "ribbon": "https://multimedia.3m.com/mws/media/22052O/3m-round-conductor-flat-cable-050in-3365-series-ts0080.pdf",
+    "idc_socket": "https://www.we-online.com/components/products/datasheet/61204023021.pdf",
+    "usb": "https://gct.co/files/drawings/usb4105.pdf",
+    "sfp_example": "https://img-en.fs.com/file/datasheet/sfp-gb-ge-t.pdf"
+  },
+  "nominal_geometry_checks": {
+    "support_centers_match_outline": true,
+    "diameter_6_support_keepouts_inside_module_outline": true,
+    "under_head_stack_mm": 7.4,
+    "screw_projection_past_nut_mm": 0.6,
+    "minimum_horizontal_program_usb_plug_to_support_washer_clearance_mm": 15.5,
+    "motherboard_hat_clearance_box_to_module_front_gap_mm": 14
+  }
+}

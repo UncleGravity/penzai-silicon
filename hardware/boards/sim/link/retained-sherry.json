@@ -1,0 +1,102 @@
+{
+  "scope": "Frozen pre-silicon conditional screen of one 3.3 V CoB and the retained-v2 layout on the 300 mm ribbon. FPGA image was routed but not programmed. Four resistor metadata changes select 3.3735 V on the same signal copper. ECP5 uses its separate clock profile.",
+  "report": "build/asic/sherry-link-20261125-a/eco/link-review.json",
+  "board_source_sha256": {
+    "simulated_motherboard": "7d262b633fa1910f6f7e6ffa3bea7d4bfa498ae4f6c96971bdea134d602622f7",
+    "simulated_module": "782f0bf7c38af88d94246b937cfc5ea8237c079da62fd9e5284536f10e5abce3",
+    "selected_motherboard_before_library_move": "d848fed6317a5f1de760e4db79b375f23a7f384a0732df6e21d18401cf853534"
+  },
+  "evidence_sha256": {
+    "build/asic/sherry-link-20261125-a/eco/link-review.json": "1170655eee3eda7cbddd94524adba3cdd4831081fda840bb0178420ba1fc878c",
+    "hardware/build/fixed-socket-3v3/board-dfm-nine-recheck/native.json": "249db757db611cbefea1099b9cbd88e3cec4f84bfc068210bcb7a2e29df4b190",
+    "build/fpga/sherry-matrix-20261125-b/host-boundary.json": "8845328527474a755a34395d0813386ffdff006efe9773f29b919312e923f9f8",
+    "build/fpga/sherry-matrix-20261125-b/host-test.bit": "e803a9131a04b43101538ddafd299c3db22c753fc7d6887f213816e1b32e5b76",
+    "build/fpga/sherry-matrix-20261125-b/host-test.ltx": "b3e5df8bb822934c4c85d70d93790d9315ed89a4eb3a554737091eb391d88313",
+    "build/fpga/sherry-matrix-20261125-b/routed.dcp": "1773d2a561c412e6c3e4bd65fd4860feeb59d3a13a07e01489955d76b38fd975",
+    "build/asic/sherry-link-20261125-a/eco/composition.json": "681afc21f3495e3b6eccea414df1044d0e1b6487492b9b51aa343b9a80a4bed4",
+    "build/asic/sherry-link-20261125-a/eco/coupled-ribbon.json": "2a165b36fe20b32612786e53dcd9fc04fb2441b1a80f02ab20679294c8619dca",
+    "build/asic/sherry-link-20261125-a/eco/coupled-ribbon-hold.json": "6a8a47be2a1bf4a533fa99750da7d85074b0867084a4dbf9e20925f2f6f8496c",
+    "build/asic/sherry-link-20261125-a/irq-som-ds987/report.json": "300901a7b141db4102bc417eb59cfe75fa620c4c6db717c510b8d3eddb0a463a",
+    "build/asic/sherry34-net08465-20261125-a/retained-v2/report.json": "f060700caa3f125c3d3640c522ee24dadcb47d08b593f9ff7ce56abc9060dab6"
+  },
+  "canonical_geometry_sha256": {
+    "motherboard_graphs": "cd5f9296e729d566d13adaec07f728e20b77bbc3be0febe03a0a2f40371f8d13",
+    "module_graphs": "a2299a1b63f1363bffb3c1e4acf16ba70082299ace6ff74813db375d8025b7a3",
+    "motherboard_metadata": "b0359f615438412f8b956e86572cfc74a98a141bb44c88ae7d5b80f012663f46",
+    "module_metadata": "9b13cf90e7c9667d08dbe457530cba0717a9d76eabc9d81d1cc4eab46dd9cc46",
+    "module_status": "e287affefa6316b9e681f8a3d77ff3007a4b58d2f44048d09a22129997a2b3c3",
+    "forward": "c8f06f1871b656bfbfaaff366d747ee75857cb3f07ab58af997601126be01d84",
+    "returns": "a683a7caa23f437013f91b8bcf568a5925665b8bede86c2e897c5c664dba9553",
+    "hosts": "c4716b2d4f3fc21aa6e5811137898a4586637de4093fb248e05ceb1cdb4a16a0",
+    "host_returns": "3a1f37742ae8e25efebc34d99671de2137b1264d1188c895616964dc7354dd4b"
+  },
+  "parts": {
+    "as_populated_R80_ohm": 0,
+    "simulated_R80_alternative_ohm": 33,
+    "R97_ohm": 47,
+    "changed_dividers": [
+      "R200",
+      "R201",
+      "R210",
+      "R211"
+    ]
+  },
+  "host_inputs_sha256": {
+    "kr260.tcl": "afd3dfbef94f1597fbb0454142776769732b44b45019428a6e7b9ac8985d62b5",
+    "stream_link_host.sv": "d3f6af38bc21565b4df075142a3f7026adb437bf1799902007d10f23aa9d3db8",
+    "expected-ports.tsv": "95bf61fb987e46ef439ecb4a2aa886b251bc5d2baacf3be12907e9908475400e",
+    "link_test_engine.sv": "584cbeb0b7d722da00971d24200674e3d7433ea69f0779cbf76239db06b3cb53",
+    "kr260_link_test_top.sv": "f632fc5ece2e335e3d78cfb9924cad66845eaf1f50442e920030a9b549b3123c",
+    "kr260_sample_clock.sv": "626f18b1005b0447218198eabe05a9d21cf1bab2e0507aa6aa40f226ada63543",
+    "pins.xdc": "3e3f24043ff4a6865930828f5aafab640c146ca1cccbe2dfbd08a9e9f3ba20e4",
+    "bench_phase.tcl": "b297051abcbb9a02f331294b92ee826622a02e1f97f120c85806b480d3595caa"
+  },
+  "vectors_sha256": "6eef36617c345dd5e22637ce9ec157c7c7578fe35987aa532382ad5f3814a083",
+  "boundaries": {
+    "synchronous_margin_ns": {
+      "forward_setup": 8.077842163534385,
+      "forward_hold": 6.777865449616813,
+      "return_setup": 4.878553692157588,
+      "return_hold": 6.827030166417066
+    },
+    "capture_window_ns": [
+      2.6214463078424117,
+      14.327030166417066
+    ],
+    "high_phase_margin_ns": 0.5563615925676189,
+    "ribbon_margins_ns": {
+      "summary": 4.001306517111004,
+      "hold": 8.887407211189526
+    },
+    "ribbon_unresolved": {},
+    "max_IRQ_clamp_ma_across_modeled_K26_rail_endpoints": {
+      "0": 30.27026427567855,
+      "33": 8.61780459667337
+    }
+  },
+  "routed_host": {
+    "configuration_payload_sha256": "4be98f31f68189d28c9c094ce6fac037342e48e2d0653ab2638262fcbbe3e33a",
+    "probes_sha256": "b3e5df8bb822934c4c85d70d93790d9315ed89a4eb3a554737091eb391d88313",
+    "routed_io_sha256": "4711c305fd4bf2d4296fe3b8bb97aa292d7e6bd83478e540c367aa22422f071a",
+    "boundary_sha256": {
+      "clock_schedule": "9f93559f0d9a2b0fee0dae0acb438dcd0a0d19189ee23bf420117db14e2adaa6",
+      "clock_waveform_ns": "c202b6a6face7b2ebd7b84612754a6242296a4e3a1c814a3921350750d080bd1",
+      "host_forward": "6aa2bb663cb22742d12897cccf666714af7562624c07361f63f391dcc02e4286",
+      "host_returns": "477933c586208d5a3f2e3bb1e1733c20bb1c2fb65657cfa8e657fcf10a91b017",
+      "raw_host_clock": "14dac72b29ee0903585a6a029e8a40b0e8d2ccce8f5f6398c06ed8bb0e29bd46",
+      "reference_planes": "7dfa2eba4e1bef82de424a78854fa968107c7936d04d138a6d60462078f9639f"
+    },
+    "implementation": {
+      "tool": "Vivado v.2025.2.1 (win64) Build 6403652 Thu Mar 19 19:48:24 GMT 2026",
+      "part": "xck26-sfvc784-2LV-c",
+      "internal_setup_slack_ns": 3.839,
+      "internal_hold_slack_ns": 0.015,
+      "pulse_width_slack_ns": 2.0,
+      "fully_routed_nets": 3021,
+      "drc_warning_rows": [
+        "| PDCN-1569 | Warning  | LUT equation term check | 3      |",
+        "| RTSTAT-10 | Warning  | No routable loads       | 1      |"
+      ]
+    }
+  }
+}

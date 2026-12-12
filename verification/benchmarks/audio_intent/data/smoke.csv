@@ -1,0 +1,4 @@
+id,wav,label,voice,family,sha256,expected_teacher,expected_ternary
+train_crash_barrier_collision_01__train-daniel,../../../../artifacts/ml/datasets/fish-intent/audio/train/train_crash_barrier_collision_01__train-daniel.wav,crash,train-daniel,crash.barrier_collision,f2ab564d085f5f0b27f180017782f62f9b81150b5dfa379d7f83ed177b38df58,crash,crash
+train_braking_squeal_sudden_stop_02__train-samantha,../../../../artifacts/ml/datasets/fish-intent/audio/train/train_braking_squeal_sudden_stop_02__train-samantha.wav,braking_squeal,train-samantha,braking_squeal.sudden_stop,6eb37e1614f3f1185d852a16fde916e003f3cd58624d7f1053fba2fa8a2a998a,braking_squeal,braking_squeal
+train_unrelated_appointments_01__train-daniel,../../../../artifacts/ml/datasets/fish-intent/audio/train/train_unrelated_appointments_01__train-daniel.wav,unrelated,train-daniel,unrelated.appointments,529ec2dc471eb523e3053734190972b17280e732ea0f059d9ea8c150cfe0af6e,acceleration,no_action

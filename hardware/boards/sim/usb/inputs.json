@@ -1,0 +1,48 @@
+{
+  "source": "https://jlcpcb.com/pcb-impedance-calculator/",
+  "provenance": "Selected rows from previously saved public calculator metadata, checked against the archived response hashes. These approximation inputs are not a fabrication guarantee.",
+  "stackup": "../link/inputs/JLC08161H-3313.facts.json",
+  "selected_outer_copper_oz": 1,
+  "selected_base_copper_oz": 0.5,
+  "metadata": {
+    "coating": {
+      "reviewed_calculator_row": {
+        "impedanceConfigCoverlayId": 560413206669881349,
+        "systemCopperThickness": 1.0,
+        "coatingAboveSubstrate": 1.0,
+        "coatingAboveTrace": 0.6,
+        "coatingBetweenTraces": 1.0,
+        "layerType": 1,
+        "baseCopperThickness": 0.5
+      },
+      "archived_response_sha256": "602179dd694026db26dfb326a83f71fd9e66920539b73a86101210695814de1b"
+    },
+    "copper": {
+      "reviewed_calculator_row": {
+        "impedanceConfigCopperTraceWidthId": 560411994507636743,
+        "baseCopperThickness": 0.5,
+        "systemCopperThickness": 1.0,
+        "traceCopperThickness": 1.6,
+        "traceWidthDelta": 0.5,
+        "layerType": 1
+      },
+      "archived_response_sha256": "140cf6c528668b23c764f9fe9e6053ff979eea93b0555e25b726c24b5c11a3ca"
+    }
+  },
+  "approximation": {
+    "finished_copper_mm": 0.04064,
+    "trace_width_top_bottom_difference_mm": 0.0127,
+    "mean_width_reduction_mm": 0.00635,
+    "mask_dielectric_er": 3.8,
+    "mask_above_substrate_mm": 0.0254,
+    "mask_above_trace_mm": 0.01524,
+    "thick_uniform_slab_mm": 0.05588,
+    "notes": [
+      "Nominal width is the larger trapezoid width; the rectangular model uses nominal minus half the top/bottom width difference.",
+      "Thin and thick uniform mask slabs approximate incomplete versus full trace coating; these are not production tolerance bounds.",
+      "Finite pad model removes mask above exposed pads and leaves pad dimensions at their native values."
+    ],
+    "pad_mask_expansion_model_mm": 0.025,
+    "pad_mask_expansion_native_mm": 0.0
+  }
+}

@@ -1,0 +1,14 @@
+# Physical review
+
+Run in the pinned full development shell. Select one completed implementation with `PROFILE2_BUILD`. Select a fresh output directory with `GDS_REVIEW` or use its default under the build. The selected layout is `candidate` if present, otherwise `eco-final`.
+
+1. `make backend-profile2` streams the layout, checks antenna rules and density, adds the seal ring and fill, and runs KLayout, Magic and the standard DEF-based LVS.
+2. `make verify-backend` checks all 19 completed steps, compares physical views and library polygons, and checks that the rule decks actually ran. A zero metric alone is insufficient.
+3. `make verify-gds` includes step 2. It also extracts devices from the filled stream, checks the three pad masters, and traces the four supply networks through metal and vias without electrically joining labels. It compares powered instance counts to the layout. Metal fill, via instances, the seal ring and pinless shuttle artwork are counted separately.
+4. `make precheck-profile2` rehearses the shuttle checks. The default ID is a placeholder. Run separately with the assigned ID in a fresh directory and identify the final bytes by hash.
+
+## Interpreting the supplemental comparison
+
+The [direct extraction](direct_lvs.py) uses a scratch Magic deck with reordered 6 V DSS rules. It preserves the original GDS, confirms identical pad masks after flattening, and saves the unmodified comparison. The expected raw mismatch is 12 source/drain property errors. It checks each extracted pad against its reference before orienting the affected fingers in a scratch netlist. The second comparison must be clean. The [feedback review](extraction.py) also checks the specific repeated supply labels, decoupling structures and duplicate placements. A different mismatch or warning set needs investigation. This cross-check supplements the unmodified backend and shuttle checks.
+
+See the [electrical review](../electrical/README.md) for limits that connectivity checks cannot verify. Retain the inputs to each check until its result has been reviewed and archived.

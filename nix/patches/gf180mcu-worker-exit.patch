@@ -1,0 +1,15 @@
+diff --git a/klayout/drc/rule_framework.rb b/klayout/drc/rule_framework.rb
+--- a/klayout/drc/rule_framework.rb
++++ b/klayout/drc/rule_framework.rb
+@@ -230,7 +230,10 @@ module RuleFramework
+           result = execute_deck(id)
+           result_w.write(JSON.dump(result))
+           result_w.close
+-          exit
++          # Reports and IPC are already saved. The parent owns final cleanup;
++          # do not run inherited Ruby/Qt finalizers in a forked child. Qt can
++          # deadlock there after multithreaded geometry work on macOS.
++          Process.exit!(0)
+         end
+ 
+         result_w.close

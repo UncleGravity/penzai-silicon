@@ -1,0 +1,306 @@
+(kicad_symbol_lib (version 20241209) (generator "kicad_symbol_editor")
+(symbol "R_H" (pin_names (offset 0) (hide yes)) (in_bom yes) (on_board yes) (property "Reference" "R" (at 0 0 0) (effects (font (size 1.1 1.1)) ))(property "Value" "R_H" (at 0 0 0) (effects (font (size 1.1 1.1)) ))(property "Footprint" "" (at 0 0 0) (hide yes)(effects (font (size 1.1 1.1)) ))(property "Datasheet" "" (at 0 0 0) (hide yes)(effects (font (size 1.1 1.1)) ))(property "Description" "Resistor; package and exact MPN pending" (at 0 0 0) (hide yes)(effects (font (size 1.1 1.1)) ))(symbol "R_H_0_1" (rectangle (start -2.54 1.016) (end 2.54 -1.016) (stroke (width .254) (type default)) (fill (type none))))(symbol "R_H_1_1" (pin passive line (at -5.08 0 0) (length 2.54) (name "~" (effects (font (size 1 1)) )) (number "1" (effects (font (size 0.9 0.9)) )))(pin passive line (at 5.08 0 180) (length 2.54) (name "~" (effects (font (size 1 1)) )) (number "2" (effects (font (size 0.9 0.9)) )))))
+(symbol "R_V" (pin_names (offset 0) (hide yes)) (in_bom yes) (on_board yes) (property "Reference" "R" (at 0 0 0) (effects (font (size 1.1 1.1)) ))(property "Value" "R_V" (at 0 0 0) (effects (font (size 1.1 1.1)) ))(property "Footprint" "" (at 0 0 0) (hide yes)(effects (font (size 1.1 1.1)) ))(property "Datasheet" "" (at 0 0 0) (hide yes)(effects (font (size 1.1 1.1)) ))(property "Description" "Resistor; package and exact MPN pending" (at 0 0 0) (hide yes)(effects (font (size 1.1 1.1)) ))(symbol "R_V_0_1" (rectangle (start -1.016 2.54) (end 1.016 -2.54) (stroke (width .254) (type default)) (fill (type none))))(symbol "R_V_1_1" (pin passive line (at 0 5.08 270) (length 2.54) (name "~" (effects (font (size 1 1)) )) (number "1" (effects (font (size 0.9 0.9)) )))(pin passive line (at 0 -5.08 90) (length 2.54) (name "~" (effects (font (size 1 1)) )) (number "2" (effects (font (size 0.9 0.9)) )))))
+	(symbol "DMN26D0UT-7"
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "Q"
+			(at 5.08 1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "DMN26D0UT-7"
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-523"
+			(at 5.08 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.diodes.com/datasheet/download/DMN26D0UT.pdf"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "N-MOSFET transistor, gate/source/drain"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "transistor NMOS N-MOS N-MOSFET"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "DMN26D0UT-7_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.921 0.381) (xy 3.683 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "DMN26D0UT-7_1_1"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "ARM_DISARM_DPDT" (pin_names (offset 0) (hide yes)) (in_bom yes) (on_board yes) (property "Reference" "SW" (at 0 0 0) (effects (font (size 1.1 1.1)) ))(property "Value" "ARM_DISARM_DPDT" (at 0 0 0) (effects (font (size 1.1 1.1)) ))(property "Footprint" "" (at 0 0 0) (hide yes)(effects (font (size 1.1 1.1)) ))(property "Datasheet" "" (at 0 0 0) (hide yes)(effects (font (size 1.1 1.1)) ))(property "Description" "Mechanical ganged break-before-make DPDT. Shown DISARM. Commons2/5; DISARM1/4; ARM3/6. Select switch/footprint to match, or remap before manufacture." (at 0 0 0) (hide yes)(effects (font (size 1.1 1.1)) ))(symbol "ARM_DISARM_DPDT_0_1" (circle (center 2.032 10.16) (radius .508) (stroke (width .254) (type default)) (fill (type none)))(circle (center -2.032 12.7) (radius .508) (stroke (width .254) (type default)) (fill (type none)))(circle (center -2.032 7.62) (radius .508) (stroke (width .254) (type default)) (fill (type none)))(polyline (pts (xy 1.524 10.414) (xy -1.5748 12.446)) (stroke (width 0.254) (type default)) (fill (type none)))(circle (center 2.032 -10.16) (radius .508) (stroke (width .254) (type default)) (fill (type none)))(circle (center -2.032 -7.62) (radius .508) (stroke (width .254) (type default)) (fill (type none)))(circle (center -2.032 -12.7) (radius .508) (stroke (width .254) (type default)) (fill (type none)))(polyline (pts (xy 1.524 -9.906) (xy -1.5748 -7.874)) (stroke (width 0.254) (type default)) (fill (type none)))(polyline (pts (xy 0 9.0) (xy 0 -8.0)) (stroke (width 0.127) (type dash)) (fill (type none))))(symbol "ARM_DISARM_DPDT_1_1" (pin passive line (at 7.62 10.16 180) (length 5.08) (name "COMMON" (effects (font (size 1 1)) )) (number "2" (effects (font (size 0.9 0.9)) )))(pin passive line (at -7.62 12.7 0) (length 5.08) (name "DISARM" (effects (font (size 1 1)) )) (number "1" (effects (font (size 0.9 0.9)) )))(pin passive line (at -7.62 7.62 0) (length 5.08) (name "ARM" (effects (font (size 1 1)) )) (number "3" (effects (font (size 0.9 0.9)) )))(pin passive line (at 7.62 -10.16 180) (length 5.08) (name "COMMON" (effects (font (size 1 1)) )) (number "5" (effects (font (size 0.9 0.9)) )))(pin passive line (at -7.62 -7.62 0) (length 5.08) (name "DISARM" (effects (font (size 1 1)) )) (number "4" (effects (font (size 0.9 0.9)) )))(pin passive line (at -7.62 -12.7 0) (length 5.08) (name "ARM" (effects (font (size 1 1)) )) (number "6" (effects (font (size 0.9 0.9)) )))))
+)

@@ -1,0 +1,10 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "KR260_Headers")(type "KiCad")(uri "${KIPRJMOD}/symbols/KR260_Headers.kicad_sym")(options "")(descr "Draft KR260 Pmod connectors using KR260 schematic numbering"))
+  (lib (name "KR260_Expansion")(type "KiCad")(uri "${KIPRJMOD}/symbols/KR260_Expansion.kicad_sym")(options "")(descr "Draft KR260 HAT and 70-contact module connectors"))
+  (lib (name "KR260_Buffers")(type "KiCad")(uri "${KIPRJMOD}/symbols/KR260_Buffers.kicad_sym")(options "")(descr "TI 245 payload and 541 return/control buffers"))
+  (lib (name "KR260_Power")(type "KiCad")(uri "${KIPRJMOD}/symbols/KR260_Power.kicad_sym")(options "")(descr "TI TPS25940A power-path symbol; package verification pending"))
+  (lib (name "KR260_Control")(type "KiCad")(uri "${KIPRJMOD}/symbols/KR260_Control.kicad_sym")(options "")(descr "Rail qualification and fail-disabled interface control candidates"))
+
+	(lib (name "Socket_Power") (type "KiCad") (uri "${KIPRJMOD}/symbols/Socket_Power.kicad_sym") (options "") (descr "Fixed 3.3 V schematic candidate"))
+)

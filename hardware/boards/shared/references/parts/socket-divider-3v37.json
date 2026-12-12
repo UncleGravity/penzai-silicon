@@ -1,0 +1,59 @@
+{
+  "scope": "Isolated assembly option for the existing 3.3 V copper. Three prototype motherboards. Supplier snapshot is unreserved.",
+  "observed_utc": "2026-11-23",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "parts": {
+    "R200": {
+      "value_ohm": 30000.0,
+      "tolerance_percent": 0.05,
+      "tcr_ppm": 10,
+      "manufacturer": "Panasonic",
+      "mpn": "ERA-3ARW303V",
+      "jlc": "C2076524",
+      "datasheet": "https://industrial.panasonic.com/ww/products/pt/high-precision-chip-resistors/models/ERA3ARW303V",
+      "public_stock": 33,
+      "jlc_loss": 0,
+      "jlc_minimum": 5,
+      "catalog": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C2076524"
+    },
+    "R201": {
+      "value_ohm": 6490.0,
+      "tolerance_percent": 0.1,
+      "tcr_ppm": 25,
+      "manufacturer": "YAGEO",
+      "mpn": "RT0603BRD076K49L",
+      "jlc": "C861534",
+      "datasheet": "https://yageogroup.com/component-documentation/download/specsheet/RT0603BRD076K49L",
+      "public_stock": 6933,
+      "jlc_loss": 8,
+      "jlc_minimum": 20,
+      "catalog": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C861534"
+    },
+    "R210": {
+      "value_ohm": 4220.0,
+      "tolerance_percent": 0.1,
+      "tcr_ppm": 10,
+      "manufacturer": "YAGEO",
+      "mpn": "RT0603BRB074K22L",
+      "jlc": "C860418",
+      "datasheet": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2210190030_YAGEO-RT0603BRB074K22L_C860418.pdf",
+      "public_stock": 3612,
+      "jlc_loss": 0,
+      "jlc_minimum": 5,
+      "catalog": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C860418"
+    },
+    "R211": {
+      "value_ohm": 2200.0,
+      "tolerance_percent": 0.1,
+      "tcr_ppm": 10,
+      "manufacturer": "YAGEO",
+      "mpn": "RT0603BRB072K2L",
+      "jlc": "C860297",
+      "datasheet": "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2210190100_YAGEO-RT0603BRB072K2L_C860297.pdf",
+      "public_stock": 171,
+      "jlc_loss": 2,
+      "jlc_minimum": 5,
+      "catalog": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C860297"
+    }
+  }
+}

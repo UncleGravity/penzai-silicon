@@ -1,0 +1,22 @@
+{
+  "in_s-rise.cir": {
+    "source": "io-dec7/inputs/f-center-1/in_s-rise-static/deck.cir",
+    "sha256": "df40f0d738e1fe5a2d80b4f38777f722e6f17f122038aed7f081103b7b5c86ae"
+  },
+  "in_s-fall.cir": {
+    "source": "io-dec7/inputs/f-center-1/in_s-fall-static/deck.cir",
+    "sha256": "bf4f1959c7285f4fd8b70b1ef148f5c5e37d24a4693da833053523b46a1a5863"
+  },
+  "bi_24t-rise.cir": {
+    "source": "io-dec7/inputs/f-center-44/bi_24t-rise-static/deck.cir",
+    "sha256": "d91d3235fec260f4ad56fdeff5091718f9caf14f3e575d383437c1eeb6ca043e"
+  },
+  "bi_24t-fall.cir": {
+    "source": "io-dec7/inputs/f-center-44/bi_24t-fall-static/deck.cir",
+    "sha256": "07b7020b0ba93909fa2418953b2dd3e2cdcbbac3fb248c8c6c4335df0aa41610"
+  },
+  "ready.cir": {
+    "source": "closure-dec5/returns/h2c_ready-ff-min-2.5p/deck.cir",
+    "sha256": "8e71ddc341d9547d935cb048d944aa18ce06427106280693511b870f90847cc8"
+  }
+}

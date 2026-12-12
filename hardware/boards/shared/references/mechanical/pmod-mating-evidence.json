@@ -1,0 +1,176 @@
+{
+  "review_date": "2026-10-16",
+  "status": "Exact male geometry verified; socket nominal seating-height datum and full four-port tolerance qualification remain open.",
+  "manufacturer_files": [
+    {
+      "file": "hardware/footprints/models/J_Wurth_WR-PHD_61301221021.step",
+      "url": "https://raw.githubusercontent.com/WurthElektronik/KiCad-Library/ddb5a9ea669b907f009f764b245e39d32ac15bd1/3dmodels/Connector_THT_Wurth.3dshapes/J_Wurth_WR-PHD_61301221021.step",
+      "sha256": "4285605d9a077d06637de330e7a5b8f590aa1e8c97349d39a061265021617be4",
+      "original_file": "hardware/mechanical/sources/pmod-connectors/J_Wurth_WR-PHD_61301221021.step"
+    },
+    {
+      "file": "hardware/sources/components/J_Wurth_WR-PHD_61301221021.kicad_mod",
+      "url": "https://raw.githubusercontent.com/WurthElektronik/KiCad-Library/ddb5a9ea669b907f009f764b245e39d32ac15bd1/footprints/Connector_THT_Wurth.pretty/J_Wurth_WR-PHD_61301221021.kicad_mod",
+      "sha256": "17b3663ffa2d8027dce1f935ec5a9e91f59cff3ef7462018659e619b2f99e8ac",
+      "original_file": "hardware/mechanical/sources/pmod-connectors/J_Wurth_WR-PHD_61301221021.kicad_mod"
+    },
+    {
+      "file": "hardware/sources/mechanical/Samtec_SSQ_series_drawing_revBH.pdf",
+      "url": "https://suddendocs.samtec.com/prints/ssq-1xx-xx-xxx-x-xx-xxx-xx-x-mkt.pdf",
+      "sha256": "3609be190ef021cc260abf423296449d797dd474fe1618dcf0fec719e2a05141",
+      "original_file": "hardware/mechanical/sources/pmod-connectors/Samtec_SSQ_series_drawing_revBH.pdf"
+    }
+  ],
+  "male_step": {
+    "part": "W\u00fcrth 61301221021",
+    "manufacturer_repository_commit": "ddb5a9ea669b907f009f764b245e39d32ac15bd1",
+    "units": "mm",
+    "solid_to_assembly_transform": "(x,y,z) -> (x+6.34510636254504,z+2.76999999999994,2.53999999999999-y), STEP entities #21 and #8575",
+    "transformed_vertex_bbox": [
+      [
+        -1.2748936374549604,
+        13.96510636254504
+      ],
+      [
+        -2.86000000000006,
+        10.039999999999939
+      ],
+      [
+        -3.00000000000001,
+        5.079999999999989
+      ]
+    ],
+    "housing_z": [
+      0,
+      5.08
+    ],
+    "contact_center_z": [
+      1.27,
+      3.81
+    ],
+    "tail_center_y": [
+      0,
+      -2.54
+    ],
+    "housing_y": [
+      1.5,
+      4.04
+    ],
+    "post_tip_y": 10.04,
+    "mating_direction": "+Y",
+    "manufacturer_footprint_numbering": "Odd pads are nearer/front tail (lower contact), even pads farther/rear tail (upper contact). Host-compatible custom footprint intentionally uses its own numbering; do not import vendor numbering unchanged.",
+    "to_motherboard_bodyfront_center_transform": "Right-handed assembly frame: X=motherboard drawing X, Y=-motherboard drawing Y, Z up. Apply identity rotation and translation (centre_X-6.35,-4.04,motherboard_top_Z) to the unchanged manufacturer STEP. The datum uses the nominal contact-array centre, not the 4.894 micrometre CAD body-centre offset.",
+    "motherboard_local_tail_y": {
+      "upper": 6.58,
+      "lower": 4.04
+    },
+    "motherboard_local_post_tip_y": -6.0,
+    "nominal_contact_columns_x": [
+      6.35,
+      3.81,
+      1.27,
+      -1.27,
+      -3.81,
+      -6.35
+    ],
+    "native_footprint_model_transform": {
+      "footprint_layer": "F.Cu",
+      "footprint_rotation_degrees": 90,
+      "footprint_origin_motherboard_drawing_xy_mm": "(centre_X,0), housing front-face centre",
+      "model_offset_xyz_mm": [
+        -4.04,
+        6.35,
+        0
+      ],
+      "model_rotation_xyz_degrees": [
+        0,
+        0,
+        90
+      ],
+      "verification": "Native KiCad STEP export confirms identity source-model rotation and translation (centre_X-6.35,-4.04,PCB-top Z) in the right-handed assembly frame."
+    }
+  },
+  "socket": {
+    "part": "Samtec SSQ-106-02-F-D-RA",
+    "drawing_entry_face_host_y": -4.62280254,
+    "host_edge_y": -4.99945914,
+    "nominal_face_inset": 0.3766566,
+    "exact_seating_height": "Not closed by dimensioned drawing or exact CAD acquisition.",
+    "generic_amd_contact_z": [
+      1.3299007,
+      3.8699007
+    ],
+    "generic_based_mb_top_offset": 0.0599007,
+    "height_offset_status": "Provisional model alignment only; not a spacer specification."
+  },
+  "engagement": {
+    "post_length_range": [
+      5.8,
+      6.2
+    ],
+    "socket_insertion_range": [
+      3.68,
+      6.35
+    ],
+    "board_edge_gap_nominal": 1.0,
+    "male_front_flush_to_mb_edge": true,
+    "housing_face_gap_nominal": 1.3766566,
+    "insertion_range_post_tolerance_only": [
+      4.4233434,
+      4.8233434
+    ],
+    "minimum_insertion_margin_before_other_tolerances": 0.7433434,
+    "remaining_stack": "Socket body reference dimensions, mounting/seating variation, PCB edges and support position are not included in this margin.",
+    "male_housing_position_worst_mm": 0.35,
+    "socket_rear_spacing_tolerance_mm": 0.254,
+    "one_mm_edge_gap_margin_after_these_terms_mm": 0.1393434,
+    "preferred_axial_starting_point": {
+      "board_edge_gap_mm": 0.5,
+      "housing_face_gap_mm": 0.8766566,
+      "insertion_range_post_tolerance_only_mm": [
+        4.9233434,
+        5.3233434
+      ],
+      "remaining_margin_after_male_housing_and_socket_rear_spacing_mm": 0.6393434000000001,
+      "status": "Preferred engineering nominal; socket reference depth, PCB/assembly tolerances and lateral acceptance remain unbounded."
+    }
+  },
+  "four_port_alignment": {
+    "port_centres_x": [
+      20,
+      42.86,
+      65.72,
+      88.58
+    ],
+    "centre_span": 68.58,
+    "outer_contact_span": 81.28,
+    "relative_rotation_examples": [
+      {
+        "degrees": 0.1,
+        "extreme_contact_differential_mm": 0.1418605056460657,
+        "extreme_port_centre_differential_mm": 0.11969480163886793
+      },
+      {
+        "degrees": 0.2,
+        "extreme_contact_differential_mm": 0.2837218755601432,
+        "extreme_port_centre_differential_mm": 0.23939033250387082
+      },
+      {
+        "degrees": 0.5,
+        "extreme_contact_differential_mm": 0.7093198140328744,
+        "extreme_port_centre_differential_mm": 0.5984885930902377
+      }
+    ],
+    "interpretation": "Examples quantify sensitivity, not allowed mating angles. Manufacturer lateral/angular mating acceptance and host assembled-placement tolerances are not established."
+  },
+  "public_model_access": {
+    "wurth_product_stp": "Product-site URL returned Challenge Validation HTML; not used as CAD. Official public manufacturer GitHub model acquired instead.",
+    "samtec": "Exact product page offers CAD download through email form. No email submitted and no authentication bypass attempted. Exact socket CAD not acquired."
+  },
+  "sources": {
+    "male_drawing": "https://www.we-online.com/components/products/datasheet/61301221021.pdf",
+    "socket_catalog": "https://suddendocs.samtec.com/catalog_english/ssq_th.pdf",
+    "socket_product": "https://www.samtec.com/products/ssq-106-02-f-d-ra"
+  },
+  "license": "Würth Elektronik eiSos GmbH & Co. KG. The unmodified source inputs above identify the reviewed revision. See hardware/boards/shared/references/parts/README.md for terms and the custom KR260 footprint."
+}

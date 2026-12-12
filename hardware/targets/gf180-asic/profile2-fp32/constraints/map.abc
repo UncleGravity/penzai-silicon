@@ -1,0 +1,1 @@
+strash; dc2; strash; &get -n; &nf -D 40000; &put

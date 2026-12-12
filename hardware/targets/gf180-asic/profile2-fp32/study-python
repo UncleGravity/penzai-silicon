@@ -1,0 +1,4 @@
+#!/bin/sh
+# The pinned physical Nix shell contains NumPy, SciPy, cocotb and ngspice.
+# Keep this entry point for older study commands without embedding store paths.
+exec python3 "$@"

@@ -1,0 +1,284 @@
+{
+  "decision": "READY FOR SUBMISSION",
+  "revision": "Profile 2 Rev 3 Lean",
+  "date": "2026-12-11",
+  "clock_ns": {
+    "period": 40,
+    "high": 23
+  },
+  "base_review": "profile2-rev3-lean-2026-12-09",
+  "base_manifest_sha256": "0b7d6753095cbc05b9f4a06ab3e1cf16e048532648dc9c427d68e5dc6c52d56e",
+  "tools": {
+    "template": "1.6.3",
+    "librelane": "3.1.0rc1",
+    "librelane_rev": "ad205bb27222391ad14740d71046f26e6fab5535",
+    "flake_lock_sha256": "769428a22978872e67d4c553375db1804d959c30fa8093dfd34a6aa5bce433c3",
+    "pdk": "18519922fbe66f4bb44388c662ab9bb1daa19f53",
+    "scl": "4f50a39230d8ccbfa518db092690688b48240a5d",
+    "io": "fead0c4befb0ee3c6a12b7146d32c2ec8cc0417c",
+    "precheck": "1.8.3",
+    "precheck_rev": "f4fd988132611075e1ddb874bc0feefbf37a0baf"
+  },
+  "excluded_cells": {
+    "gf180mcu_as_sc_mcu7t3v3__diode_2": 544,
+    "gf180mcu_as_sc_mcu7t3v3__hcf_7": 0,
+    "gf180mcu_as_sc_mcu7t3v3__dlxfp_2": 0,
+    "gf180mcu_as_sc_mcu7t3v3__dlxfn_2": 0,
+    "gf180mcu_as_sc_mcu7t3v3__dyn_dfxtp_2": 0
+  },
+  "diode_instances": {
+    "ANTENNA": 541,
+    "protect": 3
+  },
+  "views_sha256": {
+    "odb": "ae0f843918ea380525a880130a71771c8dcb5b8dd91ab7b33c9b58680d68b90e",
+    "def": "6dbb25d68783616cbfedff43de91a050a420c5aff0a45840902ededa8f4cf009",
+    "pnl": "14790b3cb59a2432cbe98859d1c6b1887676b249dcfe671526f5dcc6e6ca9898",
+    "nl": "99132e7213d20c9ff70f1d4a2f24bf6347366ce7d333b92a73892422ba894179",
+    "sdc": "6b1d4e78cf73764fc3a53c454c93a1d1882cacf3aa4ebd1e2002fc31887598d4"
+  },
+  "artwork_sha256": "5fc106f9198187e70ef7b332302f081e6727742c484c9989775028c1792c70a9",
+  "pre_id_gds_sha256": "a5caec62ec4950936e26179ebb9bd301d9981ce44a9d25154f12b67804a0878b",
+  "submission": {
+    "file": "artifacts/releases/lean-18519922/submission/G803TPU0/chip_top.gds.gz",
+    "top_cell": "chip_top",
+    "slot": "1x0p5",
+    "chip_on_board": true,
+    "content": "Filled pre-ID GDS supplied to stock precheck",
+    "portal_sha256_uncompressed": "a5caec62ec4950936e26179ebb9bd301d9981ce44a9d25154f12b67804a0878b",
+    "uncompressed_bytes": 148846904,
+    "gzip_sha256": "a8fd265e2281a10df646205016cae36ff272b0d84d6329180fcefba045e52647",
+    "gzip_bytes": 24666378,
+    "uploaded": false
+  },
+  "non_logo_geometry_identical": true,
+  "precheck": {
+    "stages": 17,
+    "id": "G803TPU0",
+    "assigned_id_verified": true,
+    "assigned_id_confirmation": "Project owner confirmed the wafer.space manufacturing ID G803TPU0.",
+    "stamped_sha256": "66bcf5be7a219354fc9616252df274dddbf8f8bbd3de42d82184090e859fbc97",
+    "upstream_complete": true,
+    "strict_guard_pass": false,
+    "stock_metrics": {
+      "klayout__density_error__count": 0,
+      "klayout__zero_area_polygons__count": 0,
+      "klayout__antenna_error__count": 0,
+      "magic__drc_error__count": 28419,
+      "klayout__drc_error__count": 0
+    },
+    "stock_report_sha256": "0fdde7f38eb60faa71c2d945fb065cce518c666d1c4720d243adcd56970afead",
+    "accepted_finding": {
+      "rule": "MSLOTMT.1",
+      "disposition": "Project owner accepted as a false positive for this release.",
+      "count": 28419,
+      "affected_stock_bond_pads": 72,
+      "scope": "Only the pre-ID and stamped GDS hashes and the byte-identical stock Magic report identified in this manifest.",
+      "basis": "All marker geometry lies inside stock bond-pad metal and the slot exclusion. PR 600 clears both layouts and still flags the bare-plate control."
+    },
+    "verified": {
+      "mask05_matches_five_metals": true,
+      "stamp_geometry_unchanged_outside_id_cells_after_fill_mapping": true,
+      "qr_and_text_five_metals": true,
+      "stock_decks": true,
+      "slot_and_pad_mask": true,
+      "special_layers": true,
+      "magic_loaded_and_complete": true
+    }
+  },
+  "magic_diagnostic": {
+    "source": "https://github.com/fossi-foundation/open-pdks/commit/d27fc42e137a0db7fe2c6840709b445139213f69",
+    "patch_sha256": "f0532fa849c61cf268dfa5997ca160b53059d299fe69324e6165e97167f9657c",
+    "unmodified_pdk": false,
+    "controls": {
+      "stock": {
+        "padded": 2,
+        "bare": 2
+      },
+      "pr600": {
+        "padded": 0,
+        "bare": 1
+      }
+    },
+    "stamped_input_sha256": "dbd0187c7d7cbbc05749db72fadf911054f4621871a4c6c50b9a82f5e40faf3d",
+    "export_identical_by_geometry": true,
+    "stamped_markers": {},
+    "stock_markers": {
+      "MSLOTMT.1": 28419
+    },
+    "affected_bond_pads": 72,
+    "markers_outside_pad_exclusion": 0
+  },
+  "backend_with_pr600": {
+    "design__xor_difference__count": 0,
+    "klayout__antenna_error__count": 0,
+    "klayout__density_error__count": 0,
+    "magic__drc_error__count": 0,
+    "klayout__drc_error__count": 0,
+    "magic__illegal_overlap__count": 0,
+    "design__lvs_device_difference__count": 0,
+    "design__lvs_net_difference__count": 0,
+    "design__lvs_property_fail__count": 0,
+    "design__lvs_error__count": 0,
+    "design__lvs_unmatched_device__count": 0,
+    "design__lvs_unmatched_net__count": 0,
+    "design__lvs_unmatched_pin__count": 0
+  },
+  "physical": {
+    "steps": 19,
+    "decks": {
+      "06-klayout-antenna": 13,
+      "10-klayout-density": 1,
+      "13-klayout-drc": 162
+    },
+    "pins": 300852,
+    "raw_property_errors": 12,
+    "oriented_lvs": {
+      "devices": 34717,
+      "nets": 33882
+    }
+  },
+  "timing_ns": {
+    "route": {
+      "setup_slack_ns": 6.1026139,
+      "hold_slack_ns": 0.0538516
+    },
+    "grounded_fill_sensitivity": {
+      "setup_slack_ns": 6.0415425,
+      "hold_slack_ns": 0.0491212
+    },
+    "gating": {
+      "gates_setup_ns": 11.65,
+      "gates_hold_ns": 1.177,
+      "enables_setup_ns": 18.85,
+      "enables_hold_ns": 15.930000000000001,
+      "pulse_slack_ns": 10.4802885
+    }
+  },
+  "pad": {
+    "limit_ns": 5.0,
+    "internal_target_ns": 1.5,
+    "board_worst_ns": 4.9782829,
+    "external_pf": 17.095928443707685,
+    "pin": "c2h_data[7]",
+    "corner": "min_ss_125C_3v00",
+    "loaded_cases": 87,
+    "pex_ranges_ns": {
+      "ff_n40C_3v63": {
+        "rise": [
+          0.5785146273322948,
+          0.6794651185018781
+        ],
+        "fall": [
+          0.49253560567314025,
+          0.583702316897881
+        ]
+      },
+      "tt_025C_3v30": {
+        "rise": [
+          1.1033280240170216,
+          1.3525543568026368
+        ],
+        "fall": [
+          0.9257410377385824,
+          1.1254987780159666
+        ]
+      },
+      "ss_125C_2v97": {
+        "rise": [
+          2.362405415281696,
+          3.0031040933248203
+        ],
+        "fall": [
+          1.9571577163048985,
+          2.440471160541584
+        ]
+      }
+    },
+    "stress": {
+      "external_pf": 20.51511413244922,
+      "sta_rise_ns": 5.4190016,
+      "a_ns": 0.2023192,
+      "fast_sl0": 3.137557118709044,
+      "slow_sl1": 5.419001265773351,
+      "extracted_sl0_ns": 3.3725850088328357
+    }
+  },
+  "package_spot_check": {
+    "quiet": {
+      "receivers": true,
+      "io_V": [
+        3.2864259941619514,
+        3.2967724852163345
+      ]
+    },
+    "release": {
+      "receivers": true,
+      "io_V": [
+        3.433504547915348,
+        3.4445322349070433
+      ]
+    },
+    "reset-ref": {
+      "receivers": true,
+      "io_V": [
+        3.435169691528453,
+        3.443020971891182
+      ]
+    },
+    "routed": {
+      "receivers": true,
+      "io_V": [
+        3.124018022611791,
+        3.368093922581737
+      ]
+    },
+    "warm": {
+      "receivers": true,
+      "io_V": [
+        3.246707946779915,
+        3.5502859263607975
+      ]
+    }
+  },
+  "system_checks": {
+    "pad_controls": true,
+    "clock_stop": true,
+    "reset_channel": true,
+    "controlled_reset": true,
+    "host_clock": true,
+    "timing": true,
+    "native": true,
+    "internal": true,
+    "clock_gates": true,
+    "fanout": true,
+    "pad_slew": true,
+    "strict": true
+  },
+  "active_link_ns": {
+    "forward": {
+      "setup": 1.6133616892723026,
+      "hold": 6.581622518265828
+    },
+    "returns": {
+      "setup": 3.275874844943146,
+      "hold": 6.285380431862772
+    }
+  },
+  "controlled_reset_ns": {
+    "last_hold_ns": 8.777317605627609,
+    "next_setup_ns": 66.30628376424134,
+    "release_setup_ns": 12.087826947320993,
+    "release_hold_ns": 8.430926244679128
+  },
+  "local_bundle": "artifacts/releases/lean-18519922",
+  "archives_sha256": {
+    "design-sources.tar.gz": "b6c63c6f62496b955abbec24cee9bdd998fcfb924d3de8ff27b054fb28bc99bf",
+    "evidence.tar.gz": "25f50d7e068d0ae304f873526881b510a5e51023bb493c936ab31917ebcfdc2b",
+    "masks-HOLD.tar.gz": "127c5fa0c571b457046d764af70dee4f71be4c119e6d1068c0dd2c0adfb846cc"
+  },
+  "limits": [
+    "Use the controlled reset sequence and polling bridge.",
+    "Power, SRAM and board studies refer to the base review. No silicon measurements."
+  ]
+}

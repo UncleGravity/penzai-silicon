@@ -1,0 +1,25 @@
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+prove: aigsmt bitwuzla
+cover: mode cover
+cover: depth 20
+
+[engines]
+bmc: smtbmc bitwuzla
+prove: abc pdr
+cover: smtbmc bitwuzla
+
+[script]
+read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET fp32_bank_overlap.sv fp32_bank_arbiter.sv
+prep -top fp32_bank_overlap -flatten
+
+[files]
+verification/formal/fp32_bank_overlap.sv
+hardware/ip/accelerator/platform/fp32_bank_arbiter.sv

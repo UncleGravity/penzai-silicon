@@ -1,0 +1,63 @@
+{
+  "status": "PASS_NOMINAL_SCREEN",
+  "board_geometry_bindings": {
+    "kr260-motherboard": {
+      "final_board_sha256": "7d262b633fa1910f6f7e6ffa3bea7d4bfa498ae4f6c96971bdea134d602622f7",
+      "snapshot_board_sha256": "72e3707ae8f04de1bb578e2703cc2fa3fb4b1d88431a878ab136b52c4cd0c1cb",
+      "pose_sha256": "7b9f0f7f7980e9c8cb9efdb11b08b1bb813162f829db98839225c5d30dd6e41d",
+      "same_body_and_hole_geometry": true
+    },
+    "ecp5-module": {
+      "final_board_sha256": "782f0bf7c38af88d94246b937cfc5ea8237c079da62fd9e5284536f10e5abce3",
+      "snapshot_board_sha256": "3cfca148223e609123e69dcdffbb75c760cb1c008219012ec82afc1fa7ec5d5a",
+      "pose_sha256": "fdfd884bc05972858fd886896c2b96de338e3aca38ef4d438d3c4344d2028c11",
+      "same_body_and_hole_geometry": true
+    }
+  },
+  "new_motherboard_underside_components": 18,
+  "modeled_bodies": 299,
+  "full_pair_checks": 957,
+  "full_pair_findings": [],
+  "same_board_bbox_candidate_pairs": 1,
+  "same_board_findings": [],
+  "CoB_checks": 1730,
+  "CoB_underside_caps": 8,
+  "CoB_findings": [],
+  "new_underside_minima": {
+    "host_without_mating_contacts": {
+      "reference": "motherboard_C210",
+      "clearance_mm": 79.8542
+    },
+    "supports": {
+      "reference": "motherboard_C200",
+      "clearance_mm": 5.34
+    },
+    "module_body": {
+      "reference": "motherboard_R212",
+      "clearance_mm": 3.6642
+    },
+    "above_support_floor": {
+      "reference": "motherboard_C200",
+      "clearance_mm": 3.8464
+    },
+    "populated_CoB": {
+      "reference": "motherboard_R212",
+      "target": "CoB_board",
+      "clearance_mm": 6.3871
+    }
+  },
+  "documented_mating_exceptions": [
+    {
+      "reason": "Intended Pmod mating contacts",
+      "host_contact_solids_excluded": 48
+    },
+    {
+      "a": "motherboard_J1",
+      "b": "module_J1",
+      "intersection_mm3": 32.30099999999996,
+      "reason": "Intentional overlap of non-interlocking HCTL housing envelopes"
+    }
+  ],
+  "U12": "Maximum 2.1 \u00d7 2.1 \u00d7 1.0 mm envelope from TI RPW0010A, fitted to its native location in a separate mechanical copy.",
+  "scope": "AMD A02 and two nominal module fits, 2 mm ECP5/CoB gap. Floor uses the modeled base supports and the KR260 lowest plane. Includes assigned component bodies; excludes solder, externally supplied cable geometry, production tolerances, bow, enclosure and thermal qualification."
+}

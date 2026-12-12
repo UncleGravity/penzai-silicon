@@ -1,0 +1,28 @@
+[tasks]
+sync_prove sync prove
+async_prove async prove
+sync_cover sync cover
+async_cover async cover
+
+[options]
+prove: mode prove
+prove: aigsmt bitwuzla
+cover: mode cover
+depth 14
+
+[engines]
+prove: abc pdr
+cover: smtbmc bitwuzla
+
+[script]
+sync: read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET link_frontend.sv
+async: read_verilog -formal -sv link_frontend.sv
+rename link_frontend ingress_reference
+sync: read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET -DMATMUL_SINGLE_LOAD_INGRESS link_frontend.sv
+async: read_verilog -formal -sv -DMATMUL_SINGLE_LOAD_INGRESS link_frontend.sv
+read_verilog -formal -sv ingress_equivalence.sv
+prep -top ingress_equivalence
+
+[files]
+hardware/ip/accelerator/platform/link_frontend.sv
+verification/formal/ingress_equivalence.sv

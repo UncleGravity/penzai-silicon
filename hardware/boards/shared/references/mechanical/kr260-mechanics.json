@@ -1,0 +1,197 @@
+{
+  "source": {
+    "member": "KR260-startkit-A02.stp",
+    "member_sha256": "e0f0c13cc73c76044cc1f1fdcb342210f86a7b1b683ed856eb87fc75d8a040e0",
+    "revision": "A02"
+  },
+  "units": "mm",
+  "coordinate_frame": "Official carrier STEP: PCB top Z = 0; positive Y points inward from the Pmod edge; positive X points from Pmod1 toward Pmod4/SFP.",
+  "method": "STEP topology vertex envelopes, recursively transformed through assembly placements; board-hole cylinder centres. Vertex envelopes do not constitute an exact curved-surface collision test.",
+  "host_outline_vertex_envelope_xyz_mm": [
+    [
+      -4.999990021103,
+      135.0032911207
+    ],
+    [
+      -4.99945914,
+      113.999363134
+    ],
+    [
+      -1.585468,
+      0.0
+    ]
+  ],
+  "corner_mounting_holes": [
+    {
+      "center_xy_mm": [
+        0.0,
+        109.00000806
+      ],
+      "diameter_mm": 3.4036
+    },
+    {
+      "center_xy_mm": [
+        0.0,
+        0.0
+      ],
+      "diameter_mm": 3.4036
+    },
+    {
+      "center_xy_mm": [
+        130.00330108,
+        0.014986
+      ],
+      "diameter_mm": 3.4036
+    },
+    {
+      "center_xy_mm": [
+        130.00330108,
+        108.9820528
+      ],
+      "diameter_mm": 3.4036
+    }
+  ],
+  "pmod_center_pitch_mm": 22.86,
+  "pmods": [
+    {
+      "reference": "J2",
+      "center_x_mm": 13.55010498,
+      "column_x_mm": [
+        19.900104980000002,
+        17.360104980000003,
+        14.820104980000002,
+        12.28010498,
+        9.740104980000002,
+        7.2001049800000025
+      ],
+      "tail_row_y_mm": [
+        5.41019746,
+        7.95019746
+      ],
+      "pin_assignment_status": "Columns are ordered from the SFP end toward the LED end. The connector review confirms upper odd-numbered and lower even-numbered contacts; the longitudinal pin 1 direction remains unverified."
+    },
+    {
+      "reference": "J18",
+      "center_x_mm": 36.41010498,
+      "column_x_mm": [
+        42.76010498,
+        40.22010498,
+        37.68010498,
+        35.140104980000004,
+        32.60010498,
+        30.060104980000002
+      ],
+      "tail_row_y_mm": [
+        5.41019746,
+        7.95019746
+      ],
+      "pin_assignment_status": "Columns are ordered from the SFP end toward the LED end. The connector review confirms upper odd-numbered and lower even-numbered contacts; the longitudinal pin 1 direction remains unverified."
+    },
+    {
+      "reference": "J19",
+      "center_x_mm": 59.27010498,
+      "column_x_mm": [
+        65.62010498,
+        63.080104979999994,
+        60.540104979999995,
+        58.000104979999996,
+        55.46010498,
+        52.92010497999999
+      ],
+      "tail_row_y_mm": [
+        5.41019746,
+        7.95019746
+      ],
+      "pin_assignment_status": "Columns are ordered from the SFP end toward the LED end. The connector review confirms upper odd-numbered and lower even-numbered contacts; the longitudinal pin 1 direction remains unverified."
+    },
+    {
+      "reference": "J20",
+      "center_x_mm": 82.13010498,
+      "column_x_mm": [
+        88.48010498,
+        85.94010497999999,
+        83.40010498,
+        80.86010497999999,
+        78.32010498,
+        75.78010497999999
+      ],
+      "tail_row_y_mm": [
+        5.41019746,
+        7.95019746
+      ],
+      "pin_assignment_status": "Columns are ordered from the SFP end toward the LED end. The connector review confirms upper odd-numbered and lower even-numbered contacts; the longitudinal pin 1 direction remains unverified."
+    }
+  ],
+  "pmod_generic_model": {
+    "plastic_width_mm": 16.0,
+    "socket_front_y_mm": -4.88980226,
+    "front_inset_from_board_edge_mm": 0.10965688,
+    "model_contact_row_center_z_mm": [
+      1.3299007,
+      3.8699007
+    ],
+    "warning": "Generic HDR-F2X6 body is 16 mm wide versus the Samtec nominal width of 15.75 mm. Model row heights/contact dimensions are illustrative; use exact connector drawings for mating."
+  },
+  "neighbor_envelopes_xyz_mm": {
+    "SFP_cage_J24": [
+      [
+        95.96312335102559,
+        111.86129988224542
+      ],
+      [
+        -14.14396532265873,
+        34.85103482003919
+      ],
+      [
+        -2.6998829999999003,
+        10.19920504576
+      ]
+    ],
+    "HAT_J21": [
+      [
+        126.90163595340772,
+        131.9816360491475
+      ],
+      [
+        45.415367637720486,
+        96.21536764683856
+      ],
+      [
+        -3.050000002853886,
+        8.240000002862153
+      ]
+    ],
+    "KR260_USB_J4": [
+      [
+        116.29731399596055,
+        124.94731401263346
+      ],
+      [
+        -6.269137776160928,
+        -0.370203281926072
+      ],
+      [
+        -0.49400000776292874,
+        2.896124001608728
+      ]
+    ]
+  },
+  "draft_sidecar_transform": {
+    "outline_width_mm": 100,
+    "outline_depth_mm": 100,
+    "nominal_sfp_lateral_gap_mm": 2.4130183710255864,
+    "x_offset_mm": 6.44989502,
+    "x_formula": "MB X = host X + 6.44989502; centres 20, 42.86, 65.72, 88.58 mm",
+    "sfp_cage_x_on_sidecar_mm": [
+      102.41301837102559,
+      118.31119490224542
+    ],
+    "sfp_protrusion_from_host_edge_mm": 9.14450618265873
+  },
+  "release_limits": [
+    "The available BOM is B01; the STEP is A02. Confirm the actual carrier revision and connector alignment before footprint freeze.",
+    "Exact male connector engagement and longitudinal pin 1 direction are not established by this script. Upper odd-numbered and lower even-numbered contact rows are confirmed by the separate connector review.",
+    "The empty-cage envelope does not prove clearance for an inserted SFP module or its cable.",
+    "Four rigid mating connectors require alignment and supported motherboards; do not let headers bear board handling loads."
+  ]
+}

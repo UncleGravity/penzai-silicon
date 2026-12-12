@@ -1,0 +1,35 @@
+--- a/src/rdb/rdb/rdb.cc
++++ b/src/rdb/rdb/rdb.cc
+@@ -1953,13 +1953,13 @@
+     map_category (*c, self, cat2cat, rev_cat2cat, create_missing, 0);
+   }
+ 
+-  std::map<std::string, id_type> tags_by_name;
++  std::map<std::pair<std::string, bool>, id_type> tags_by_name;
+   for (auto c = self.tags ().begin_tags (); c != self.tags ().end_tags (); ++c) {
+-    tags_by_name.insert (std::make_pair (c->name (), c->id ()));
++    tags_by_name.insert (std::make_pair (std::make_pair (c->name (), c->is_user_tag ()), c->id ()));
+   }
+ 
+   for (auto c = other.tags ().begin_tags (); c != other.tags ().end_tags (); ++c) {
+-    auto t = tags_by_name.find (c->name ());
++    auto t = tags_by_name.find (std::make_pair (c->name (), c->is_user_tag ()));
+     if (t != tags_by_name.end ()) {
+       tag2tag.insert (std::make_pair (t->second, c->id ()));
+       rev_tag2tag.insert (std::make_pair (c->id (), t->second));
+@@ -2051,6 +2051,15 @@
+     rdb::Item *this_item = create_item (icell->second, icat->second);
+ 
+     this_item->set_values (i->values ());
++    //  Named values use the source database's tag IDs. Translate them just
++    //  like the item tags below, preserving untagged values (ID 0).
++    for (auto v = this_item->values ().begin (); v != this_item->values ().end (); ++v) {
++      if (v->tag_id () != 0) {
++        auto tag = rev_tag2tag.find (v->tag_id ());
++        tl_assert (tag != rev_tag2tag.end ());
++        v->set_tag_id (tag->second);
++      }
++    }
+     this_item->set_multiplicity (i->multiplicity ());
+     this_item->set_comment (i->comment ());
+     this_item->set_image_str (i->image_str ());

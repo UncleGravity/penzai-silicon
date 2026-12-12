@@ -1,0 +1,57 @@
+{
+  "scope": "300 mm polling cable, R80 omitted, 33 ohm / 33 pF series RC branches. Six worst incremental delays over 112 matched comparisons at U6. Reuse only with this board and FPGA launch. Does not resolve threshold recrossings.",
+  "measured_board": "0e124654b724751719a22fc919d0f347afa1cb84b9e433eb779f64b8f088d781",
+  "transfer_basis": "The R67 revision only reroutes MOD_reset_n. The 154 motherboard and 52 module synchronous graphs must still match check_polling_routes, including D17-D19 and the guard. Reset requires its own channel analysis.",
+  "board": "347da79137021cbf9b56426179a5a712973fcfbf7c4826cd639aef1eb8ba7de2",
+  "route_sha256": {
+    "host.ibs": "54ae23c1254045a7004c3bba095c1cad6c7eb9ac866876af41a76c86cb093085",
+    "datasheet.rpt": "3e8f9f8728a130f7c207b4b05b0a4d3c0231fce1a1e94b031cafe0d1460ea054",
+    "routed.dcp": "ebf2544cd31773657545b2a850a247fcf3ee1363f28b5b5074a3bf43888e6e60",
+    "irq-guard.tsv": "664b6956695a5696de9e57974b54a7262d9ec7a6d41bda07d2b8a73136ec79c4"
+  },
+  "study_sha256": "e56fe7741ae892e769c593fb5602fde898b38722a480217be16c2765316bc9b2",
+  "rows": [
+    {
+      "bit": 17,
+      "edge": "fall",
+      "observed": 64,
+      "worst_setup_delta_ns": 7.262542593206646,
+      "worst_hold_delta_ns": 0.7079114497901244
+    },
+    {
+      "bit": 17,
+      "edge": "rise",
+      "observed": 64,
+      "worst_setup_delta_ns": 3.3205687692105528,
+      "worst_hold_delta_ns": 0.19318826860119032
+    },
+    {
+      "bit": 18,
+      "edge": "fall",
+      "observed": 64,
+      "worst_setup_delta_ns": 7.702234520678957,
+      "worst_hold_delta_ns": 0.525824055345204
+    },
+    {
+      "bit": 18,
+      "edge": "rise",
+      "observed": 64,
+      "worst_setup_delta_ns": 3.135181864341181,
+      "worst_hold_delta_ns": 0.17787311982058895
+    },
+    {
+      "bit": 19,
+      "edge": "fall",
+      "observed": 64,
+      "worst_setup_delta_ns": 7.364532141256518,
+      "worst_hold_delta_ns": 0.5956287175602597
+    },
+    {
+      "bit": 19,
+      "edge": "rise",
+      "observed": 64,
+      "worst_setup_delta_ns": 2.935545399353366,
+      "worst_hold_delta_ns": 0.12670386360554886
+    }
+  ]
+}

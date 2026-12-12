@@ -1,0 +1,23 @@
+{
+  "description": "SRAM macro size in micrometres and verified PDK metadata corrections",
+  "corrections": "Liberty address_width 9 to 10 and LEF A[9] INPUT/SIGNAL. Timing tables and physical geometry remain unchanged.",
+  "macro_size_um": [301.30, 515.81],
+  "sram_metadata": {
+    "gf180mcu_ocd_ip_sram__sram1024x8m8wm1__tt_025C_3v30.lib": {
+      "source_sha256": "c2f7e0957e3e7f08845df9b511aa2c64236f2d4b34cf763ef0be59618c047d2e",
+      "corrected_sha256": "edf10e1a83e6dc9d8904127a8c940618a822a388a948d2da6287b16142ee19a8"
+    },
+    "gf180mcu_ocd_ip_sram__sram1024x8m8wm1__ss_125C_3v00.lib": {
+      "source_sha256": "39f18bbc87f489d94d9a017bb00f643719a36f39a751bd6464985ce750a021cc",
+      "corrected_sha256": "34c56db82cfe9d48e5db3c465d85a1a30d322b146ae4316ddb1064f44f65aeb1"
+    },
+    "gf180mcu_ocd_ip_sram__sram1024x8m8wm1__ff_n40C_3v60.lib": {
+      "source_sha256": "2420450035f4f7c8ca2cd6cc70e7aac8bd6334307f48beef86017d8507122d3f",
+      "corrected_sha256": "5d69a9271c95bfa05a17a2b4fe3af50e0e295371f602387053dc70a08a3278a0"
+    },
+    "gf180mcu_ocd_ip_sram__sram1024x8m8wm1.lef": {
+      "source_sha256": "35bcf13111ab5029860ca7a2ef473fbf21b4938d6c6244b53b4480bd35f2776a",
+      "corrected_sha256": "8047c586c0caa87472e0a928935e389f15adf7ee7ac633b37de98d263edc692c"
+    }
+  }
+}

@@ -1,0 +1,863 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "e5ed0d91-bae3-4f58-b409-c89c92d88c33")
+	(paper "A3")
+	(title_block
+		(title "KR260 motherboard - functional overview")
+		(date "2026-10-16")
+		(rev "DRAFT-12")
+		(comment 1 "Bench prototype; not for manufacture")
+	)
+	(lib_symbols)
+	(polyline
+		(pts
+			(xy 155.6791 159.6199) (xy 157.48 158.75) (xy 155.6791 157.8801)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "0b235ec1-8bde-4b79-81da-18de47828bea")
+	)
+	(polyline
+		(pts
+			(xy 155.6791 117.7099) (xy 157.48 116.84) (xy 155.6791 115.9701)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "1172793f-5bff-4dde-a220-64552ffb824f")
+	)
+	(polyline
+		(pts
+			(xy 209.9501 142.9791) (xy 210.82 144.78) (xy 211.6899 142.9791)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "1d8e7603-3b0f-4578-8b43-4250a2735301")
+	)
+	(polyline
+		(pts
+			(xy 289.56 93.98) (xy 210.82 93.98) (xy 210.82 102.87)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "2893b121-7eeb-49fc-8e64-77464336e88c")
+	)
+	(polyline
+		(pts
+			(xy 328.3991 159.6199) (xy 330.2 158.75) (xy 328.3991 157.8801)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "2cd95e2d-3869-4332-816b-e87ef8c51b52")
+	)
+	(polyline
+		(pts
+			(xy 265.9609 199.7901) (xy 264.16 200.66) (xy 265.9609 201.5299)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "3730c22b-8b4f-4547-89e7-51866b8cc265")
+	)
+	(polyline
+		(pts
+			(xy 328.3991 75.7999) (xy 330.2 74.93) (xy 328.3991 74.0601)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "37676994-1a36-4e96-a474-cc53bc47478c")
+	)
+	(polyline
+		(pts
+			(xy 209.9501 59.1591) (xy 210.82 60.96) (xy 211.6899 59.1591)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "3a495fea-fe73-4bae-8139-ed724e3feb08")
+	)
+	(polyline
+		(pts
+			(xy 91.9709 199.7901) (xy 90.17 200.66) (xy 91.9709 201.5299)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "3d6e69b6-886c-4ef0-a8f6-ce1bd2891c75")
+	)
+	(polyline
+		(pts
+			(xy 155.6791 75.7999) (xy 157.48 74.93) (xy 155.6791 74.0601)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "6bc743db-f9cf-4cd0-ae5b-c78d779c0358")
+	)
+	(polyline
+		(pts
+			(xy 289.56 50.8) (xy 210.82 50.8) (xy 210.82 60.96)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "772002d3-ccf6-4605-9bd8-94ff23e28ec6")
+	)
+	(polyline
+		(pts
+			(xy 264.16 242.7) (xy 289.56 242.7) (xy 289.56 220.98) (xy 210.82 220.98) (xy 210.82 214.63)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "87796a5e-e34f-451f-9cd2-6070d4e6ac74")
+	)
+	(polyline
+		(pts
+			(xy 289.56 135.89) (xy 210.82 135.89) (xy 210.82 144.78)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "9326634a-4587-43f5-a318-6a72d2dc349b")
+	)
+	(polyline
+		(pts
+			(xy 211.6899 216.4309) (xy 210.82 214.63) (xy 209.9501 216.4309)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "9e4f17a9-94da-4ff9-8b42-4ef088794a07")
+	)
+	(polyline
+		(pts
+			(xy 209.9501 101.0691) (xy 210.82 102.87) (xy 211.6899 101.0691)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "af33108d-d31c-48ce-a280-f61a0d99e086")
+	)
+	(polyline
+		(pts
+			(xy 364.2551 59.1591) (xy 365.125 60.96) (xy 365.9949 59.1591)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "bf85ced5-ebbe-46b2-a8ae-b0ba6d3a1947")
+	)
+	(polyline
+		(pts
+			(xy 75.565 230) (xy 75.565 221) (xy 15.24 221) (xy 15.24 40.64) (xy 365.125 40.64) (xy 365.125 60.96)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "e4c950b4-ad37-4d40-b4e2-bd8acddee209")
+	)
+	(polyline
+		(pts
+			(xy 328.3991 117.7099) (xy 330.2 116.84) (xy 328.3991 115.9701)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "fc220bd2-6bbb-4a73-8bed-6801ddca880d")
+	)
+	(text "70-contact socket\nECP5 or ASIC module\n\n52 digital signals\n8 fixed 3.3 V contacts\n6 grounds / 4 analog NC"
+		(at 334.01 66.04 0)
+		(effects (font (size 1.52 1.52)) (justify left top))
+		(uuid "049688b2-ee19-442c-b6af-bf72563f4546")
+	)
+	(text "USB-C / dedicated 5 V, 3 A supply\nProtection, SW1, POWER LED\nLocal interface 3.3 V"
+		(at 24.13 235.08 0)
+		(effects (font (size 1.52 1.52)) (justify left top))
+		(uuid "053a5733-7471-4040-89e5-edc02e6df5c0")
+	)
+	(text "U1/U2 / 12 return channels\n3.3 V module returns to 3.3 V host"
+		(at 161.29 191.77 0)
+		(effects (font (size 1.52 1.52)) (justify left top))
+		(uuid "0cce53c0-14b7-4029-a61c-c9b438fe140b")
+	)
+	(text "U4/U5 / 68 ohm source damping\nHost and module pull-downs"
+		(at 161.29 66.04 0)
+		(effects (font (size 1.52 1.52)) (justify left top))
+		(uuid "28539eab-b7d1-4f75-a574-11b729afaee5")
+	)
+	(text "KR260 MOTHERBOARD"
+		(at 20.32 17.78 0)
+		(effects (font (size 2.54 2.54) (bold yes)) (justify left top))
+		(uuid "3bfd4082-dc8f-407f-8f54-7ae9160f6bde")
+	)
+	(text "Four Pmods + HAT\n54 assigned GPIO\n\nJ20.11 supplies HOST_3V3\nfor the return buffers.\nOther power contacts: NC"
+		(at 24.13 66.04 0)
+		(effects (font (size 1.52 1.52)) (justify left top))
+		(uuid "3d58a308-77f3-403a-aaaa-c48f737b1145")
+	)
+	(text "39 forward + 12 return signals / J21.11 held low / dashed lines show power and enable"
+		(at 20.32 27.94 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "476f38c2-f5f8-4c47-accd-992e39866abb")
+	)
+	(text "STARTUP / SHUTDOWN\nDISARM during power-up and configuration. CS high; reset and request low.\nARM, request enable, then release reset. DISARM before power changes.\nPower off before module swaps. See the bring-up guide for bench checks."
+		(at 157.48 265.43 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "4e952ee2-3cf9-4559-9d04-e539f6e35169")
+	)
+	(text "Fixed 3.3 V to module"
+		(at 274.32 34.29 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "55212447-b7b3-46e0-b989-6858b377b97f")
+	)
+	(text "7 control"
+		(at 109.22 153.67 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "6a721851-137e-40fb-b1d8-f566dad843fa")
+	)
+	(text "enable"
+		(at 267.97 234.95 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "8c3b6237-0ac8-4696-ac52-cb42fc18245f")
+	)
+	(text "MOD_IF_3V3: forward buffers + control"
+		(at 20.32 265.43 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "989a9541-6814-4c79-9058-e573a910c10f")
+	)
+	(text "U6/U7 / 68 ohm source damping\nRC branches on D17-D19"
+		(at 161.29 107.95 0)
+		(effects (font (size 1.52 1.52)) (justify left top))
+		(uuid "c0f338e1-c3df-453e-9842-4dde782feb77")
+	)
+	(text "SW2 ARM/DISARM + host request\nARMED LED and power diagnostic"
+		(at 161.29 235.08 0)
+		(effects (font (size 1.52 1.52)) (justify left top))
+		(uuid "c2b3fed6-b953-49d0-a1c1-a05c6c9d6f89")
+	)
+	(text "U8 / seven forward controls\nHandshake, SPI, reset and clock"
+		(at 161.29 149.86 0)
+		(effects (font (size 1.52 1.52)) (justify left top))
+		(uuid "c4db8329-33bf-4679-97ad-2112bb7a0faf")
+	)
+	(text "16 data"
+		(at 109.22 69.85 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "d7f18a0f-729e-4af7-bf31-358c2823013c")
+	)
+	(text "12 return"
+		(at 109.22 195.58 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "e764dcd7-6d54-4193-bc67-3b08ed8dbb82")
+	)
+	(text "16 data"
+		(at 109.22 111.76 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "ea3c6097-22e6-4b41-8f06-8939f555b713")
+	)
+	(text "HOST_3V3: return buffers"
+		(at 20.32 271.78 0)
+		(effects (font (size 1.27 1.27)) (justify left top))
+		(uuid "ffa1a40d-31fc-416d-9c2c-8f70481b0734")
+	)
+	(polyline
+		(pts
+			(xy 289.56 220.98) (xy 289.56 50.8)
+		)
+		(stroke
+			(width 0.254)
+			(type dash)
+		)
+		(uuid "2bfa6355-64d1-48bc-9f71-8726e0e1f351")
+	)
+	(polyline
+		(pts
+			(xy 157.48 200.66) (xy 90.17 200.66)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid "38f98a29-2257-4a2a-b9ce-9b438940bafa")
+	)
+	(polyline
+		(pts
+			(xy 90.17 116.84) (xy 157.48 116.84)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid "4202386e-e32f-41fb-9528-20ce30289fc2")
+	)
+	(polyline
+		(pts
+			(xy 330.2 200.66) (xy 264.16 200.66)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid "4c516805-545b-48be-8252-881f555f5e4b")
+	)
+	(polyline
+		(pts
+			(xy 264.16 158.75) (xy 330.2 158.75)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid "50c6d85c-fc32-4cbb-a8ba-0b3260d281d2")
+	)
+	(polyline
+		(pts
+			(xy 90.17 74.93) (xy 157.48 74.93)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid "7b1794a5-51d8-49b8-9897-37f53b92abd5")
+	)
+	(polyline
+		(pts
+			(xy 264.16 116.84) (xy 330.2 116.84)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid "c6480b8c-be96-4c0b-9248-1f5b4b3fcb07")
+	)
+	(polyline
+		(pts
+			(xy 90.17 158.75) (xy 157.48 158.75)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid "dd6b26ea-1757-4870-9b92-82df96e1153b")
+	)
+	(polyline
+		(pts
+			(xy 264.16 74.93) (xy 330.2 74.93)
+		)
+		(stroke
+			(width 0.254)
+			(type default)
+		)
+		(uuid "f8b61d2e-5932-419f-86de-a7a5cca5d30a")
+	)
+	(sheet
+		(at 157.48 102.87)
+		(size 106.68 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "04ab093f-f27d-498a-8599-7d8b5aff7275")
+		(property "Sheetname" "Host-to-module data 16-31"
+			(at 157.48 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.65 1.65)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "forward-data-high.kicad_sch"
+			(at 157.48 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 20.32 60.96)
+		(size 69.85 149.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "0c6befa9-26b2-4b7c-9128-54923209a01c")
+		(property "Sheetname" "KR260 headers"
+			(at 20.32 59.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.65 1.65)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "host-connectors.kicad_sch"
+			(at 20.32 212.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 157.48 60.96)
+		(size 106.68 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "2a1eb73b-e90f-4700-924e-8c40fbe68dcd")
+		(property "Sheetname" "Host-to-module data 0-15"
+			(at 157.48 59.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.65 1.65)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "forward-data-low.kicad_sch"
+			(at 157.48 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 20.32 230)
+		(size 110.49 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "37aeacf1-9264-496c-a677-baaae4c3bfd2")
+		(property "Sheetname" "Protected module power"
+			(at 20.32 228.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.65 1.65)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "power-isolation.kicad_sch"
+			(at 20.32 259.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 330.2 60.96)
+		(size 69.85 149.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "45c92107-95a2-420f-97b2-65e67dfefa55")
+		(property "Sheetname" "Module connector"
+			(at 330.2 59.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.65 1.65)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "module-connector.kicad_sch"
+			(at 330.2 212.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 157.48 144.78)
+		(size 106.68 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5f026edb-591a-4495-9108-2f398e33302c")
+		(property "Sheetname" "Host-to-module control"
+			(at 157.48 143.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.65 1.65)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "forward-control.kicad_sch"
+			(at 157.48 173.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 157.48 186.69)
+		(size 106.68 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b470cd54-623f-48a7-9b7e-4215b7fcfe79")
+		(property "Sheetname" "Module-to-host buffers"
+			(at 157.48 185.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.65 1.65)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "return-buffers.kicad_sch"
+			(at 157.48 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 157.48 230)
+		(size 106.68 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "e9c66cc4-8853-49fe-8f42-c889d2321b3b")
+		(property "Sheetname" "Interface control"
+			(at 157.48 228.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.65 1.65)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "interface-control.kicad_sch"
+			(at 157.48 259.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33"
+					(page "9")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+
+	(sheet
+		(at 276.8600 222.3800)
+		(size 76.20 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a226dbea-ec83-52af-a724-ffc911c917cb")
+		(property "Sheetname" "Fixed 3.3 V socket"
+			(at 276.8600 221.1100 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.65 1.65)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "socket-power.kicad_sch"
+			(at 276.8600 251.5900 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.1 1.1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33"
+					(page "10")
+				)
+			)
+		)
+	)
+)

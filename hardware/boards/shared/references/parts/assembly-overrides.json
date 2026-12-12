@@ -1,0 +1,84 @@
+{
+  "motherboard": {
+    "R107": {
+      "value": "56.2k / 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "RC0603FR-0756K2L",
+      "lcsc": "C482887"
+    },
+    "C210": {
+      "value": "10n 5% C0G",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "mpn": "GRM1885C1H103JA01D",
+      "lcsc": "C85973"
+    },
+    "R212": {
+      "value": "2.49k 0.1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "RT0603BRD072K49L",
+      "lcsc": "C861299"
+    },
+    "R213": {
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "0603WAF1002T5E",
+      "lcsc": "C25804"
+    },
+    "R214": {
+      "value": "15.4k 0.1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "RT0603BRD0715K4L",
+      "lcsc": "C861142"
+    },
+    "R215": {
+      "value": "10.0k 0.1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "RT0603BRD0710KL",
+      "lcsc": "C95204"
+    },
+    "U12": {
+      "value": "TPS259474LRPWR",
+      "footprint": "Waferspace:TI_RPW0010A_VQFN-HR-10_2x2mm",
+      "mpn": "TPS259474LRPWR",
+      "lcsc": "C2864845"
+    }
+  },
+  "ecp5-module": {
+    "R100": {
+      "value": "61.9k 0.1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "RT0603BRD0761K9L",
+      "lcsc": "C861498"
+    },
+    "R101": {
+      "value": "10.0k 0.1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "RT0603BRD0710KL",
+      "lcsc": "C95204"
+    },
+    "R127": {
+      "value": "2.21k / 1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "0603WAF2211T5E",
+      "lcsc": "C22903"
+    },
+    "R132": {
+      "value": "5.62k 0.1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "RT0603BRD075K62L",
+      "lcsc": "C705789"
+    },
+    "R133": {
+      "value": "6.98k 0.1%",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "mpn": "RT0603BRD076K98L",
+      "lcsc": "C861540"
+    },
+    "U2": {
+      "value": "TPS3808G01DBVR",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+      "mpn": "TPS3808G01DBVR",
+      "lcsc": "C19653"
+    }
+  }
+}

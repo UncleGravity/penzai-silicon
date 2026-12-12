@@ -1,0 +1,661 @@
+{
+  "scope": "Fixed-socket 3.3 V candidate changes. Quantities include unchanged uses of each affected SKU on both candidate boards. Public stock on the date shown is unreserved. JLC order matching establishes actual allocation, attrition and order-specific minimums.",
+  "utc_observed": "2026-11-23T10:05+00:00",
+  "sets": 3,
+  "xml_sha256": {
+    "MB": "86e6b28f8ff634de051f4cf375158df2bc22fafdc6ba49630d007e149216a0c7",
+    "ECP5": "83c0b4a2ef3dd2b6bcca17a57625fd58e87138165efdf414196e7aaf475bc4c8"
+  },
+  "new_or_value_changed_fitted_references": 26,
+  "removed_references": {
+    "MB": [],
+    "ECP5": [
+      "C101",
+      "C102",
+      "C103",
+      "C104",
+      "L100"
+    ]
+  },
+  "changed_bare_pcb_features": [
+    "MB TP104"
+  ],
+  "as_drawn": [
+    {
+      "jlcpcb": "C1333683",
+      "mpn": "DFE322512F-R47M=P2",
+      "manufacturer": "Murata Electronics",
+      "package": "1210",
+      "public_stock": 1451,
+      "catalog_loss_number": 0,
+      "catalog_least_patch_number": 0,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C1333683",
+      "changed_designators": {
+        "MB": [
+          "L200"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "L200"
+        ],
+        "ECP5": [
+          "L102"
+        ]
+      },
+      "fit_for_three_sets": 6,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C14860",
+      "mpn": "CL31B106KAHNNNE",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "package": "1206",
+      "public_stock": 1613440,
+      "catalog_loss_number": 8,
+      "catalog_least_patch_number": 15,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C14860",
+      "changed_designators": {
+        "MB": [
+          "C201",
+          "C202"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "C103",
+          "C201",
+          "C202"
+        ]
+      },
+      "fit_for_three_sets": 9,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C1591",
+      "mpn": "CL10B104KB8NNNC",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "package": "0603",
+      "public_stock": 1873523,
+      "catalog_loss_number": 14,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C1591",
+      "changed_designators": {
+        "ECP5": [
+          "C100"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "C101",
+          "C104",
+          "C4",
+          "C5",
+          "C6",
+          "C7",
+          "C8",
+          "C1",
+          "C2"
+        ],
+        "ECP5": [
+          "C200",
+          "C100",
+          "C130",
+          "C300",
+          "C301",
+          "C304",
+          "C305",
+          "C307",
+          "C308",
+          "C309",
+          "C310",
+          "C311",
+          "C313",
+          "C315",
+          "C316"
+        ]
+      },
+      "fit_for_three_sets": 72,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C1634",
+      "mpn": "CL10C100JB8NNNC",
+      "manufacturer": "Samsung Electro-Mechanics",
+      "package": "0603",
+      "public_stock": 1752014,
+      "catalog_loss_number": 10,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C1634",
+      "changed_designators": {
+        "MB": [
+          "C204"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "C204"
+        ],
+        "ECP5": [
+          "C124"
+        ]
+      },
+      "fit_for_three_sets": 6,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C19653",
+      "mpn": "TPS3808G01DBVR",
+      "manufacturer": "Texas Instruments",
+      "package": "SOT-23-6",
+      "public_stock": 4,
+      "catalog_loss_number": 0,
+      "catalog_least_patch_number": 5,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C19653",
+      "changed_designators": {
+        "ECP5": [
+          "U2"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "ECP5": [
+          "U2"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "insufficient for catalog minimum"
+    },
+    {
+      "jlcpcb": "C22903",
+      "mpn": "0603WAF2211T5E",
+      "manufacturer": "UNI-ROYAL(Uniroyal Elec)",
+      "package": "0603",
+      "public_stock": 8946,
+      "catalog_loss_number": 10,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C22903",
+      "changed_designators": {
+        "ECP5": [
+          "R127"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "ECP5": [
+          "R127"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C2507570",
+      "mpn": "RN73R1JTTD1892B25",
+      "manufacturer": "KOA Speer Elec",
+      "package": "0603",
+      "public_stock": 0,
+      "catalog_loss_number": 4,
+      "catalog_least_patch_number": 5,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C2507570",
+      "changed_designators": {
+        "MB": [
+          "R210"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "R210"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "shortage"
+    },
+    {
+      "jlcpcb": "C25804",
+      "mpn": "0603WAF1002T5E",
+      "manufacturer": "UNI-ROYAL(Uniroyal Elec)",
+      "package": "0603",
+      "public_stock": 42092195,
+      "catalog_loss_number": 10,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C25804",
+      "changed_designators": {
+        "MB": [
+          "R202",
+          "R213"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "R109",
+          "R110",
+          "R121",
+          "R122",
+          "R123",
+          "R202",
+          "R213"
+        ],
+        "ECP5": [
+          "R211",
+          "R212",
+          "R213",
+          "R214",
+          "R115",
+          "R307"
+        ]
+      },
+      "fit_for_three_sets": 39,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C2864845",
+      "mpn": "TPS259474LRPWR",
+      "manufacturer": "Texas Instruments",
+      "package": "VQFN-10-HR(2x2)",
+      "public_stock": 100,
+      "catalog_loss_number": 0,
+      "catalog_least_patch_number": 0,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C2864845",
+      "changed_designators": {
+        "MB": [
+          "U12"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "U12"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C385906",
+      "mpn": "EMK316BB7226ML-T",
+      "manufacturer": "Taiyo Yuden",
+      "package": "1206",
+      "public_stock": 17737,
+      "catalog_loss_number": 0,
+      "catalog_least_patch_number": 5,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C385906",
+      "changed_designators": {
+        "MB": [
+          "C200"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "C200"
+        ],
+        "ECP5": [
+          "C120"
+        ]
+      },
+      "fit_for_three_sets": 6,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C482887",
+      "mpn": "RC0603FR-0756K2L",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 4299,
+      "catalog_loss_number": 10,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C482887",
+      "changed_designators": {
+        "MB": [
+          "R107"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "R107"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C605216",
+      "mpn": "AC0603JRX7R9BB223",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 1449,
+      "catalog_loss_number": 10,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C605216",
+      "changed_designators": {
+        "MB": [
+          "C203"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "C203"
+        ],
+        "ECP5": [
+          "C123"
+        ]
+      },
+      "fit_for_three_sets": 6,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C705768",
+      "mpn": "RT0603BRD0733KL",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 27354,
+      "catalog_loss_number": 8,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C705768",
+      "changed_designators": {
+        "MB": [
+          "R200"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "R200"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C705789",
+      "mpn": "RT0603BRD075K62L",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 17348,
+      "catalog_loss_number": 8,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C705789",
+      "changed_designators": {
+        "ECP5": [
+          "R132"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "ECP5": [
+          "R132"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C7364829",
+      "mpn": "TPS628513DRLR",
+      "manufacturer": "Texas Instruments",
+      "package": "SOT-583",
+      "public_stock": 4,
+      "catalog_loss_number": 0,
+      "catalog_least_patch_number": 0,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C7364829",
+      "changed_designators": {
+        "MB": [
+          "U11"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "U11"
+        ],
+        "ECP5": [
+          "U4"
+        ]
+      },
+      "fit_for_three_sets": 6,
+      "catalog_result": "shortage"
+    },
+    {
+      "jlcpcb": "C85973",
+      "mpn": "GRM1885C1H103JA01D",
+      "manufacturer": "Murata Electronics",
+      "package": "0603",
+      "public_stock": 54618,
+      "catalog_loss_number": 10,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C85973",
+      "changed_designators": {
+        "MB": [
+          "C210"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "C210"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C861142",
+      "mpn": "RT0603BRD0715K4L",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 998,
+      "catalog_loss_number": 8,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C861142",
+      "changed_designators": {
+        "MB": [
+          "R214"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "R214"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C861299",
+      "mpn": "RT0603BRD072K49L",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 4251,
+      "catalog_loss_number": 8,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C861299",
+      "changed_designators": {
+        "MB": [
+          "R212"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "R212"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C861498",
+      "mpn": "RT0603BRD0761K9L",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 5494,
+      "catalog_loss_number": 8,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C861498",
+      "changed_designators": {
+        "ECP5": [
+          "R100"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "ECP5": [
+          "R100"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C861540",
+      "mpn": "RT0603BRD076K98L",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 213,
+      "catalog_loss_number": 6,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C861540",
+      "changed_designators": {
+        "ECP5": [
+          "R133"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "ECP5": [
+          "R133"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C861563",
+      "mpn": "RT0603BRD077K32L",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 5596,
+      "catalog_loss_number": 8,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C861563",
+      "changed_designators": {
+        "MB": [
+          "R201"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "R201"
+        ]
+      },
+      "fit_for_three_sets": 3,
+      "catalog_result": "in stock"
+    },
+    {
+      "jlcpcb": "C95204",
+      "mpn": "RT0603BRD0710KL",
+      "manufacturer": "YAGEO",
+      "package": "0603",
+      "public_stock": 1964580,
+      "catalog_loss_number": 10,
+      "catalog_least_patch_number": 20,
+      "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C95204",
+      "changed_designators": {
+        "MB": [
+          "R211",
+          "R215"
+        ],
+        "ECP5": [
+          "R101"
+        ]
+      },
+      "candidate_designators_sharing_sku": {
+        "MB": [
+          "R102",
+          "R106",
+          "R211",
+          "R215"
+        ],
+        "ECP5": [
+          "R101",
+          "R110"
+        ]
+      },
+      "fit_for_three_sets": 18,
+      "catalog_result": "in stock"
+    }
+  ],
+  "pending_alternatives": {
+    "MB R210 + R211, both together": {
+      "parts": [
+        {
+          "jlcpcb": "C122969",
+          "mpn": "RT0603BRD075K1L",
+          "manufacturer": "YAGEO",
+          "package": "0603",
+          "public_stock": 288018,
+          "catalog_loss_number": 8,
+          "catalog_least_patch_number": 20,
+          "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C122969"
+        },
+        {
+          "jlcpcb": "C705760",
+          "mpn": "RT0603BRD072K7L",
+          "manufacturer": "YAGEO",
+          "package": "0603",
+          "public_stock": 191995,
+          "catalog_loss_number": 8,
+          "catalog_least_patch_number": 20,
+          "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C705760"
+        }
+      ],
+      "values_ohm": [
+        5100,
+        2700
+      ],
+      "rationale": "Out-of-stock 18.9 kΩ. The new pair retains both footprints. Both alternatives are 0.1%, 25 ppm/°C thin film. Apply to CAD and rerun checks together before exporting assembly BOM.",
+      "corner_method": "Independent ±0.35% on both resistors, 1.183–1.223 V reference and ±0.1 µA leakage, as in the candidate electrical screen.",
+      "present_trip_range_V": [
+        3.401390112757848,
+        3.5526037349197193
+      ],
+      "proposed_trip_range_V": [
+        3.4014600073329464,
+        3.5498504703988965
+      ],
+      "normal_headroom_over_3p3595_V": 0.04196000733294625,
+      "fault_headroom_to_3p600_V": 0.05014952960110364,
+      "nominal_added_3p3V_divider_current_mA": 0.3088900718658504,
+      "conservative_added_protected_input_A_at_4p7V_80pct": 0.0002826783878616359,
+      "5mA_auxiliary_allocation_treatment": "Add the delta to the existing 5 mA reserve for the standalone conservative comparison. OVLO divider is upstream of U12. Requires a fresh step/load-release check after adoption."
+    },
+    "ECP5 U2": {
+      "part": {
+        "jlcpcb": "C702161",
+        "mpn": "TPS3808G01DBVT",
+        "manufacturer": "Texas Instruments",
+        "package": "SOT-23-6",
+        "public_stock": 174,
+        "catalog_loss_number": 0,
+        "catalog_least_patch_number": 5,
+        "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C702161"
+      },
+      "rationale": "TI lists TPS3808G01DBVT and TPS3808G01DBVR with the same G01 405 mV adjustable silicon, SOT-23-6 and AVW marking. DBVT ships on the 250-piece reel. The JLC attribute blurb incorrectly says 840 mV; confirm exact TI reel MPN and AVW marking in assembly matching. Exact DBVR stock is 4 vs catalog leastPatchNumber 5.",
+      "ti_source": "https://www.ti.com/lit/ds/symlink/tps3808.pdf"
+    },
+    "MB U11 + ECP5 U4": {
+      "rationale": "Six mounted. Exact 3 A part is short at JLC. The 2 A same-pin family member is also short, the 1 A sibling falls below the 1.5 A ECP5 core and 1.104 A socket envelopes. No verified JLC-stocked plug-in choice for three sets.",
+      "tested_pin_compatible_2A": {
+        "jlcpcb": "C3193213",
+        "mpn": "TPS628512DRLR",
+        "manufacturer": "Texas Instruments",
+        "package": "SOT-583",
+        "public_stock": 1,
+        "catalog_loss_number": 0,
+        "catalog_least_patch_number": 0,
+        "source": "https://cart.jlcpcb.com/shoppingCart/smtGood/getComponentDetail?componentCode=C3193213"
+      },
+      "other_sot583": "TPS628503 uses COMP/FSET at pin 4 and an internal 1 ms ramp. TPS628303 changes EN/GND/FB/VOS locations. Neither implements the installed pin 4 external ramp configuration.",
+      "supplier_option": "Keep the 3 A design and source the complete IC quantity per board order from distributor stock through consignment, including assembler-requested spares. Public JLC inventory cannot be pooled with consigned pieces for one SKU on the same order. DigiKey lists cut tape and Digi-Reel; verify stock and required packaging at purchase.",
+      "ti_sources": [
+        "https://www.ti.com/lit/ds/symlink/tps628513.pdf",
+        "https://www.ti.com/lit/ds/symlink/tps628503.pdf",
+        "https://www.ti.com/lit/ds/symlink/tps628303.pdf"
+      ],
+      "supplier_sources": [
+        "https://www.digikey.com/en/products/detail/texas-instruments/TPS628513DRLR/16688616",
+        "https://jlcpcb.com/help/article/consignment-part-terms-conditions"
+      ]
+    }
+  }
+}

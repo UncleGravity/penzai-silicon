@@ -1,0 +1,407 @@
+{
+  "date_local": "2026-10-27",
+  "status": "Named JLCPCB constructions rechecked against current public metadata; native CAD and release exports are checked locally, then parts, placements and production CAM files are reviewed in the normal order flow. No PCB order submitted.",
+  "source": "https://jlcpcb.com/impedance",
+  "capabilities_source": "https://jlcpcb.com/capabilities/pcb-capabilities",
+  "common": {
+    "finished_thickness_nominal_mm": 1.6,
+    "published_finished_thickness_tolerance_percent": 10,
+    "material": "FR-4, manufacturer standard material for selected controlled-impedance stackup",
+    "surface_finish": "ENIG",
+    "solder_mask": "Green",
+    "outer_copper_oz": 1,
+    "inner_copper_oz": 0.5,
+    "prepreg_Dk": {
+      "1080": 3.91,
+      "3313": 4.1,
+      "7628": 4.4
+    },
+    "core_Dk": 4.42,
+    "solder_mask_Dk": 3.8,
+    "thickness_note": "Use the named manufacturer stackup. Published layer sums are nominal material constructions, not exact finished-board dimensions; do not silently alter dielectric thickness to force a 1.600 mm arithmetic sum. Confirm the production drawing, including plating/mask and thickness tolerance.",
+    "dielectric_value_scope": "common.core_Dk is the motherboard core value from its current named template. Use each board's explicit per-gap dielectric values; the module has several different core/prepreg values.",
+    "controlled_impedance_tolerance_percent": 10
+  },
+  "motherboard": {
+    "size_mm": [
+      100,
+      100
+    ],
+    "stackup_code": "JLC04161H-3313",
+    "copper_layers": [
+      {
+        "kicad_layer": "F.Cu",
+        "role": "Signals and local power pours",
+        "thickness_mm": 0.035
+      },
+      {
+        "kicad_layer": "In1.Cu",
+        "role": "Continuous GND",
+        "thickness_mm": 0.0152
+      },
+      {
+        "kicad_layer": "In2.Cu",
+        "role": "Continuous GND",
+        "thickness_mm": 0.0152
+      },
+      {
+        "kicad_layer": "B.Cu",
+        "role": "Signals and local power pours",
+        "thickness_mm": 0.035
+      }
+    ],
+    "dielectric_gaps_top_to_bottom": [
+      {
+        "type": "prepreg",
+        "material": "3313",
+        "thickness_mm": 0.0994,
+        "epsilon_r": 4.1
+      },
+      {
+        "type": "core",
+        "thickness_mm": 1.265,
+        "epsilon_r": 4.42
+      },
+      {
+        "type": "prepreg",
+        "material": "3313",
+        "thickness_mm": 0.0994,
+        "epsilon_r": 4.1
+      }
+    ],
+    "published_copper_plus_dielectric_sum_mm": 1.5642,
+    "assembly": "Standard PCBA, three assembled boards. Five host headers and two switches are manually fitted after depanelization.",
+    "via_diameter_mm": 0.6,
+    "via_drill_mm": 0.3,
+    "via_process": "Ordinary tented mechanical through vias, 0.60/0.30 mm by default and 0.45/0.20 mm for local return-signal escapes near J1; no via-in-pad. Nearby ground stitching follows the local escape geometry. Keep plugged-via process distinct from ordinary tenting.",
+    "order_thickness_nominal_mm": 1.6,
+    "published_finished_thickness_nominal_mm": 1.56,
+    "published_finished_thickness_tolerance_percent": 10,
+    "published_finished_label": "JLC04161H-3313(\u6210\u54c1\u677f\u539a1.56mm\u00b110%)",
+    "stackup_source": {
+      "url": "https://jlcpcb.com/pcb-impedance-calculator/",
+      "retrieved_date_local": "2026-10-27",
+      "template_access_id": "6381a6960c0a46dba4daf70c97bd5dce",
+      "public_api_request": {
+        "url": "https://jlcpcb.com/api/jlcTools/impedance/selectPageImpedanceDefaultTemplate",
+        "body": {
+          "pageNum": 1,
+          "pageSize": 99999,
+          "plateLayerNumber": 4,
+          "plateThickness": 1.6,
+          "cuprumThickness": 1,
+          "innerCopperThickness": 0.5,
+          "boardType": 1,
+          "usePurpose": 1
+        }
+      },
+      "public_response_sha256": "e4d8fe6d8439ab06b5b2dc0eb7ea7ab30a74ae0817de46bd87ad031135160f3a"
+    },
+    "local_via_diameter_mm": 0.45,
+    "local_via_drill_mm": 0.2,
+    "local_via_capability_source": {
+      "url": "https://jlcpcb.com/capabilities/pcb-capabilities",
+      "checked_date_local": "2026-10-27",
+      "scope": "JLCPCB lists 0.20 mm as the preferred minimum via hole. The stated small-via surcharge applies to 0.20/0.25 mm holes with land diameter below 0.45 mm; these local vias use 0.45 mm lands. Confirm final quote normally."
+    }
+  },
+  "ecp5_module": {
+    "size_mm": [
+      60,
+      60
+    ],
+    "stackup_code": "JLC08161H-3313",
+    "copper_layers": [
+      {
+        "kicad_layer": "F.Cu",
+        "physical_layer": 1,
+        "role": "Signals/components",
+        "thickness_mm": 0.035,
+        "top_z_mm": 0,
+        "center_z_mm": 0.0175,
+        "bottom_z_mm": 0.035
+      },
+      {
+        "kicad_layer": "In1.Cu",
+        "physical_layer": 2,
+        "role": "GND",
+        "thickness_mm": 0.0152,
+        "top_z_mm": 0.1344,
+        "center_z_mm": 0.142,
+        "bottom_z_mm": 0.1496
+      },
+      {
+        "kicad_layer": "In2.Cu",
+        "physical_layer": 3,
+        "role": "Original internal signals",
+        "thickness_mm": 0.0152,
+        "top_z_mm": 0.2496,
+        "center_z_mm": 0.2572,
+        "bottom_z_mm": 0.2648
+      },
+      {
+        "kicad_layer": "In3.Cu",
+        "physical_layer": 4,
+        "role": "New GND",
+        "thickness_mm": 0.0152,
+        "top_z_mm": 0.6216,
+        "center_z_mm": 0.6292,
+        "bottom_z_mm": 0.6368
+      },
+      {
+        "kicad_layer": "In4.Cu",
+        "physical_layer": 5,
+        "role": "Power islands/distribution",
+        "thickness_mm": 0.0152,
+        "top_z_mm": 0.9368,
+        "center_z_mm": 0.9444,
+        "bottom_z_mm": 0.952
+      },
+      {
+        "kicad_layer": "In5.Cu",
+        "physical_layer": 6,
+        "role": "Dedicated internal signals",
+        "thickness_mm": 0.0152,
+        "top_z_mm": 1.3088,
+        "center_z_mm": 1.3164,
+        "bottom_z_mm": 1.324
+      },
+      {
+        "kicad_layer": "In6.Cu",
+        "physical_layer": 7,
+        "role": "GND",
+        "thickness_mm": 0.0152,
+        "top_z_mm": 1.424,
+        "center_z_mm": 1.4316,
+        "bottom_z_mm": 1.4392
+      },
+      {
+        "kicad_layer": "B.Cu",
+        "physical_layer": 8,
+        "role": "Signals/connector",
+        "thickness_mm": 0.035,
+        "top_z_mm": 1.5386,
+        "center_z_mm": 1.5561,
+        "bottom_z_mm": 1.5736
+      }
+    ],
+    "dielectric_gaps_top_to_bottom": [
+      {
+        "thickness_mm": 0.0994,
+        "sublayers": [
+          {
+            "type": "prepreg",
+            "material": "3313 RC57% 4.2mil",
+            "thickness_mm": 0.0994,
+            "epsilon_r": 4.1,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          }
+        ]
+      },
+      {
+        "thickness_mm": 0.1,
+        "sublayers": [
+          {
+            "type": "core",
+            "material": "0.10mm H/HOZ without copper",
+            "thickness_mm": 0.1,
+            "epsilon_r": 4.36,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          }
+        ]
+      },
+      {
+        "thickness_mm": 0.3568,
+        "sublayers": [
+          {
+            "type": "prepreg",
+            "material": "2116  RC54% 4.9mil",
+            "thickness_mm": 0.1164,
+            "epsilon_r": 4.16,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          },
+          {
+            "type": "prepreg",
+            "material": "2116  RC54% 4.9mil",
+            "thickness_mm": 0.124,
+            "epsilon_r": 4.16,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          },
+          {
+            "type": "prepreg",
+            "material": "2116  RC54% 4.9mil",
+            "thickness_mm": 0.1164,
+            "epsilon_r": 4.16,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          }
+        ]
+      },
+      {
+        "thickness_mm": 0.3,
+        "sublayers": [
+          {
+            "type": "core",
+            "material": "0.3mm H/HOZ without copper",
+            "thickness_mm": 0.3,
+            "epsilon_r": 4.41,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          }
+        ]
+      },
+      {
+        "thickness_mm": 0.3568,
+        "sublayers": [
+          {
+            "type": "prepreg",
+            "material": "2116  RC54% 4.9mil",
+            "thickness_mm": 0.1164,
+            "epsilon_r": 4.16,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          },
+          {
+            "type": "prepreg",
+            "material": "2116  RC54% 4.9mil",
+            "thickness_mm": 0.124,
+            "epsilon_r": 4.16,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          },
+          {
+            "type": "prepreg",
+            "material": "2116  RC54% 4.9mil",
+            "thickness_mm": 0.1164,
+            "epsilon_r": 4.16,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          }
+        ]
+      },
+      {
+        "thickness_mm": 0.1,
+        "sublayers": [
+          {
+            "type": "core",
+            "material": "0.10mm H/HOZ without copper",
+            "thickness_mm": 0.1,
+            "epsilon_r": 4.36,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          }
+        ]
+      },
+      {
+        "thickness_mm": 0.0994,
+        "sublayers": [
+          {
+            "type": "prepreg",
+            "material": "3313 RC57% 4.2mil",
+            "thickness_mm": 0.0994,
+            "epsilon_r": 4.1,
+            "supplier": "nanya",
+            "grade": "NP-155F"
+          }
+        ]
+      }
+    ],
+    "published_copper_plus_dielectric_sum_mm": 1.5736,
+    "assembly": "Standard PCBA, double-sided for bottom J1 and bypass capacitors; three assembled boards. BGA X-ray is automatically included from BOM matching and appears in the quote.",
+    "assembly_panel": "Retain final 60x60 mm outline; proposed removable routed frame is 74x74 mm, with 5 mm rails and 2 mm gaps. Review actual tabs, tooling and depanelization in normal JLC production files.",
+    "via_diameter_mm": 0.45,
+    "via_drill_mm": 0.2,
+    "via_process": "Mechanical through vias, epoxy filled and copper capped; JLCPCB publishes this as the default process for 6+ layers. No blind/buried/laser microvias are required by the demonstrated local escape geometry.",
+    "stackup_source": {
+      "url": "https://jlcpcb.com/pcb-impedance-calculator/",
+      "retrieved_date_local": "2026-10-24",
+      "template_access_id": "96fdfd8b92c44eeebd237ba800c45d20",
+      "public_api_request": {
+        "url": "https://jlcpcb.com/api/jlcTools/impedance/selectPageImpedanceDefaultTemplate",
+        "body": {
+          "pageNum": 1,
+          "pageSize": 99999,
+          "plateLayerNumber": 8,
+          "plateThickness": 1.6,
+          "cuprumThickness": 1,
+          "innerCopperThickness": 0.5,
+          "boardType": 1,
+          "usePurpose": 1
+        }
+      },
+      "public_response_sha256": "6c56f19da718a9bdd4067a1e8c03d6fef08b8e0aef51a1121f890c07a932b256",
+      "facts_sha256": "5fb33f2df9cc8e57f382c01561876918e94c5903c16b32366ac1b3bc529afcca",
+      "rechecked_date_local": "2026-10-27",
+      "recheck_public_response_sha256": "a2625bb4416d7945113628272a6c7f17928d48aed1e5a7f207f7da826f6f441a"
+    },
+    "order_thickness_nominal_mm": 1.6,
+    "published_finished_thickness_nominal_mm": 1.57,
+    "published_finished_thickness_tolerance_percent": 10,
+    "published_finished_label": "JLC08161H-3313(\u6210\u54c1\u677f\u539a1.57mm\u00b110%)",
+    "adjacent_reference_gaps_mm": {
+      "F.Cu_to_In1.Cu": 0.0994,
+      "In2.Cu_to_In1.Cu": 0.1,
+      "In2.Cu_to_In3.Cu": 0.3568,
+      "In5.Cu_to_In6.Cu": 0.1,
+      "In5.Cu_to_In4.Cu_power": 0.3568,
+      "B.Cu_to_In6.Cu": 0.0994,
+      "In4.Cu_power_to_In3.Cu_GND": 0.3
+    },
+    "usb_differential": {
+      "target_ohms": 90,
+      "layer": "F.Cu",
+      "reference": "In1.Cu",
+      "width_mm": 0.132,
+      "gap_mm": 0.138,
+      "center_spacing_mm": 0.27,
+      "calculator_date_local": "2026-10-26",
+      "calculator_url": "https://jlcpcb.com/pcb-impedance-calculator/",
+      "calculator_type": "Differential Pair (Non coplanar), with solder mask",
+      "calculator_result_width_mm": 0.1321,
+      "calculator_result_gap_mm": 0.1379,
+      "calculator_search_tolerance_percent": 0.5,
+      "scope": "Nominal uniform coupled section; calculator search tolerance is not manufacturing tolerance. Select 90 ohm differential with standard +/-10% tolerance and the named stackup in the normal order; inspect production files. Connector, ESD, resistor pads and separated transitions have separate local review.",
+      "production_tolerance_percent": 10
+    },
+    "bga_footprint": {
+      "library_id": "Waferspace:Lattice_caBGA-256_14x14mm_P0.8mm_Pad0.36mm_NSMD",
+      "pads": 256,
+      "pitch_mm": 0.8,
+      "copper_diameter_mm": 0.36,
+      "mask_opening_diameter_mm": 0.46,
+      "native_paste_diameter_mm": 0.36,
+      "source": "https://www.latticesemi.com/view_document?document_id=671",
+      "source_table": "FPGA-TN-02024 v5.7 Table 3.2, page 13",
+      "production_stencil": "Allow normal JLC aperture optimization; review final stencil details without altering copper or mask geometry.",
+      "mask_expansion_mm": 0.05,
+      "mask_source": "https://jlcpcb.com/blog/basic-design-of-solder-mask"
+    }
+  },
+  "proposed_design_rules": {
+    "normal_signal_trace_mm": 0.2,
+    "normal_copper_clearance_mm": 0.15,
+    "local_fine_pitch_escape_trace_mm": 0.1,
+    "local_fine_pitch_escape_clearance_mm": 0.1,
+    "via_annulus_minimum_mm": 0.125,
+    "PTH_component_annulus_target_mm": 0.2,
+    "via_drill_to_unrelated_copper_minimum_mm": 0.2,
+    "inner_PTH_component_hole_to_unrelated_copper_mm": 0.3,
+    "via_hole_to_hole_minimum_mm": 0.2,
+    "copper_to_routed_board_edge_target_mm": 0.3,
+    "copper_to_routed_board_edge_absolute_minimum_mm": 0.2,
+    "green_solder_mask_web_minimum_mm": 0.1,
+    "solder_mask_to_unrelated_trace_minimum_mm": 0.09,
+    "BGA_mask_expansion_mm": 0.05,
+    "power_routing": "Use wide pours and parallel power/ground vias sized for the existing rail budgets; 0.1 mm fanout necks are local transitions, not long power feeders.",
+    "ground_reference": "Keep GND planes continuous, stitch at signal-layer transitions and connectors, and avoid long routes across antipad bottlenecks.",
+    "impedance": "USB D+/D-: 90 ohm differential nominal, standard +/-10% production tolerance; 0.132 mm F.Cu traces with 0.138 mm gap over In1.Cu on JLC08161H-3313. Geometry was checked against the public calculator 2026-10-26 and stackup rechecked 2026-10-27. Review the normal order production files; 0.1 mm escape width is not an impedance prescription. Clock/interface traces may use 50 ohm targets where SI review calls for them.",
+    "validation_scope": "Rules and physical construction are layout inputs. Completed-board native ERC/DRC, all application/power/programming connectivity, filled reference geometry, final-route timing/SI, USB impedance, mask/paste DFM and assembly review are required for release.",
+    "module_application_trace_mm": 0.125,
+    "module_application_scope": "50 application signals: h2c_data[0..31], c2h_data[0..7], h2c_valid, c2h_valid, h2c_ready, c2h_ready, reset_n, spi_cs_n, spi_sclk, spi_mosi, spi_miso, irq. link_clk and c2h_clk retain the Default 0.20 mm route class; original local escapes retain explicit actual widths.",
+    "motherboard_local_return_trace_mm": 0.15
+  }
+}

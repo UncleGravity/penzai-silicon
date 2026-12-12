@@ -1,0 +1,326 @@
+[
+  {
+    "port": "c2h_clk",
+    "header": "J20",
+    "schematic_contact": 1,
+    "direction": "input"
+  },
+  {
+    "port": "c2h_data[0]",
+    "header": "J19",
+    "schematic_contact": 1,
+    "direction": "input"
+  },
+  {
+    "port": "c2h_data[1]",
+    "header": "J19",
+    "schematic_contact": 3,
+    "direction": "input"
+  },
+  {
+    "port": "c2h_data[2]",
+    "header": "J19",
+    "schematic_contact": 5,
+    "direction": "input"
+  },
+  {
+    "port": "c2h_data[3]",
+    "header": "J19",
+    "schematic_contact": 7,
+    "direction": "input"
+  },
+  {
+    "port": "c2h_data[4]",
+    "header": "J19",
+    "schematic_contact": 2,
+    "direction": "input"
+  },
+  {
+    "port": "c2h_data[5]",
+    "header": "J19",
+    "schematic_contact": 4,
+    "direction": "input"
+  },
+  {
+    "port": "c2h_data[6]",
+    "header": "J19",
+    "schematic_contact": 6,
+    "direction": "input"
+  },
+  {
+    "port": "c2h_data[7]",
+    "header": "J19",
+    "schematic_contact": 8,
+    "direction": "input"
+  },
+  {
+    "port": "c2h_ready",
+    "header": "J20",
+    "schematic_contact": 4,
+    "direction": "output"
+  },
+  {
+    "port": "c2h_valid",
+    "header": "J20",
+    "schematic_contact": 2,
+    "direction": "input"
+  },
+  {
+    "port": "h2c_data[0]",
+    "header": "J2",
+    "schematic_contact": 1,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[10]",
+    "header": "J18",
+    "schematic_contact": 5,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[11]",
+    "header": "J18",
+    "schematic_contact": 7,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[12]",
+    "header": "J18",
+    "schematic_contact": 2,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[13]",
+    "header": "J18",
+    "schematic_contact": 4,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[14]",
+    "header": "J18",
+    "schematic_contact": 6,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[15]",
+    "header": "J18",
+    "schematic_contact": 8,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[16]",
+    "header": "J21",
+    "schematic_contact": 8,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[17]",
+    "header": "J21",
+    "schematic_contact": 10,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[18]",
+    "header": "J21",
+    "schematic_contact": 12,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[19]",
+    "header": "J21",
+    "schematic_contact": 13,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[1]",
+    "header": "J2",
+    "schematic_contact": 3,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[20]",
+    "header": "J21",
+    "schematic_contact": 15,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[21]",
+    "header": "J21",
+    "schematic_contact": 16,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[22]",
+    "header": "J21",
+    "schematic_contact": 18,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[23]",
+    "header": "J21",
+    "schematic_contact": 22,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[24]",
+    "header": "J21",
+    "schematic_contact": 26,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[25]",
+    "header": "J21",
+    "schematic_contact": 29,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[26]",
+    "header": "J21",
+    "schematic_contact": 31,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[27]",
+    "header": "J21",
+    "schematic_contact": 32,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[28]",
+    "header": "J21",
+    "schematic_contact": 33,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[29]",
+    "header": "J21",
+    "schematic_contact": 35,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[2]",
+    "header": "J2",
+    "schematic_contact": 5,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[30]",
+    "header": "J21",
+    "schematic_contact": 36,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[31]",
+    "header": "J21",
+    "schematic_contact": 37,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[3]",
+    "header": "J2",
+    "schematic_contact": 7,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[4]",
+    "header": "J2",
+    "schematic_contact": 2,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[5]",
+    "header": "J2",
+    "schematic_contact": 4,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[6]",
+    "header": "J2",
+    "schematic_contact": 6,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[7]",
+    "header": "J2",
+    "schematic_contact": 8,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[8]",
+    "header": "J18",
+    "schematic_contact": 1,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_data[9]",
+    "header": "J18",
+    "schematic_contact": 3,
+    "direction": "output"
+  },
+  {
+    "port": "h2c_ready",
+    "header": "J20",
+    "schematic_contact": 7,
+    "direction": "input"
+  },
+  {
+    "port": "h2c_valid",
+    "header": "J20",
+    "schematic_contact": 5,
+    "direction": "output"
+  },
+  {
+    "port": "if_enable",
+    "header": "J20",
+    "schematic_contact": 6,
+    "direction": "output"
+  },
+  {
+    "port": "if_power_good_n",
+    "header": "J20",
+    "schematic_contact": 8,
+    "direction": "input"
+  },
+  {
+    "port": "irq",
+    "header": "J21",
+    "schematic_contact": 11,
+    "direction": "output"
+  },
+  {
+    "port": "link_clk",
+    "header": "J20",
+    "schematic_contact": 3,
+    "direction": "output"
+  },
+  {
+    "port": "reset_n",
+    "header": "J21",
+    "schematic_contact": 7,
+    "direction": "output"
+  },
+  {
+    "port": "spi_cs_n",
+    "header": "J21",
+    "schematic_contact": 24,
+    "direction": "output"
+  },
+  {
+    "port": "spi_miso",
+    "header": "J21",
+    "schematic_contact": 21,
+    "direction": "input"
+  },
+  {
+    "port": "spi_mosi",
+    "header": "J21",
+    "schematic_contact": 19,
+    "direction": "output"
+  },
+  {
+    "port": "spi_sclk",
+    "header": "J21",
+    "schematic_contact": 23,
+    "direction": "output"
+  }
+]

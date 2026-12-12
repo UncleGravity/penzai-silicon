@@ -1,0 +1,445 @@
+{
+  "decision": "HOLD",
+  "revision": "Profile 2 Rev 3 Lean",
+  "date": "2026-12-09",
+  "clock_ns": {
+    "period": 40,
+    "high": 23
+  },
+  "tools": {
+    "librelane": "d6d652bb63ce6623bced2d0af418b4969e2da1d3",
+    "pdk": "90e033ba34bd5ee3091c8ea0d61c04c5f038fd74",
+    "precheck": "1.8.2",
+    "flake_lock_sha256": "a3d29b7c355857ef6200fae45fae6b5c2e7cb6eae985fb29e545b4268dd0723d"
+  },
+  "pre_id_gds_sha256": "107ac00a0244969565f6b25b3ca9b21bb7c1a3c326dfc5a296505cece6a95eb6",
+  "views_sha256": {
+    "odb": "ae0f843918ea380525a880130a71771c8dcb5b8dd91ab7b33c9b58680d68b90e",
+    "def": "6dbb25d68783616cbfedff43de91a050a420c5aff0a45840902ededa8f4cf009",
+    "pnl": "14790b3cb59a2432cbe98859d1c6b1887676b249dcfe671526f5dcc6e6ca9898",
+    "nl": "99132e7213d20c9ff70f1d4a2f24bf6347366ce7d333b92a73892422ba894179",
+    "sdc": "6b1d4e78cf73764fc3a53c454c93a1d1882cacf3aa4ebd1e2002fc31887598d4"
+  },
+  "rtl_sha256": {
+    "hardware/ip/accelerator/core/fp32_weight_unpack.sv": "125cfe9d5dd1b500c72415ab72e6cbde135b85d96237cbd891f9fd5200fc728c",
+    "hardware/ip/accelerator/core/fp32_block_scaler.sv": "a221d09dafaf1e25e50ce845a863a434aab924a7662233a46270e074b49e37d0",
+    "hardware/ip/accelerator/core/fp32_epilogue.sv": "f9441ede1ae935f81c30ba45e39f2989b152ec40de910f907596c770ddae56b6",
+    "hardware/ip/accelerator/core/fp32_matmul_engine.sv": "31aaca33bdea5180ee93881289399dab41ee51ff08a4a96f6ebcb1b35edf340e",
+    "hardware/ip/accelerator/core/fp32_memory_controller.sv": "216f97d8d665ed543254d4f5f15b4d2efe003532e61fb845661e7df019f8d375",
+    "hardware/ip/accelerator/platform/link_frontend.sv": "1ffc5783a2fd26f6659be91f59955775785004bbb5ce7db41b7da46fb9389967",
+    "hardware/ip/accelerator/platform/fp32_bank_arbiter.sv": "3c5c00c80bccc5139f6285816493a634990368df3755fbfced037433fc1904ed",
+    "hardware/ip/accelerator/platform/matmul_scratchpad.sv": "97c38c0f44f3af29f9ce750f277b590caec4bb2937054353285f9d8b5979a029",
+    "hardware/ip/accelerator/platform/fp32_matmul_endpoint.sv": "7cc2522778e248ff881d0156b613d54567044e00fddfc63bce40b68de44b01b1",
+    "hardware/targets/gf180-asic/rtl/chip_top.sv": "227adf8f5d17f8563a867900fed8c4efbc4bd12b52d373a224d65d957746007f",
+    "hardware/targets/gf180-asic/rtl/chip_core.sv": "5c6f4b8656dbd3faef4851883e9fc1656a63929b14d615a6e93cada12b98f3b6",
+    "hardware/targets/gf180-asic/rtl/platform/chip_config.svh": "7bfd667d23c8b363e7d73a091d2c97db467f16cd569d7b88d41c3082a9fd531e"
+  },
+  "synthesized_sha256": "e0aeb124ae6f2006412a7fa00a2e249aae13334a9ede11c1a7376c730a2f4f3b",
+  "registers": 4437,
+  "backend": {
+    "design__xor_difference__count": 0,
+    "klayout__antenna_error__count": 0,
+    "klayout__density_error__count": 0,
+    "magic__drc_error__count": 0,
+    "klayout__drc_error__count": 0,
+    "magic__illegal_overlap__count": 0,
+    "design__lvs_device_difference__count": 0,
+    "design__lvs_net_difference__count": 0,
+    "design__lvs_property_fail__count": 0,
+    "design__lvs_error__count": 0,
+    "design__lvs_unmatched_device__count": 0,
+    "design__lvs_unmatched_net__count": 0,
+    "design__lvs_unmatched_pin__count": 0
+  },
+  "timing_ns": {
+    "route": {
+      "setup_slack_ns": 6.1026139,
+      "hold_slack_ns": 0.0538516
+    },
+    "grounded_fill_sensitivity": {
+      "setup_slack_ns": 6.0415425,
+      "hold_slack_ns": 0.0491212
+    },
+    "gating": {
+      "gates_setup_ns": 11.65,
+      "gates_hold_ns": 1.177,
+      "enables_setup_ns": 18.85,
+      "enables_hold_ns": 15.930000000000001,
+      "pulse_slack_ns": 10.4802885
+    }
+  },
+  "sram": {
+    "outputs": 128,
+    "largest_pF": 0.18932461229232317,
+    "test_pF": 0.4,
+    "settling_ns": {
+      "fresh-400f": 3.529335649999993,
+      "slow-3V-400f": 3.693484117349996
+    },
+    "selected_min_V": 3.025462962219576
+  },
+  "pads": {
+    "cases": 87,
+    "limit_ns": 1,
+    "pass": false,
+    "ranges_ns": {
+      "ff_n40C_3v63": {
+        "rise": [
+          0.5785146273322948,
+          0.6794651185018781
+        ],
+        "fall": [
+          0.49253560567314025,
+          0.583702316897881
+        ]
+      },
+      "tt_025C_3v30": {
+        "rise": [
+          1.1033280240170216,
+          1.3525543568026368
+        ],
+        "fall": [
+          0.9257410377385824,
+          1.1254987780159666
+        ]
+      },
+      "ss_125C_2v97": {
+        "rise": [
+          2.362405415281696,
+          3.0031040933248203
+        ],
+        "fall": [
+          1.9571577163048985,
+          2.440471160541584
+        ]
+      }
+    }
+  },
+  "direct_check": {
+    "raw_metrics": {
+      "magic__illegal_overlap__count": 0,
+      "design__lvs_device_difference__count": 0,
+      "design__lvs_net_difference__count": 0,
+      "design__lvs_property_fail__count": 12,
+      "design__lvs_error__count": 12,
+      "design__lvs_unmatched_device__count": 0,
+      "design__lvs_unmatched_net__count": 0,
+      "design__lvs_unmatched_pin__count": 0
+    },
+    "normalized_metrics": {
+      "magic__illegal_overlap__count": 0,
+      "design__lvs_device_difference__count": 0,
+      "design__lvs_net_difference__count": 0,
+      "design__lvs_property_fail__count": 0,
+      "design__lvs_error__count": 0,
+      "design__lvs_unmatched_device__count": 0,
+      "design__lvs_unmatched_net__count": 0,
+      "design__lvs_unmatched_pin__count": 0
+    },
+    "normalized_lvs": {
+      "devices": 34717,
+      "nets": 33882
+    },
+    "power_pin_checks": 300852
+  },
+  "system": {
+    "penzai": {
+      "runtime/core/packing.cpp": "6af25d98f2e58188138db04c9d419e53950a2abd3880f632a3904d70c717d60d",
+      "runtime/drivers/asic_kr260.cpp": "34da8e9b23cb94863bc6a449bdb85faf676a43d8eef1ee6806cac395f9b1b51a",
+      "fpga/bridge/kr260_asic_bridge_top.v": "12b3fa0b36fa02950d2148de6b4a2dffd8333cf5b20fd08c7fb671bca95f4fb1",
+      "fpga/bridge/axi_asic_bridge.sv": "3b2250984cb38471b069667600e32796213773a1aa86aaf1cf63bbf7505f4ec2"
+    },
+    "host": {
+      "host.ibs": "54ae23c1254045a7004c3bba095c1cad6c7eb9ac866876af41a76c86cb093085",
+      "routed.dcp": "ebf2544cd31773657545b2a850a247fcf3ee1363f28b5b5074a3bf43888e6e60",
+      "shifted.rpt": "79b67e9389d98a23ee2f21f8a74773c26867ede1030852e894c778b409fc61f2",
+      "sampler-timing.tsv": "cf353f0d106e4f6c9fb79283a0a5c186a43623dcd0ed39368880f69a9d73b1b4",
+      "launch-topology.tsv": "901b9fc215349a148176af10a5a44672032af3a851ba66babbe01d026f370539",
+      "clock-Fast-max-fall-early.rpt": "1cce4f267a2db845ed5433bb02da410c8c7dbc22c781c8d1477d6f2fca6f1c49",
+      "clock-Fast-max-fall-late.rpt": "c6452105de6192f4c6d214aaff0adbcaf68c996d972d0c026bc71ae1737585fd",
+      "clock-Fast-max-rise-early.rpt": "9a24822bd87838e9c5342968aac4443d7822595268f986bbdef207865b154abc",
+      "clock-Fast-max-rise-late.rpt": "aeb01bb38503cd00a80d790b65349bd83af8e24100eb8552d71cf3c54fe19aa2",
+      "clock-Fast-min-fall-early.rpt": "4f8f0bb3d0dc4b35a3ff86c43142dafd106a578134402d92d088a38c9ae52c67",
+      "clock-Fast-min-fall-late.rpt": "173d838fe65c2ac3d2f638308d3bb81205e647f28ba8dd47ea2ecef74c9e552f",
+      "clock-Fast-min-rise-early.rpt": "682aff4c26eb68f0050c742485b967610b809a403d25255f32e3fb0be2ab1048",
+      "clock-Fast-min-rise-late.rpt": "f80aaf39456082bc1debd5c084e28325ff2478edc78b5b626f9f5d7f6863bc05",
+      "clock-Slow-max-fall-early.rpt": "ddb2d73e9e238cadc6a49ad2edbffaadbe0a9ffc56410c8835523f4ff5645c3d",
+      "clock-Slow-max-fall-late.rpt": "943a8f392562834ca1fd248c043b7328231bc27616e1b77902ec1b680cf02bf7",
+      "clock-Slow-max-rise-early.rpt": "12532afd725aacaeab7904db769fbae53c49c6b4978eb860f2e36ac3a79a5651",
+      "clock-Slow-max-rise-late.rpt": "cfaed7c997625c2b60d185e30c000b96d2a6ac23c52767f093ec97d593e92a7e",
+      "clock-Slow-min-fall-early.rpt": "d240f2ad730d29821eb3f9823fe0ef9027d80f4fdf9d2a7dbe6a7af27fe2c341",
+      "clock-Slow-min-fall-late.rpt": "289b45e84b694027ee8d024848016d3c0d1e8bbc6b6cb91a9c968235efaeaff9",
+      "clock-Slow-min-rise-early.rpt": "f450fcf2ca5c389759d222d0b4123bd67c71d0d452cddbdc1760c73a318a8b38",
+      "clock-Slow-min-rise-late.rpt": "875ec4a224e9a149ec18465351e04aa202762acc061063a779ae3d38c057dd2a",
+      "penzai-asic-bridge-f100.bit": "a620f9122ae1d420445d3094817348f8f0d09e93db017ce238b2d7214349f41b",
+      "penzai-asic-bridge-f100.xsa": "8bd69e38b592367ad8fe70c61aaf5eeeb4b144cb4069c582aa15c0419bb80540",
+      "penzai-asic-bridge-f100.bit.bin": "2da925e52fd9c3ed46c478b707ddb22c2be925864fd92e735e3f8f96a355de1e",
+      "io.rpt": "0d3ed76ae49f771c9af2d1de1fc822ae5c49d685dd61131ed83cb82fb94dc802",
+      "datasheet.rpt": "3e8f9f8728a130f7c207b4b05b0a4d3c0231fce1a1e94b031cafe0d1460ea054",
+      "irq-guard.tsv": "664b6956695a5696de9e57974b54a7262d9ec7a6d41bda07d2b8a73136ec79c4"
+    },
+    "controlled_release": {
+      "passed": true,
+      "diagnostic_failures": 31,
+      "bits": [
+        0,
+        4,
+        5,
+        6,
+        7
+      ],
+      "direct_bit7_mask": "_24383_",
+      "minimum_settling_ns": 37.360175839943146
+    },
+    "raw_all_paths_passed": false,
+    "link_ns": {
+      "adjusted": {
+        "forward": {
+          "setup": 1.6133616892723026,
+          "hold": 6.581622518265828
+        },
+        "returns": {
+          "setup": -2.639824160056851,
+          "hold": 6.285377809862772
+        }
+      },
+      "steady": {
+        "forward": {
+          "setup": 1.6133616892723026,
+          "hold": 6.581622518265828
+        },
+        "returns": {
+          "setup": 3.275874844943146,
+          "hold": 6.285380431862772
+        }
+      }
+    },
+    "reset_ns": {
+      "last_hold_ns": 8.777317605627609,
+      "next_setup_ns": 66.30628376424134,
+      "release_setup_ns": 12.087826947320993,
+      "release_hold_ns": 8.430926244679128
+    },
+    "checks": {
+      "pad_controls": true,
+      "clock_stop": true,
+      "reset_channel": true,
+      "controlled_reset": true,
+      "host_clock": true,
+      "timing": true,
+      "native": true,
+      "internal": true,
+      "clock_gates": true,
+      "fanout": true,
+      "pad_slew": false,
+      "strict": false
+    }
+  },
+  "package": {
+    "inputs": {
+      "verified_models_sha256": "8a1e54cdb3912783e4180602cba67edc7e78b2c56b516fea04b5818bbb8cde4b",
+      "prior_sha256": "8d0104a3b337e12fe706f829a932c760ef887c485e45b14223a6f62270d8b3e1",
+      "unchanged_models": 16,
+      "geometry_sha256": "cf6b4db91d9fe2722f152da9f84e7329b0768b0a69c5b11fb24e88dacedbe478",
+      "motherboard_sha256": "347da79137021cbf9b56426179a5a712973fcfbf7c4826cd639aef1eb8ba7de2",
+      "sources_sha256": "450e4905794243101f47fb1463b17a8a3edc4c45bb3ebf3a7bda77a4bb90ab7d"
+    },
+    "results": {
+      "r67_ohm": 47.0,
+      "count": 28,
+      "logic": 28,
+      "ring_and_input_screen": 28,
+      "lumped_core_screen": 26,
+      "extrema": {
+        "above_V": [
+          0.15305352483732948,
+          "routed-low-d311-pulse-0"
+        ],
+        "below_V": [
+          0.22282147532364519,
+          "warm-high-d310"
+        ],
+        "thin_gate_V": [
+          3.6454972955646423,
+          "routed-high-d310-pulse-0"
+        ],
+        "thick_gate_V": [
+          4.448415624464594,
+          "crc-high-d310"
+        ],
+        "thin_any_V": [
+          3.698256802823589,
+          "routed-high-d310-pulse-0"
+        ],
+        "thick_any_V": [
+          4.448415624464594,
+          "crc-high-d310"
+        ],
+        "lumped_core_above_3V6_ns": [
+          4.365815288852794,
+          "routed-high-d310-pulse-0"
+        ],
+        "ring_V": [
+          [
+            3.1090858600999396,
+            "warm-low-d311"
+          ],
+          [
+            3.591281255471915,
+            "status-high-d310"
+          ]
+        ],
+        "core_V": [
+          [
+            3.0725683441077862,
+            "routed-low-d310-pulse-0"
+          ],
+          [
+            3.641334295659207,
+            "routed-high-d310-pulse-0"
+          ]
+        ],
+        "TI_pin_V": [
+          [
+            -0.38881394997706303,
+            "warm-high-d310"
+          ],
+          [
+            3.693117561842271,
+            "routed-high-d310-pulse-0"
+          ]
+        ]
+      },
+      "oneway_profiles": 16,
+      "oneway_ranges_V": {
+        "logic": [
+          3.038757379253466,
+          3.532207871430846
+        ],
+        "sram": [
+          3.051692728512445,
+          3.5201260515074217
+        ]
+      }
+    },
+    "three_feed_sha256": "e8c5978d34f4d6dedb2ddc511aa2534eaefaaa10de3d15554d8c42ee854c3149",
+    "schematic_sha256": "519ded50423bca0e3bd005d3285040571aadb879a4d07de5be18da59f594526c"
+  },
+  "power": {
+    "routed-guard": {
+      "core": [
+        3.0031544078470707,
+        3.3488877775702206
+      ],
+      "sram": [
+        3.0096804635930825,
+        3.33888930014307
+      ]
+    },
+    "routed-measured-guard": {
+      "core": [
+        3.0103257103087304,
+        3.3475859964488763
+      ],
+      "sram": [
+        3.0150919985819793,
+        3.3378984303398775
+      ]
+    },
+    "aligned-guard": {
+      "core": [
+        3.0001143821826086,
+        3.3488877397316044
+      ],
+      "sram": [
+        3.009879683493623,
+        3.3388892697335923
+      ]
+    },
+    "upper": {
+      "core": [
+        3.150257321985966,
+        3.546225165274415
+      ],
+      "sram": [
+        3.191537670172777,
+        3.532455051590493
+      ]
+    },
+    "aligned_caveat": "The 0.114 mV aligned control margin is smaller than numerical replay error.",
+    "read-d31-high-low": [
+      3.039600884832342,
+      3.385248219659663
+    ],
+    "read-d31-high-high-fine": [
+      3.187123087896115,
+      3.5338905709287167
+    ],
+    "read-d31-high-high-moderate": [
+      3.187123047619956,
+      3.533890383667994
+    ],
+    "read-high-d310-10": [
+      3.1871118752669485,
+      3.5340835062959353
+    ],
+    "read-high-d310-8": [
+      3.18711198551686,
+      3.5340836886727103
+    ]
+  },
+  "evidence_sha256": {
+    "candidate.json": "57a0f408e94bea41fba05cd8a61dfcd7077f814711e4ed68096d4c2ce859a404",
+    "physical/extraction.json": "cac85049ebc606d74f7a4490a4cdd03f975b445db4408a2e61ef44ec797c3f0a",
+    "physical/backend.json": "955e74aeebaaf3611989ad27831e3277100a76908128c8417a8d32893856ff92",
+    "sram/rail-parity.json": "1c4d4f0524466055c49efed1e85c422a95f1f7fc2e40cf7242de17909fa2b030",
+    "outputs/hardening.json": "aab6cb9a97fc6f16e2783fa4e8ef82a62ba0d137bafa49db061cd24fc29a5a1c",
+    "power/active/summary.json": "2c1eeed7e14bcc57a8eee6adc26e5de75a47655323ef55a8bb5449626f71b0aa",
+    "link-work/after-switch.json": "65336a2e3739f6399693c9782a025e2a99b228ff3ca199467f7510a636b370bd",
+    "gates/equivalence/summary.json": "b95d31402715e2489d0364bf8307e28dc59271fb7222b1236ac28519302ac109",
+    "fill/comparison.json": "62987fde9a65b5ef370afbb5ecf9b8e970f113b0cfe5acad5ae3bce851cf5fd7",
+    "sram/fresh-bitline/summary.json": "7415d58c08fcad95711777b662f496c2efe1c0fdd2470ebd1b68c071fdfa2a9a",
+    "sram/fresh-400f/result.json": "c6109004721f59f66110585c9d7967d90a932aec29ebd6b9bb47fe49c34d9d4c",
+    "sram/slow-3V-400f/result.json": "0c4a11d7475149ae3e6e41b455af277c4358a5cf554b1dfd95272a40a69783d9",
+    "gates/cadence/cadence.json": "6c87ea806cad6a8524d5d19eeee544e29a2a8b8ca9df52f854dfe32d4851338a",
+    "penzai-results.json": "ef366157ee2bd49b4d83f006ab4820be074dde855a18913ec037a588524b2069",
+    "power/qualification.json": "8f6435a059743850845e9365e0a2016f585c3c25afc2f87485d398a028a1c960",
+    "power/return-gates.json": "fef3f1200d58e2f0b751c2c2eb226e319fcdd24a5eb9655260002b2b0a37306c",
+    "id-check.log": "e715779972a5eca126f47911f239242686c455af8b81b0624f1acb97b49cdbb1",
+    "outputs/final/summary.json": "90ba9b5e74f860b30ae8d25f01dd7aeab29550f62e61aa70b2cfc9d6c87c597c",
+    "penzai-inputs.json": "5345fec8d7e57ec47ce5f96ad88311b539ec4c6099d9e7be952d8552deec8921",
+    "sram/gds.json": "bf810e93869fa206f52e0f1f1593c304b82b29aaee2ea244189c3a65c92ea677",
+    "link/polling.json": "c088285b26224dd456c8847fa8d6346e284c2f7aa7c34634618411867c93bfc3",
+    "reset/summary.json": "7d5be3ae029aef5e7f36503e707e808a8574f94ed32924aa4e756dc297f812fb",
+    "reset/sensitivity-R47.json": "b0aef7d5e2ae86e9d6a3a388c77cf7069c24cf6dad0a06e43f20820bff7edba9",
+    "reset-ab/high-d310-10.json": "3db67ea5718d2373b90cf1cc7d01140acfbbcebd9584f2451549d1164b087f33",
+    "reset-ab/high-d310-8.json": "39e3d92171e66ee2b5b74d8d10c35037bda817e12f9da85af91caa485bc659d3"
+  },
+  "precheck": {
+    "stages": 17,
+    "assignment": "pending owner confirmation",
+    "stamp_sha256": "561f79163b247013c2bd3a6d4a7d82bea4ecd9e60fddcc14f1a01fd926ec0571",
+    "outside_stamp": "zero difference after six pinned fill layer mappings",
+    "submitted": false
+  },
+  "local_bundle": "artifacts/releases/lean-dec9",
+  "archives_sha256": {
+    "HOLD-stamp.tar.gz": "ae3c36d25891e5bce54474685ea4617605f9646b2f3fca9e0684f5e7d937552f",
+    "assembly-drafts.tar.gz": "58081bff972e4821965a0d4e22739ec8f1fde0738d74a7a92503ff7748d2ea0c",
+    "filled-gds.tar.gz": "88824599e888d5ad1f1d06a251810f3288204c11b6940c01d5461a4c72fde0c9",
+    "input.tar.gz": "5f4f8aaa997f46b57792d7c6fcf36ffe392610eab04133123a20d1211f6b2e1f",
+    "inputs/power-drives.tar.gz": "71df7c17489776b422b3cd7b5d79dc4e1a245ba58a4a323f9647dfb3544a186c",
+    "inputs/power-lean-cand3.tar.gz": "a2337ddd41f65ec454d9d5534fe1b81bda36c9169a6dc1d051c0481732a650be",
+    "inputs/power-lean-original-checkout.tar.gz": "0bbdf213eb47c9fa4ad29d9621aaf7599e0386fbe8ea73611b4cfc93a799c484",
+    "inputs/power-lean.tar.gz": "5669048fcc47b667a7228c3c1a026a3b6af26b856341be5532b92b998ca9d68e",
+    "inputs/power-profiles.tar.gz": "8527fb52c47c25e3ef5115a2e5338023d11401a635471f8f0a8636b86f653ad4",
+    "inputs/verified-models.tar.gz": "8a1e54cdb3912783e4180602cba67edc7e78b2c56b516fea04b5818bbb8cde4b",
+    "layout.tar.gz": "58145f63d148ca3c9099249aded8dfae8a6d3d2a62999c89fa1c96cb7db15f3c"
+  },
+  "limits": [
+    "No 1 ns driven-output waiver.",
+    "Controlled reset only. Four reset and four settle clocks, polling host and 300 mm cable.",
+    "Supply and stress results are simulations, not device lifetime qualification.",
+    "Precheck validates a proposed ID, not its assignment."
+  ]
+}

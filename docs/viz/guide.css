@@ -1,0 +1,131 @@
+:root {
+  --paper: #faf8f2; --ink: #142828; --muted: #526361; --rule: #cdd2ca;
+  --teal: #006c60; --mint: #84ead0; --apricot: #ffbc77; --dark: #102126;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* {box-sizing: border-box}
+body {
+  margin: auto; width: min(1180px, 91%); background: var(--paper); color: var(--ink);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+a {color: inherit; text-decoration: none}
+a:hover {color: var(--teal); text-decoration: underline; text-underline-offset: 4px}
+button {font: inherit; border: 0; cursor: pointer; background: transparent; color: inherit; padding: 0}
+:focus-visible {outline: 3px solid #ec691c; outline-offset: 2px; z-index: 3}
+header, nav, .wordmark, .intro, footer, .eyebrow, .next, figcaption, .key, .bus, .line {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+header {height: 86px; border-bottom: 1px solid var(--rule)}
+.wordmark {font-size: 28px; font-weight: 720; letter-spacing: -.055em}
+.wordmark:hover, nav a:hover {text-decoration: none}
+.wordmark svg {color: var(--teal)}
+nav {height: 100%; gap: clamp(20px, 3.4vw, 48px)}
+nav a {display: flex; gap: 8px; align-items: center; height: 100%; font-weight: 550; color: var(--muted)}
+nav span, .eyebrow, .source, figcaption, .key, .label, code {font: 13px/1.45 var(--mono)}
+nav a[aria-current] {color: var(--teal); box-shadow: 0 2px 0 var(--teal)}
+.source {color: var(--teal)}
+.intro {margin: clamp(32px, 6vh, 72px) 0 35px; gap: 28px; align-items: center}
+h1,h2,p,figure {margin: 0}
+h1 {font-size: clamp(44px, 5.1vw, 69px); line-height: 1.05; letter-spacing: -.058em; font-weight: 610}
+h2 {font-size: 32px; line-height: 1.15; letter-spacing: -.045em; margin: 20px 0 12px}
+p {color: var(--muted); text-wrap: pretty}
+.intro p {width: 44%; font-size: 17px; line-height: 1.5}
+.spread {display: grid; grid-template-columns: 1.93fr 1fr; gap: clamp(32px,4.4vw,70px)}
+.spread > * {min-width: 0}
+.die {position: relative; background: var(--dark); border-radius: 4px}
+.die img {display: block; width: 100%; height: auto}
+.hotspot {position: absolute; display: grid; place-items: center}
+.hotspot span {
+  font: 600 14px var(--mono); color: white; background: #102126ed;
+  padding: 6px 10px; border: 1px solid #f7fbf6a6; border-radius: 4px;
+}
+.hotspot:is(:hover,[aria-pressed=true]) {box-shadow: inset 0 0 0 3px var(--mint); background: #16ac9026}
+.hotspot[aria-pressed=true] span {background: var(--mint); color: var(--dark); border-color: var(--mint)}
+figcaption, footer {color: var(--muted); margin-top: 13px}
+.eyebrow, .key {text-transform: uppercase; font-size: 12px; letter-spacing: .055em; font-weight: 600}
+.side {display: flex; flex-direction: column; border-top: 2px solid var(--ink); padding-top: 13px}
+.side .eyebrow {color: var(--teal)}
+.list {display: grid; gap: 1px; margin: 19px 0}
+.list button {display: grid; align-items: center; text-align: left; grid-template-columns: 40px 1fr auto; gap: 4px; min-height: 44px; padding: 6px 12px; border-radius: 5px}
+.list button:hover {background: #18887616}
+.list button[aria-pressed=true] {color: var(--paper); background: var(--teal)}
+.list code {font-weight: 600}
+#purpose {min-height: 4.7em; margin-bottom: 12px}
+.next {margin-top: auto; padding: 12px 0 3px; border-top: 1px solid var(--rule); font-weight: 630; color: var(--teal)}
+.next span {font-size: 21px}
+footer {margin: 42px 0 24px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 14px}
+footer a + a {margin-left: 18px}
+.sep {margin: 0 5px; color: #84908d}
+.stage {background: var(--dark); color: var(--paper); padding: clamp(18px, 2.3vw, 34px); border-radius: 9px}
+.stage .eyebrow, .key {color: #b4c6c8}
+#lanes {display: grid; grid-template-columns: repeat(16,1fr); gap: 3px; margin: 14px 0 27px}
+#lanes button {display: flex; flex-direction: column; align-items: center; background: #1c343a; border-radius: 4px; padding: 6px 0; min-width: 0}
+#lanes button:hover {background: #31545a}
+#lanes code {font-size: 12px}
+#lanes button[aria-pressed=true] {outline: 2px solid var(--mint); background: #204f4d}
+.plot {position: relative; width: 100%; height: 136px; margin: 6px 0; background: linear-gradient(transparent 89%, #769098 89% 90%, transparent 90%)}
+.plot b {position: absolute; width: 50%; left: 25%; bottom: 10%; background: var(--mint)}
+.plot .neg {bottom: auto; top: 90%; background: var(--apricot)}
+.key b {color: var(--mint)} .key i {color: var(--apricot); font-style: normal}
+.weights {display: grid; grid-template-columns: repeat(32,1fr); gap: 3px; margin-top: 7px}
+.weights span {background: #294349; text-align: center; font: bold 14px/26px var(--mono); border-radius: 2px}
+.weights .plus {background: var(--mint); color: var(--dark)}
+.weights .minus {background: var(--apricot); color: var(--dark)}
+.block {margin-top: 17px; font-size: 14px}
+.line {padding: 11px 0; border-bottom: 1px solid var(--rule); flex-wrap: wrap}
+.line:last-child {border-bottom: 0}
+#calculation, #packet {padding-bottom: 18px}
+#calculation .label {color: var(--muted); margin-top: 18px}
+#calculation .line {font: 16px/1.45 var(--mono)}
+#calculation strong {color: var(--teal)}
+.side > p:not(#purpose) {margin-bottom: 10px}
+.bus {font-size: 22px; padding: 0 0 23px; border-bottom: 1px solid #42565b; margin-bottom: 19px}
+.bus div {flex-grow: 1; margin: 0 4%; text-align: center; font: 14px/1.9 var(--mono); color: var(--mint)}
+.bus span {display: block; border-bottom: 1px solid var(--mint)}
+.bus span + span {color: var(--apricot); border-color: var(--apricot)}
+#commands {margin: 10px 0 0}
+#commands button {grid-template-columns: 30px 72px 1fr auto; background: #1c343a}
+#commands button:hover {background: #31545a}
+#commands button[aria-pressed=true] {background: var(--mint); color: var(--dark)}
+#packet p {margin: 14px 0}
+#packet .line {padding: 7px 0}
+#packet .words {display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; margin-top: 9px; font-size: 12px}
+@media (max-width: 1000px) {
+  .spread {grid-template-columns: 1.7fr 1fr; gap: 28px}
+  .intro p {font-size: 16px}
+  #lanes code {font-size: 11px}
+  .weights {gap: 2px}
+  #packet .words {grid-template-columns: repeat(2,1fr)}
+}
+@media (max-width: 850px) {
+  body {width: min(94%, 680px)}
+  .spread {grid-template-columns: 1fr}
+  .intro {align-items: start; flex-direction: column; margin: 32px 0 24px; gap: 14px}
+  .intro p {width: 100%}
+  .side {border-top: 1px solid var(--rule)}
+  #purpose {min-height: 0}
+  footer {align-items: start; flex-direction: column}
+  .source {display: none}
+}
+@media (max-width: 560px) {
+  body {width: 91%}
+  header {height: 68px}
+  .wordmark {font-size: 22px; gap: 5px}
+  .wordmark svg {width: 25px}
+  nav {gap: 13px; font-size: 14px}
+  nav span {display: none}
+  h1 {font-size: 37px}
+  h2 {font-size: 28px; margin-top: 13px}
+  .hotspot span {font-size: 12px; padding: 3px 6px}
+  .stage {padding: 15px 12px}
+  .key, figcaption {font-size: 10px; letter-spacing: 0}
+  #lanes {grid-template-columns: repeat(8,1fr); gap: 6px; margin-bottom: 18px}
+  .plot {height: 60px}
+  .weights {grid-template-columns: repeat(16, 1fr)}
+  .weights span {line-height: 19px}
+  #commands button {grid-template-columns: 17px 46px 1fr auto; font-size: 13px; padding: 6px}
+  #commands code {font-size: 11px}
+  .bus {font-size: 18px}
+  footer {font-size: 13px}
+  footer a + a {margin-left: 8px}
+}

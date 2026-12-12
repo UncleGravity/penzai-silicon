@@ -1,0 +1,488 @@
+{
+  "h2c_data[23]": {
+    "ball": "AA8",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "if_power_good_n": {
+    "ball": "AA10",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": "PULLUP"
+  },
+  "if_enable": {
+    "ball": "AA11",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[21]": {
+    "ball": "AA12",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[27]": {
+    "ball": "AA13",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[19]": {
+    "ball": "AB9",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[31]": {
+    "ball": "AB10",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[28]": {
+    "ball": "AB13",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "irq": {
+    "ball": "AB14",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "h2c_data[30]": {
+    "ball": "AB15",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "c2h_clk": {
+    "ball": "AC12",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "spi_miso": {
+    "ball": "AC13",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "spi_cs_n": {
+    "ball": "AC14",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "c2h_ready": {
+    "ball": "AD10",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "c2h_valid": {
+    "ball": "AD11",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "link_clk": {
+    "ball": "AD12",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_valid": {
+    "ball": "AE10",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "c2h_data[0]": {
+    "ball": "AE12",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "spi_mosi": {
+    "ball": "AE13",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_ready": {
+    "ball": "AF10",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "c2h_data[4]": {
+    "ball": "AF11",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "c2h_data[1]": {
+    "ball": "AF12",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "spi_sclk": {
+    "ball": "AF13",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "c2h_data[2]": {
+    "ball": "AG10",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "c2h_data[5]": {
+    "ball": "AG11",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "h2c_data[26]": {
+    "ball": "AG13",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "reset_n": {
+    "ball": "AG14",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "c2h_data[3]": {
+    "ball": "AH10",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "c2h_data[7]": {
+    "ball": "AH11",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "c2h_data[6]": {
+    "ball": "AH12",
+    "direction": "INPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "",
+    "slew": "",
+    "pull": ""
+  },
+  "h2c_data[24]": {
+    "ball": "AH13",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[25]": {
+    "ball": "AH14",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[4]": {
+    "ball": "B10",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[7]": {
+    "ball": "B11",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[3]": {
+    "ball": "C11",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[2]": {
+    "ball": "D10",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[6]": {
+    "ball": "D11",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[1]": {
+    "ball": "E10",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[5]": {
+    "ball": "E12",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[15]": {
+    "ball": "F11",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[14]": {
+    "ball": "F12",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[13]": {
+    "ball": "G10",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[12]": {
+    "ball": "H11",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[0]": {
+    "ball": "H12",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[9]": {
+    "ball": "J10",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[8]": {
+    "ball": "J11",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[11]": {
+    "ball": "K12",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[10]": {
+    "ball": "K13",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "45",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[17]": {
+    "ball": "W13",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[16]": {
+    "ball": "W14",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[22]": {
+    "ball": "Y9",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "43",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[20]": {
+    "ball": "Y12",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[29]": {
+    "ball": "Y13",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  },
+  "h2c_data[18]": {
+    "ball": "Y14",
+    "direction": "OUTPUT",
+    "standard": "LVCMOS33",
+    "bank": "44",
+    "drive": "4",
+    "slew": "SLOW",
+    "pull": ""
+  }
+}

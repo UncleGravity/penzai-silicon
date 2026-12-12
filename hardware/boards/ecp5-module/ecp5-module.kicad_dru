@@ -1,0 +1,13 @@
+(version 1)
+
+# Local 0.10 mm copper clearance for the FPGA fanout only.
+# Global 0.20 mm hole clearance and 0.45/0.20 mm vias remain unchanged.
+(rule "U1 local escape copper clearance"
+    (condition "A.enclosedByArea('U1_ESCAPE') && B.enclosedByArea('U1_ESCAPE')")
+    (constraint clearance (min 0.10mm)))
+
+# Printed strokes need 0.10 mm separation from each other. Pad/mask and
+# board-edge clearance remain the project 0.15 mm minimum.
+(rule "Printed silk spacing"
+    (condition "(A.Layer == 'F.SilkS' && B.Layer == 'F.SilkS') || (A.Layer == 'B.SilkS' && B.Layer == 'B.SilkS')")
+    (constraint silk_clearance (min 0.10mm)))

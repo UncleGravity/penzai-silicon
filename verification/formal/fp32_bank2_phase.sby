@@ -1,0 +1,45 @@
+[tasks]
+prove
+cover
+
+[options]
+multiclock on
+prove: mode prove
+prove: depth 12
+cover: mode cover
+cover: depth 40
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+# Arbitrary host commands, descriptors and datapath handshakes. Keep the
+# real job interlock, request counters, arbiter, SRAM pipeline and FP gate.
+read_verilog -sv -lib fp32_memory_controller.sv fp32_weight_unpack.sv fp32_block_scaler.sv fp32_epilogue.sv
+read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET -DMATMUL_SINGLE_LOAD_INGRESS -DFP32_PHASE_GATES -DBEHAVIORAL_SRAM link_frontend.sv fp32_matmul_engine.sv fp32_bank_arbiter.sv matmul_scratchpad.sv fp32_matmul_endpoint.sv
+hierarchy -check -top fp32_matmul_endpoint
+proc
+flatten
+cutpoint -blackbox
+cd fp32_matmul_endpoint
+rename scratchpad.banks[2].macro_selected bank2_selected
+rename scratchpad.banks[2].macro_write bank2_write
+rename engine.run_fp fp_enable
+expose bank2_selected bank2_write fp_enable compute_busy
+expose engine.state engine.mac_k engine.x_byte_sel engine.x_req_cnt engine.x_fcount engine.x_inflight engine.sx_req_sent engine.sw_issued engine.sw_received engine.sw_words
+expose scratchpad.banks[2].request_valid scratchpad.banks[2].access_valid scratchpad.banks[2].response_valid
+cd ..
+read_verilog -formal -sv fp32_bank2_phase.sv
+prep -top fp32_bank2_phase -flatten
+
+[files]
+verification/formal/fp32_bank2_phase.sv
+hardware/ip/accelerator/core/fp32_memory_controller.sv
+hardware/ip/accelerator/core/fp32_weight_unpack.sv
+hardware/ip/accelerator/core/fp32_block_scaler.sv
+hardware/ip/accelerator/core/fp32_epilogue.sv
+hardware/ip/accelerator/core/fp32_matmul_engine.sv
+hardware/ip/accelerator/platform/link_frontend.sv
+hardware/ip/accelerator/platform/fp32_bank_arbiter.sv
+hardware/ip/accelerator/platform/matmul_scratchpad.sv
+hardware/ip/accelerator/platform/fp32_matmul_endpoint.sv

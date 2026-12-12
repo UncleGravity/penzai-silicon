@@ -1,0 +1,3 @@
+# Optional manufacturer inputs from shared/references/parts/manifest.json
+/shared/footprints/models/J_Wurth_*.step
+/shared/references/parts/*.pdf

@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: Apache-2.0
+// Destructive scratchpad checks. Uses exactly the same wire client for RTL and silicon.
+#include "penzai/device.hpp"
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <charconv>
+#include <chrono>
+#include <cstdio>
+#include <string_view>
+#include <thread>
+
+namespace {
+using namespace penzai;
+using Bytes = std::vector<uint8_t>;
+static_assert(std::endian::native == std::endian::little);
+
+struct Test {
+    AsicClient dev;
+    const char* phase = "open";
+    uint32_t address = 0;
+    unsigned format = 0, iteration = 0, expected = 0, observed = 0;
+
+    template<class T> bool ok(const Result<T>& r) {
+        if (!r) std::fprintf(stderr, "%s\n", r.error().message.c_str());
+        return r.ok();
+    }
+
+    bool reset() {
+        phase = "reset";
+        if (!ok(dev.reset())) return false;
+        phase = "info";
+        return identity();
+    }
+
+    bool identity() {
+        const auto r = dev.info();
+        return ok(r) && r->layout_profile == kProfile2Layout && r->revision == kProfile2Rev3
+            && r->lanes == 16 && r->capacity_bytes == kProfile2Capacity
+            && r->max_transfer_bytes == kProfile2MaxTransfer && r->descriptor_words == 8
+            && r->max_dims == kProfile2Rev3MaxDims
+            && (r->capabilities & kProfile2Rev3Capabilities) == kProfile2Rev3Capabilities;
+    }
+
+    bool write(uint32_t a, std::span<const uint8_t> data) {
+        address = a;
+        return ok(dev.write_sram(a, data));
+    }
+
+    bool check(uint32_t a, std::span<const uint8_t> data) {
+        address = a;
+        const auto r = dev.read_sram(a, static_cast<uint32_t>(data.size()));
+        if (!ok(r) || r->size() != data.size()) return false;
+        for (size_t i = 0; i < data.size(); ++i) {
+            if ((*r)[i] == data[i]) continue;
+            address += static_cast<uint32_t>(i);
+            expected = data[i];
+            observed = (*r)[i];
+            return false;
+        }
+        return true;
+    }
+
+    bool memory(unsigned dwell, bool march) {
+        phase = "walking-bits";
+        for (unsigned bit = 0; bit < 32; ++bit) {
+            for (uint32_t mask : {0U, ~0U}) {
+                auto word = std::bit_cast<std::array<uint8_t,4>>((1U << bit) ^ mask);
+                if (!write(0, word) || !check(0, word)) return false;
+            }
+        }
+        // Write every bank before reading any, to expose address aliases.
+        phase = "address-retention";
+        Bytes pattern(kProfile2Capacity);
+        for (uint32_t i = 0; i < pattern.size(); i += 4) {
+            auto word = std::bit_cast<std::array<uint8_t,4>>(0x95c3ac67U ^ (i * 2654435761U));
+            std::copy(word.begin(), word.end(), pattern.begin() + i);
+        }
+        if (!write(0, pattern)) return false;
+        std::this_thread::sleep_for(std::chrono::milliseconds(dwell));
+        for (uint32_t end = kProfile2Capacity; end; end -= kProfile2MaxTransfer) {
+            uint32_t start = end - kProfile2MaxTransfer;
+            if (!check(start, std::span(pattern).subspan(start, kProfile2MaxTransfer))) return false;
+        }
+        if (!march) return true;
+        // Word-oriented March C- over the exposed 32-bit address space.
+        phase = "march-zero";
+        const Bytes zero(kProfile2Capacity);
+        if (!write(0, zero)) return false;
+        const std::array<uint8_t,4> low{}, high{255,255,255,255};
+        for (bool down : {false, true}) {
+            phase = down ? "march-down" : "march-up";
+            for (bool ones : {false, true}) {
+                for (uint32_t a = 0; a < kProfile2Capacity; a += 4) {
+                    uint32_t pos = down ? kProfile2Capacity - a - 4 : a;
+                    if (!check(pos, ones ? high : low) || !write(pos, ones ? low : high)) return false;
+                }
+            }
+        }
+        phase = "march-final";
+        return check(0, zero);
+    }
+
+    bool arithmetic(WeightFormat fmt, ActMode act) {
+        phase = "operands";
+        format = static_cast<unsigned>(fmt);
+        constexpr unsigned lanes = 16, k = 32;
+        std::array<int8_t, k * lanes> weights{};
+        Bytes input(k), scales;
+        for (unsigned i = 0; i < k; ++i) {
+            input[i] = static_cast<uint8_t>((i * 73U + iteration * 17U) ^ 0xA5U);
+            for (unsigned j = 0; j < lanes; ++j) {
+                int v = static_cast<int>((i * 31U + j * 17U + i*j) % 251U) - 125;
+                const int sign = v < 0 ? -1 : 1;
+                if (fmt == WeightFormat::Q1_0) v = sign;
+                if (fmt == WeightFormat::Q2_0) v = v % 2;
+                if (fmt == WeightFormat::Sherry34) v = ((i + j) % 4 == 0) ? 0 : sign;
+                if (fmt == WeightFormat::Q4_0) v %= 8;
+                weights[i * lanes + j] = static_cast<int8_t>(v);
+            }
+        }
+        auto packed = pack_weights_tile(weights, lanes, k, fmt);
+        if (!ok(packed)) return false;
+        // Exact binary powers make the reference independent of the ASIC scaler.
+        const Bytes sx{0,0x30,0,0}; // FP16 1/8 plus word padding
+        for (unsigned j = 0; j < lanes; ++j) scales.insert(scales.end(), {0,0x2c}); // 1/16
+        const auto bank = static_cast<uint8_t>((iteration + format) % 2);
+        if (!write(bank ? kBank1Base : kBank0Base, *packed) || !write(kXBase, input)
+            || !write(kSxBase, sx) || !write(kSwBase, scales)) return false;
+        phase = "compute";
+        const TileDesc desc{1,lanes,k,true,fmt,ScaleGroup::K32,bank,act,false};
+        if (!ok(dev.launch_tile(desc)) || !ok(dev.wait_done())) return false;
+        phase = "lanes";
+        for (unsigned j = 0; j < lanes; ++j) {
+            int dot = 0;
+            for (unsigned i = 0; i < k; ++i)
+                dot += std::bit_cast<int8_t>(input[i]) * weights[i * lanes + j];
+            auto bits = std::bit_cast<uint32_t>(static_cast<float>(dot) / 128.0F);
+            auto word = std::bit_cast<std::array<uint8_t,4>>(apply_act_bits(bits,act));
+            if (!check(kYBase + 4*j, word)) return false;
+        }
+        return true;
+    }
+
+    bool continuation() {
+        phase = "two-groups";
+        format = static_cast<unsigned>(WeightFormat::Q8_0);
+        // Two 32-element groups. Sx = 1/8 and 1/4, Sw = 1/16 and 1/8.
+        // The first contribution is (j+1)/4, the second is -(j+1).
+        Bytes input(64, 1), scales;
+        const Bytes sx{0, 0x30, 0, 0x34};
+        std::array<int8_t, 64 * 16> weights{};
+        for (unsigned i = 0; i < 64; ++i) {
+            for (int j = 0; j < 16; ++j) {
+                const int sign = i < 32 ? 1 : -1;
+                weights[16 * i + static_cast<unsigned>(j)] = static_cast<int8_t>(sign * (j + 1));
+            }
+        }
+        for (uint8_t scale : std::array<uint8_t,2>{0x2c, 0x30})
+            for (unsigned j = 0; j < 16; ++j) scales.insert(scales.end(), {0,scale});
+        auto packed = pack_weights_tile(weights, 16, 64, WeightFormat::Q8_0);
+        if (!ok(packed) || !write(kBank0Base, *packed) || !write(kXBase, input)
+            || !write(kSxBase, sx) || !write(kSwBase, scales)) return false;
+        TileDesc desc{1,16,64,true,WeightFormat::Q8_0,ScaleGroup::K32,0,ActMode::None,false};
+        for (unsigned pass = 1; pass <= 2; ++pass) {
+            if (!ok(dev.launch_tile(desc)) || !ok(dev.wait_done())) return false;
+            for (unsigned j = 0; j < 16; ++j) {
+                const float y = -0.75F * static_cast<float>(pass * (j + 1));
+                if (!check(kYBase + 4*j, std::bit_cast<std::array<uint8_t,4>>(y))) return false;
+            }
+            desc.first = false;
+            phase = "continuation";
+        }
+        return true;
+    }
+
+    bool run(unsigned dwell, unsigned repeat, bool march) {
+        // One explicit startup, no automatic attempts to re-arm a failed link.
+        if (!reset() || !memory(dwell, march)) return false;
+        for (; iteration < repeat; ++iteration) {
+            for (auto fmt : {WeightFormat::Q1_0, WeightFormat::Q2_0, WeightFormat::Sherry34,
+                             WeightFormat::Q4_0, WeightFormat::Q8_0})
+                if (!arithmetic(fmt, ActMode::None)) return false;
+            if (!arithmetic(WeightFormat::Q2_0, ActMode::Relu)
+                || !arithmetic(WeightFormat::Q2_0, ActMode::Silu) || !continuation()) return false;
+        }
+        phase = "final-info";
+        if (!identity()) return false;
+        phase = "disarm";
+        if (!ok(dev.transport().finish())) return false;
+        phase = "complete";
+        return true;
+    }
+};
+
+bool number(std::string_view arg, unsigned& value) {
+    const auto end = arg.data() + arg.size();
+    auto r = std::from_chars(arg.data(), end, value);
+    return r.ec == std::errc{} && r.ptr == end;
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    using namespace penzai;
+    std::string_view backend = "cpu";
+    unsigned dwell = 0, repeat = 1;
+    bool march = false;
+    for (int i=1; i<argc; ++i) {
+        std::string_view arg = argv[i];
+        if (arg == "--march") march = true;
+        else if (arg == "--backend" && i+1<argc) backend = argv[++i];
+        else if (arg == "--dwell-ms" && i+1<argc && number(argv[++i], dwell)) continue;
+        else if (arg == "--repeat" && i+1<argc && number(argv[++i], repeat) && repeat) continue;
+        else return 2;
+    }
+    std::unique_ptr<WireTransport> t;
+    if (backend == "cpu") t = make_cpu_ref_transport();
+    else if (backend == "rtl" || backend == "kr260") {
+        auto r = backend == "rtl" ? make_verilator_asic_transport() : make_kr260_asic_transport();
+        if (!r) {
+            std::fprintf(stderr,"%s\n",r.error().message.c_str());
+            std::puts("{\"pass\":false,\"phase\":\"open\"}");
+            return 1;
+        }
+        t = std::move(*r);
+    } else return 2;
+    Test test{AsicClient(std::move(t))};
+    const bool pass = test.run(dwell,repeat,march);
+    std::printf("{\"backend\":\"%s\",\"pass\":%s,\"phase\":\"%s\",\"dwell_ms\":%u,"
+                "\"march\":%s,\"iteration\":%u,\"format\":%u,\"address\":%u,"
+                "\"expected\":%u,\"observed\":%u}\n",backend.data(),pass?"true":"false",test.phase,
+                dwell,march?"true":"false",test.iteration,test.format,test.address,test.expected,test.observed);
+    return pass ? 0 : 1;
+}

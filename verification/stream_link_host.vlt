@@ -1,0 +1,9 @@
+`verilator_config
+// In 5.054 the lint check treats the packed pair as one net. Only bit 0
+// feeds the next stage's D input. Only bit 1 drives asynchronous reset.
+lint_off -rule SYNCASYNCNET -file "*stream_link_host.sv" -match "*'stream_link_host.reset_sync'*"
+// rst_n clears the divider synchronizer asynchronously. Only the socket
+// reset register also samples it. While pin_enable is high its only source
+// of changes is the same-clock CTRL register. When pin_enable drops, the
+// socket register is held clear asynchronously regardless of D.
+lint_off -rule SYNCASYNCNET -file "*stream_link_host.sv" -match "*'rst_n'*"

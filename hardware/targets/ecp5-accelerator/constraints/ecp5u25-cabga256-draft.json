@@ -1,0 +1,545 @@
+{
+  "status": "draft_not_for_manufacture",
+  "device": "LFE5U-25F-7BG256I",
+  "package": "CABGA256",
+  "interface_pin_count": 52,
+  "source_url": "https://www.latticesemi.com/view_document?document_id=50485",
+  "source_sha256": "b7ed83dc233a8c340d1e65ed75edff375467a4255ad34b403114d0695287730c",
+  "hot_socket_top_bank_pins_available": 56,
+  "bank_usage": {
+    "0": 20,
+    "1": 32
+  },
+  "reserved_top_balls": [
+    "A2",
+    "B3",
+    "B6",
+    "B7"
+  ],
+  "limitations": [
+    "Manufacturer hot-socket conditions apply; not a general brownout guarantee.",
+    "Pin placement is separate from complete accelerator fit and board timing."
+  ],
+  "pins": [
+    {
+      "cob_contact": 1,
+      "signal": "h2c_data[5]",
+      "direction": "input",
+      "ball": "A15",
+      "pad_function": "PT67B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 2,
+      "signal": "h2c_data[4]",
+      "direction": "input",
+      "ball": "B14",
+      "pad_function": "PT67A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 3,
+      "signal": "h2c_data[3]",
+      "direction": "input",
+      "ball": "B13",
+      "pad_function": "PT60A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 4,
+      "signal": "h2c_data[2]",
+      "direction": "input",
+      "ball": "A12",
+      "pad_function": "PT53B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 5,
+      "signal": "h2c_data[1]",
+      "direction": "input",
+      "ball": "E13",
+      "pad_function": "PT62B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 6,
+      "signal": "h2c_data[0]",
+      "direction": "input",
+      "ball": "E12",
+      "pad_function": "PT58B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 7,
+      "signal": "reset_n",
+      "direction": "input",
+      "ball": "D12",
+      "pad_function": "PT58A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 8,
+      "signal": "link_clk",
+      "direction": "input",
+      "ball": "A7",
+      "pad_function": "PT29A",
+      "bank": 0,
+      "dual_function": "PCLKT0_0",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 12,
+      "signal": "spi_mosi",
+      "direction": "input",
+      "ball": "E11",
+      "pad_function": "PT51B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 13,
+      "signal": "spi_sclk",
+      "direction": "input",
+      "ball": "C7",
+      "pad_function": "PT27A",
+      "bank": 0,
+      "dual_function": "PCLKT0_1",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 14,
+      "signal": "c2h_ready",
+      "direction": "input",
+      "ball": "B10",
+      "pad_function": "PT44A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 15,
+      "signal": "h2c_valid",
+      "direction": "input",
+      "ball": "E10",
+      "pad_function": "PT47B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 22,
+      "signal": "c2h_clk",
+      "direction": "output",
+      "ball": "D6",
+      "pad_function": "PT20B",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 23,
+      "signal": "spi_cs_n",
+      "direction": "input",
+      "ball": "E9",
+      "pad_function": "PT40B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 26,
+      "signal": "irq",
+      "direction": "output",
+      "ball": "E8",
+      "pad_function": "PT33A",
+      "bank": 1,
+      "dual_function": "PCLKT1_1",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 27,
+      "signal": "spi_miso",
+      "direction": "output",
+      "ball": "D8",
+      "pad_function": "PT33B",
+      "bank": 1,
+      "dual_function": "PCLKC1_1",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 28,
+      "signal": "c2h_valid",
+      "direction": "output",
+      "ball": "E7",
+      "pad_function": "PT24A",
+      "bank": 0,
+      "dual_function": "GR_PCLK0_1",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 29,
+      "signal": "h2c_ready",
+      "direction": "output",
+      "ball": "A6",
+      "pad_function": "PT18B",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 30,
+      "signal": "c2h_data[7]",
+      "direction": "output",
+      "ball": "E6",
+      "pad_function": "PT20A",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 31,
+      "signal": "c2h_data[6]",
+      "direction": "output",
+      "ball": "C5",
+      "pad_function": "PT15A",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 32,
+      "signal": "c2h_data[5]",
+      "direction": "output",
+      "ball": "E5",
+      "pad_function": "PT13A",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 33,
+      "signal": "c2h_data[4]",
+      "direction": "output",
+      "ball": "B4",
+      "pad_function": "PT11B",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 34,
+      "signal": "c2h_data[3]",
+      "direction": "output",
+      "ball": "C4",
+      "pad_function": "PT11A",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 35,
+      "signal": "c2h_data[2]",
+      "direction": "output",
+      "ball": "E4",
+      "pad_function": "PT9A",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 36,
+      "signal": "c2h_data[1]",
+      "direction": "output",
+      "ball": "D4",
+      "pad_function": "PT9B",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 37,
+      "signal": "c2h_data[0]",
+      "direction": "output",
+      "ball": "A3",
+      "pad_function": "PT6A",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 38,
+      "signal": "h2c_data[31]",
+      "direction": "input",
+      "ball": "A4",
+      "pad_function": "PT6B",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 39,
+      "signal": "h2c_data[30]",
+      "direction": "input",
+      "ball": "D5",
+      "pad_function": "PT13B",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 40,
+      "signal": "h2c_data[29]",
+      "direction": "input",
+      "ball": "B5",
+      "pad_function": "PT15B",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 41,
+      "signal": "h2c_data[28]",
+      "direction": "input",
+      "ball": "A5",
+      "pad_function": "PT18A",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 42,
+      "signal": "h2c_data[27]",
+      "direction": "input",
+      "ball": "C6",
+      "pad_function": "PT22A",
+      "bank": 0,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 43,
+      "signal": "h2c_data[26]",
+      "direction": "input",
+      "ball": "D7",
+      "pad_function": "PT24B",
+      "bank": 0,
+      "dual_function": "GR_PCLK0_0",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 47,
+      "signal": "h2c_data[25]",
+      "direction": "input",
+      "ball": "B8",
+      "pad_function": "PT35B",
+      "bank": 1,
+      "dual_function": "PCLKC1_0",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 48,
+      "signal": "h2c_data[24]",
+      "direction": "input",
+      "ball": "C8",
+      "pad_function": "PT35A",
+      "bank": 1,
+      "dual_function": "PCLKT1_0",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 49,
+      "signal": "h2c_data[23]",
+      "direction": "input",
+      "ball": "D9",
+      "pad_function": "PT40A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 50,
+      "signal": "h2c_data[22]",
+      "direction": "input",
+      "ball": "A8",
+      "pad_function": "PT29B",
+      "bank": 0,
+      "dual_function": "PCLKC0_0",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 51,
+      "signal": "h2c_data[21]",
+      "direction": "input",
+      "ball": "C9",
+      "pad_function": "PT38B",
+      "bank": 1,
+      "dual_function": "GR_PCLK1_1",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 52,
+      "signal": "h2c_data[20]",
+      "direction": "input",
+      "ball": "B9",
+      "pad_function": "PT38A",
+      "bank": 1,
+      "dual_function": "GR_PCLK1_0",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 55,
+      "signal": "h2c_data[19]",
+      "direction": "input",
+      "ball": "D10",
+      "pad_function": "PT47A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 56,
+      "signal": "h2c_data[18]",
+      "direction": "input",
+      "ball": "A9",
+      "pad_function": "PT42A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 57,
+      "signal": "h2c_data[17]",
+      "direction": "input",
+      "ball": "C10",
+      "pad_function": "PT44B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 58,
+      "signal": "h2c_data[16]",
+      "direction": "input",
+      "ball": "A10",
+      "pad_function": "PT42B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 59,
+      "signal": "h2c_data[15]",
+      "direction": "input",
+      "ball": "D11",
+      "pad_function": "PT51A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 60,
+      "signal": "h2c_data[14]",
+      "direction": "input",
+      "ball": "C11",
+      "pad_function": "PT49B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 63,
+      "signal": "h2c_data[13]",
+      "direction": "input",
+      "ball": "B11",
+      "pad_function": "PT49A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 64,
+      "signal": "h2c_data[12]",
+      "direction": "input",
+      "ball": "A11",
+      "pad_function": "PT53A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 65,
+      "signal": "h2c_data[11]",
+      "direction": "input",
+      "ball": "B12",
+      "pad_function": "PT56A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 66,
+      "signal": "h2c_data[10]",
+      "direction": "input",
+      "ball": "C12",
+      "pad_function": "PT56B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 67,
+      "signal": "h2c_data[9]",
+      "direction": "input",
+      "ball": "D13",
+      "pad_function": "PT62A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 68,
+      "signal": "h2c_data[8]",
+      "direction": "input",
+      "ball": "C13",
+      "pad_function": "PT60B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 69,
+      "signal": "h2c_data[7]",
+      "direction": "input",
+      "ball": "A13",
+      "pad_function": "PT65A",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    },
+    {
+      "cob_contact": 70,
+      "signal": "h2c_data[6]",
+      "direction": "input",
+      "ball": "A14",
+      "pad_function": "PT65B",
+      "bank": 1,
+      "dual_function": "-",
+      "io_type": "LVCMOS33"
+    }
+  ]
+}

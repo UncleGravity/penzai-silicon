@@ -1,0 +1,22 @@
+{
+  "replay.tar.gz": {
+    "source": "artifacts/studies/pdk-update-2026-11-28/power/physical-gate/corridor/roots-enable-current/additions/transient/intrinsic/replay.tar.gz",
+    "sha256": "09206cab1035ab2ceb2f60087e3e07a3e1a2736f9a36ec8eb8b16b463762f64d"
+  },
+  "sram-bank1b3-3310mv-50ps.json": {
+    "source": "artifacts/studies/pdk-update-2026-11-28/power/west-ring-supply/sram-column-bridges/clock-budget/shared-enables/voltage-replay/clocks/payload-reset/sram-bank1b3-3310mv-50ps.json",
+    "sha256": "665076779dc923584cb14adada7d351ff1c36f65d005c3d9188c1f6ee1876520"
+  },
+  "sram-bank1b3-3310mv-50ps.npz": {
+    "source": "artifacts/studies/pdk-update-2026-11-28/power/west-ring-supply/sram-column-bridges/clock-budget/shared-enables/voltage-replay/clocks/payload-reset/sram-bank1b3-3310mv-50ps.npz",
+    "sha256": "07e99da69e2176b0067820298701dcbd5445cde9bb71108cfe3d7dc3a7ddcf1d"
+  },
+  "sram-bank3b1-highc-3310mv-50ps.json": {
+    "source": "artifacts/studies/pdk-update-2026-11-28/power/west-ring-supply/sram-column-bridges/clock-budget/shared-enables/voltage-replay/clocks/payload-reset/sram-bank3b1-highc-3310mv-50ps.json",
+    "sha256": "5d33834169a39c6dc50a06a524f971bb9e63807f5ed93aa9ad18750ac60dab9d"
+  },
+  "sram-bank3b1-highc-3310mv-50ps.npz": {
+    "source": "artifacts/studies/pdk-update-2026-11-28/power/west-ring-supply/sram-column-bridges/clock-budget/shared-enables/voltage-replay/clocks/payload-reset/sram-bank3b1-highc-3310mv-50ps.npz",
+    "sha256": "4a37f8d81c97e29c5cec63d710bd29b75b2ccfbfb38a28b3464b336a5fdb8d66"
+  }
+}

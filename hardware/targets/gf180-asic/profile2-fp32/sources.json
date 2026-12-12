@@ -1,0 +1,14 @@
+{
+  "fp32_weight_unpack.sv": "hardware/ip/accelerator/core/fp32_weight_unpack.sv",
+  "fp32_block_scaler.sv": "hardware/ip/accelerator/core/fp32_block_scaler.sv",
+  "fp32_epilogue.sv": "hardware/ip/accelerator/core/fp32_epilogue.sv",
+  "fp32_matmul_engine.sv": "hardware/ip/accelerator/core/fp32_matmul_engine.sv",
+  "fp32_memory_controller.sv": "hardware/ip/accelerator/core/fp32_memory_controller.sv",
+  "link_frontend.sv": "hardware/ip/accelerator/platform/link_frontend.sv",
+  "fp32_bank_arbiter.sv": "hardware/ip/accelerator/platform/fp32_bank_arbiter.sv",
+  "matmul_scratchpad.sv": "hardware/ip/accelerator/platform/matmul_scratchpad.sv",
+  "fp32_matmul_endpoint.sv": "hardware/ip/accelerator/platform/fp32_matmul_endpoint.sv",
+  "chip_top.sv": "hardware/targets/gf180-asic/rtl/chip_top.sv",
+  "chip_core.sv": "hardware/targets/gf180-asic/rtl/chip_core.sv",
+  "platform/chip_config.svh": "hardware/targets/gf180-asic/rtl/platform/chip_config.svh"
+}

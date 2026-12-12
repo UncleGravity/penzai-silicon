@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "Waferspace")(type "KiCad")(uri "${KIPRJMOD}/../shared/footprints/Waferspace.pretty")(options "")(descr "Shared waferspace footprints; see ../footprints/README.md for sources and validation"))
+)

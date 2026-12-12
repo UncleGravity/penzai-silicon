@@ -1,0 +1,265 @@
+{
+  "status": "VERIFIED_PUBLIC_CALCULATOR_CONSTRUCTION_NO_ORDER_SUBMITTED",
+  "retrieved_date_local": "2026-10-24",
+  "source": "https://jlcpcb.com/pcb-impedance-calculator/",
+  "public_api_request": {
+    "url": "https://jlcpcb.com/api/jlcTools/impedance/selectPageImpedanceDefaultTemplate",
+    "body": {
+      "pageNum": 1,
+      "pageSize": 99999,
+      "plateLayerNumber": 8,
+      "plateThickness": 1.6,
+      "cuprumThickness": 1,
+      "innerCopperThickness": 0.5,
+      "boardType": 1,
+      "usePurpose": 1
+    }
+  },
+  "public_response_sha256": "6c56f19da718a9bdd4067a1e8c03d6fef08b8e0aef51a1121f890c07a932b256",
+  "template_access_id": "96fdfd8b92c44eeebd237ba800c45d20",
+  "stackup_code": "JLC08161H-3313",
+  "published_finished_label": "JLC08161H-3313(\u6210\u54c1\u677f\u539a1.57mm\u00b110%)",
+  "order_thickness_nominal_mm": 1.6,
+  "published_finished_thickness_nominal_mm": 1.57,
+  "published_finished_thickness_tolerance_percent": 10,
+  "outer_copper_oz": 1.0,
+  "inner_copper_oz": 0.5,
+  "copper_layers": [
+    {
+      "kicad_layer": "F.Cu",
+      "physical_layer": 1,
+      "role": "Signals/components",
+      "thickness_mm": 0.035,
+      "top_z_mm": 0,
+      "center_z_mm": 0.0175,
+      "bottom_z_mm": 0.035
+    },
+    {
+      "kicad_layer": "In1.Cu",
+      "physical_layer": 2,
+      "role": "GND",
+      "thickness_mm": 0.0152,
+      "top_z_mm": 0.1344,
+      "center_z_mm": 0.142,
+      "bottom_z_mm": 0.1496
+    },
+    {
+      "kicad_layer": "In2.Cu",
+      "physical_layer": 3,
+      "role": "Original internal signals",
+      "thickness_mm": 0.0152,
+      "top_z_mm": 0.2496,
+      "center_z_mm": 0.2572,
+      "bottom_z_mm": 0.2648
+    },
+    {
+      "kicad_layer": "In3.Cu",
+      "physical_layer": 4,
+      "role": "New GND",
+      "thickness_mm": 0.0152,
+      "top_z_mm": 0.6216,
+      "center_z_mm": 0.6292,
+      "bottom_z_mm": 0.6368
+    },
+    {
+      "kicad_layer": "In4.Cu",
+      "physical_layer": 5,
+      "role": "Power islands/distribution",
+      "thickness_mm": 0.0152,
+      "top_z_mm": 0.9368,
+      "center_z_mm": 0.9444,
+      "bottom_z_mm": 0.952
+    },
+    {
+      "kicad_layer": "In5.Cu",
+      "physical_layer": 6,
+      "role": "Dedicated internal signals",
+      "thickness_mm": 0.0152,
+      "top_z_mm": 1.3088,
+      "center_z_mm": 1.3164,
+      "bottom_z_mm": 1.324
+    },
+    {
+      "kicad_layer": "In6.Cu",
+      "physical_layer": 7,
+      "role": "GND",
+      "thickness_mm": 0.0152,
+      "top_z_mm": 1.424,
+      "center_z_mm": 1.4316,
+      "bottom_z_mm": 1.4392
+    },
+    {
+      "kicad_layer": "B.Cu",
+      "physical_layer": 8,
+      "role": "Signals/connector",
+      "thickness_mm": 0.035,
+      "top_z_mm": 1.5386,
+      "center_z_mm": 1.5561,
+      "bottom_z_mm": 1.5736
+    }
+  ],
+  "dielectric_gaps_top_to_bottom": [
+    {
+      "thickness_mm": 0.0994,
+      "sublayers": [
+        {
+          "type": "prepreg",
+          "material": "3313 RC57% 4.2mil",
+          "thickness_mm": 0.0994,
+          "epsilon_r": 4.1,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        }
+      ]
+    },
+    {
+      "thickness_mm": 0.1,
+      "sublayers": [
+        {
+          "type": "core",
+          "material": "0.10mm H/HOZ without copper",
+          "thickness_mm": 0.1,
+          "epsilon_r": 4.36,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        }
+      ]
+    },
+    {
+      "thickness_mm": 0.3568,
+      "sublayers": [
+        {
+          "type": "prepreg",
+          "material": "2116  RC54% 4.9mil",
+          "thickness_mm": 0.1164,
+          "epsilon_r": 4.16,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        },
+        {
+          "type": "prepreg",
+          "material": "2116  RC54% 4.9mil",
+          "thickness_mm": 0.124,
+          "epsilon_r": 4.16,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        },
+        {
+          "type": "prepreg",
+          "material": "2116  RC54% 4.9mil",
+          "thickness_mm": 0.1164,
+          "epsilon_r": 4.16,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        }
+      ]
+    },
+    {
+      "thickness_mm": 0.3,
+      "sublayers": [
+        {
+          "type": "core",
+          "material": "0.3mm H/HOZ without copper",
+          "thickness_mm": 0.3,
+          "epsilon_r": 4.41,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        }
+      ]
+    },
+    {
+      "thickness_mm": 0.3568,
+      "sublayers": [
+        {
+          "type": "prepreg",
+          "material": "2116  RC54% 4.9mil",
+          "thickness_mm": 0.1164,
+          "epsilon_r": 4.16,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        },
+        {
+          "type": "prepreg",
+          "material": "2116  RC54% 4.9mil",
+          "thickness_mm": 0.124,
+          "epsilon_r": 4.16,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        },
+        {
+          "type": "prepreg",
+          "material": "2116  RC54% 4.9mil",
+          "thickness_mm": 0.1164,
+          "epsilon_r": 4.16,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        }
+      ]
+    },
+    {
+      "thickness_mm": 0.1,
+      "sublayers": [
+        {
+          "type": "core",
+          "material": "0.10mm H/HOZ without copper",
+          "thickness_mm": 0.1,
+          "epsilon_r": 4.36,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        }
+      ]
+    },
+    {
+      "thickness_mm": 0.0994,
+      "sublayers": [
+        {
+          "type": "prepreg",
+          "material": "3313 RC57% 4.2mil",
+          "thickness_mm": 0.0994,
+          "epsilon_r": 4.1,
+          "supplier": "nanya",
+          "grade": "NP-155F"
+        }
+      ]
+    }
+  ],
+  "published_copper_plus_dielectric_sum_mm": 1.5736,
+  "preferred_roles": [
+    "SIG",
+    "GND",
+    "SIG",
+    "GND",
+    "POWER",
+    "SIG",
+    "GND",
+    "SIG"
+  ],
+  "role_mapping_from_current_six_layer": {
+    "F.Cu": "F.Cu",
+    "In1.Cu_GND": "In1.Cu",
+    "In2.Cu_signals": "In2.Cu",
+    "In3.Cu_power": "In4.Cu",
+    "In3.Cu_signals": "In5.Cu",
+    "In4.Cu_GND": "In6.Cu",
+    "B.Cu": "B.Cu",
+    "new_ground_plane": "In3.Cu"
+  },
+  "adjacent_reference_gaps_mm": {
+    "F.Cu_to_In1.Cu": 0.0994,
+    "In2.Cu_to_In1.Cu": 0.1,
+    "In2.Cu_to_In3.Cu": 0.3568,
+    "In5.Cu_to_In6.Cu": 0.1,
+    "In5.Cu_to_In4.Cu_power": 0.3568,
+    "B.Cu_to_In6.Cu": 0.0994,
+    "In4.Cu_power_to_In3.Cu_GND": 0.3
+  },
+  "through_via_nominal_aspect_ratio_for_0_20mm_drill": 7.85,
+  "stackup_snippet_sha256": "47452764b6f324e3268a15fa16abb6e02a26af5ed4ef67faa169fa1a6bbcbeea",
+  "mechanical_assessment": "Same nominal1.6mm order category, same external copper weights and surface footprint coordinates. No footprint, package, connector or outline change is implied. Published finished1.57mm\u00b110% and existing fit tolerances must be carried into fabrication/assembly review. Through vias remain through vias; no blind/buried/laser process required.",
+  "model_limits": [
+    "Do not force dielectric sums to1.600mm. The source explicitly labels finished1.57mm\u00b110%.",
+    "Calculator core Dk4.36/4.41 differs from older generic4.6; record this provenance and rerun line assumptions.",
+    "Loss tangent0 in the KiCad snippet preserves an unspecified loss entry, not a measured zero-loss material claim.",
+    "All changed signal/via paths need actual final-route extraction and reference-plane checks. No25MHz qualification follows from this construction alone."
+  ]
+}

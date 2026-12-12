@@ -1,0 +1,15 @@
+/artifacts/
+/build/
+/result
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.DS_Store
+*.kicad_prl
+*.kicad_pcb-bak
+*.FCBak
+~*.lck
+
+# KiCad rolling project snapshots
+*-backups/

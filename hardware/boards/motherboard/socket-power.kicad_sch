@@ -1,0 +1,4066 @@
+(kicad_sch (version 20260306) (generator "eeschema") (generator_version "10.0") (uuid "bbe96c40-112f-5c8b-ab10-8f5087feb189") (paper "A3") (title_block (title "3.37 V socket supply option") (rev "3V37 trial") (comment 1 "Routed prototype option. Verify socket power with a dummy load before assembly release."))
+ (lib_symbols
+(symbol "Device:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762) (xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762) (xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+(symbol "Device:L"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "L"
+				(at -1.27 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "L"
+				(at 1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Inductor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "inductor choke coil reactor magnetic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "L_0_1"
+				(arc
+					(start 0 2.54)
+					(mid 0.6323 1.905)
+					(end 0 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 1.27)
+					(mid 0.6323 0.635)
+					(end 0 0)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 0)
+					(mid 0.6323 -0.635)
+					(end 0 -1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 -1.27)
+					(mid 0.6323 -1.905)
+					(end 0 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "L_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+(symbol "Socket_Power:TPS259474LRPWR" (pin_names (offset 0.762)) (in_bom yes) (on_board yes) (property "Reference" "U" (at 0 17.78 0) (effects (font (size 1.1 1.1)))) (property "Value" "TPS259474LRPWR" (at 0 15.24 0) (effects (font (size 1.1 1.1)))) (property "Footprint" "Waferspace:TI_RPW0010A_VQFN-HR-10_2x2mm" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps25947.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (symbol "TPS259474LRPWR_0_1" (rectangle (start -12.7 12.7) (end 12.7 -12.7) (stroke (width 0.254) (type default)) (fill (type background)))) (symbol "TPS259474LRPWR_1_1" (pin input line (at -16.5100 5.0800 0) (length 3.81) (name "EN/UVLO" (effects (font (size 1.1 1.1)))) (number "1" (effects (font (size 1.1 1.1)))))(pin input line (at -16.5100 0.0000 0) (length 3.81) (name "OVLO" (effects (font (size 1.1 1.1)))) (number "2" (effects (font (size 1.1 1.1)))))(pin open_collector line (at 16.5100 5.0800 180) (length 3.81) (name "PG" (effects (font (size 1.1 1.1)))) (number "3" (effects (font (size 1.1 1.1)))))(pin input line (at 16.5100 0.0000 180) (length 3.81) (name "PGTH" (effects (font (size 1.1 1.1)))) (number "4" (effects (font (size 1.1 1.1)))))(pin power_in line (at -16.5100 10.1600 0) (length 3.81) (name "IN" (effects (font (size 1.1 1.1)))) (number "5" (effects (font (size 1.1 1.1)))))(pin power_out line (at 16.5100 10.1600 180) (length 3.81) (name "OUT" (effects (font (size 1.1 1.1)))) (number "6" (effects (font (size 1.1 1.1)))))(pin passive line (at -16.5100 -5.0800 0) (length 3.81) (name "DVDT" (effects (font (size 1.1 1.1)))) (number "7" (effects (font (size 1.1 1.1)))))(pin power_in line (at 0.0000 -16.5100 90) (length 3.81) (name "GND" (effects (font (size 1.1 1.1)))) (number "8" (effects (font (size 1.1 1.1)))))(pin passive line (at 16.5100 -5.0800 180) (length 3.81) (name "ILM" (effects (font (size 1.1 1.1)))) (number "9" (effects (font (size 1.1 1.1)))))(pin passive line (at 16.5100 -10.1600 180) (length 3.81) (name "ITIMER" (effects (font (size 1.1 1.1)))) (number "10" (effects (font (size 1.1 1.1)))))))
+(symbol "Socket_Power:TPS62851xDRLR" (pin_names (offset 0.762)) (in_bom yes) (on_board yes) (property "Reference" "U" (at 0 16.509999999999998 0) (effects (font (size 1.27 1.27)))) (property "Value" "TPS62851xDRLR" (at 0 13.969999999999999 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Package_TO_SOT_SMD:SOT-583-8" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "https://www.ti.com/lit/gpn/TPS628512" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))  (symbol "TPS62851xDRLR_0_1" (rectangle (start -11.43 11.43) (end 11.43 -11.43) (stroke (width 0.254) (type default)) (fill (type background)))) (symbol "TPS62851xDRLR_1_1" (pin power_in line (at -15.24 7.62 0) (length 3.81) (name "VIN" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))(pin input line (at -15.24 2.54 0) (length 3.81) (name "EN" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))(pin input line (at -15.24 -2.54 0) (length 3.81) (name "MODE/SYNC" (effects (font (size 1.016 1.016)))) (number "3" (effects (font (size 1.016 1.016)))))(pin passive line (at -15.24 -7.62 0) (length 3.81) (name "SS/TR" (effects (font (size 1.016 1.016)))) (number "4" (effects (font (size 1.016 1.016)))))(pin input line (at 15.24 -2.54 180) (length 3.81) (name "FB" (effects (font (size 1.016 1.016)))) (number "5" (effects (font (size 1.016 1.016)))))(pin open_collector line (at 15.24 -7.62 180) (length 3.81) (name "PG" (effects (font (size 1.016 1.016)))) (number "6" (effects (font (size 1.016 1.016)))))(pin power_out line (at 15.24 7.62 180) (length 3.81) (name "SW" (effects (font (size 1.016 1.016)))) (number "7" (effects (font (size 1.016 1.016)))))(pin power_in line (at 0 -15.24 90) (length 3.81) (name "GND" (effects (font (size 1.016 1.016)))) (number "8" (effects (font (size 1.016 1.016)))))))
+(symbol "power:PWR_FLAG"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		))
+(junction
+		(at 143.5100 63.5000)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "33f8c4e7-340a-4833-98f1-bb09cb45c1dc")
+	)
+(junction
+		(at 165.1000 86.3600)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5316eff0-08af-466a-9448-6a03bd53d905")
+	)
+(junction
+		(at 165.1000 63.5000)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7122a4f8-f767-4c20-a7ed-e85471cac89c")
+	)
+(junction
+		(at 124.4600 63.5000)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f3e846a5-e512-4049-b107-d9d99dd83357")
+	)
+(wire
+		(pts
+			(xy 208.2800 64.7700) (xy 208.2800 59.6900)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "01dc5cec-011d-41a2-9cce-cb11f734e7b8")
+	)
+(wire
+		(pts
+			(xy 143.5100 72.3900) (xy 143.5100 63.5000)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "04f1ebc3-47dd-48f6-b04c-9bec66a8c357")
+	)
+(wire
+		(pts
+			(xy 143.5100 80.0100) (xy 143.5100 85.0900)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "178e0ad8-8f6d-4abd-819f-62df9e925a52")
+	)
+(wire
+		(pts
+			(xy 88.9000 63.5000) (xy 97.7900 63.5000)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "27bdfc8d-4bce-49be-94ae-2f956b9e1e37")
+	)
+(wire
+		(pts
+			(xy 73.6600 86.3600) (xy 73.6600 91.4400)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "33637d65-95df-456b-9284-75c20991292b")
+	)
+(wire
+		(pts
+			(xy 34.2900 64.7700) (xy 34.2900 59.6900)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "373dddb8-8584-4a89-8624-ef6789080342")
+	)
+(wire
+		(pts
+			(xy 165.1000 92.7100) (xy 165.1000 86.3600)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3cda0a3b-2f21-4327-bcae-a7515cf13967")
+	)
+(wire
+		(pts
+			(xy 58.4200 68.5800) (xy 53.3400 68.5800)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b3b5135-6f9b-41d9-8547-ffdb6cf3cb97")
+	)
+(wire
+		(pts
+			(xy 208.2800 72.3900) (xy 208.2800 77.4700)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4eef93d9-c0dd-4402-a06c-c320f3ba97cc")
+	)
+(wire
+		(pts
+			(xy 184.1500 72.3900) (xy 184.1500 63.5000)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4fea61e2-7ca6-44ef-bcd6-40fad2914652")
+	)
+(wire
+		(pts
+			(xy 165.1000 80.0100) (xy 165.1000 86.3600)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55de70b5-3b4a-4234-9f7d-f5a54aef4a58")
+	)
+(wire
+		(pts
+			(xy 124.4600 72.3900) (xy 124.4600 63.5000)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "61623919-bce1-408a-8326-10c5702dc9d7")
+	)
+(wire
+		(pts
+			(xy 165.1000 72.3900) (xy 165.1000 63.5000)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "63e82276-428f-492c-a5b6-9b71a463a77e")
+	)
+(wire
+		(pts
+			(xy 58.4200 78.7400) (xy 46.9900 78.7400)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "76861378-7f78-47b2-b135-b5d2f8ece85a")
+	)
+(wire
+		(pts
+			(xy 88.9000 73.6600) (xy 92.7100 73.6600)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "76907101-f0af-437f-b339-e4f0d8e20def")
+	)
+(wire
+		(pts
+			(xy 124.4600 80.0100) (xy 124.4600 85.0900)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8537db89-cd3c-4f6b-92e6-805f2aac917c")
+	)
+(wire
+		(pts
+			(xy 34.2900 72.3900) (xy 34.2900 77.4700)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8ce40206-f4f4-4944-b21c-55694f02d89d")
+	)
+(wire
+		(pts
+			(xy 46.9900 78.7400) (xy 46.9900 83.8200)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9c706b04-261d-45c0-ae21-468878ff23a5")
+	)
+(wire
+		(pts
+			(xy 92.7100 86.3600) (xy 184.1500 86.3600)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a207bb94-4ed3-4c86-8f05-c6694612450d")
+	)
+(wire
+		(pts
+			(xy 184.1500 80.0100) (xy 184.1500 86.3600)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a377f2d4-e06f-48d7-a5e0-a2a7be2168ef")
+	)
+(wire
+		(pts
+			(xy 58.4200 73.6600) (xy 50.8000 73.6600)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a6ff98ba-ade2-4fa2-b57c-1756a0f33b61")
+	)
+(wire
+		(pts
+			(xy 165.1000 100.3300) (xy 165.1000 105.4100)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ac8de16a-f711-4898-9adb-8984f56b3d99")
+	)
+(wire
+		(pts
+			(xy 88.9000 78.7400) (xy 95.2500 78.7400)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c83ac120-d67d-4e3d-b65e-4bf4cd5dd9b2")
+	)
+(wire
+		(pts
+			(xy 105.4100 63.5000) (xy 184.1500 63.5000)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc3ac957-66f8-4809-a235-15e8b4bcd82b")
+	)
+(wire
+		(pts
+			(xy 46.9900 91.4400) (xy 46.9900 96.5200)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e6d53c3e-2f34-4024-b45f-f5422ad7b193")
+	)
+(wire
+		(pts
+			(xy 92.7100 73.6600) (xy 92.7100 86.3600)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f272e0f0-346d-4b14-ae3a-33cb211c6e27")
+	)
+(wire
+		(pts
+			(xy 58.4200 63.5000) (xy 50.8000 63.5000)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f4b5e951-1900-4733-aa6e-f0bf2e210a76")
+	)
+(global_label "PROTECTED_5V"
+		(shape bidirectional)
+		(at 50.8000 63.5000 180)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify right)
+		)
+		(uuid "06b908c2-43fe-4cec-8273-eed64a0b8ecd")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8000 63.5000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "BUCK_PG"
+		(shape bidirectional)
+		(at 95.2500 78.7400 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "0b1fe07f-8491-4cc3-8d93-fc27df70878f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 95.2500 78.7400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "GND"
+		(shape bidirectional)
+		(at 143.5100 85.0900 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "2efffd1a-bc2c-4a69-a39b-82407bf05906")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 143.5100 85.0900 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "GND"
+		(shape bidirectional)
+		(at 73.6600 91.4400 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "40d8f2d3-fd05-4e29-9c63-57aa1a17671a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.6600 91.4400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "GND"
+		(shape bidirectional)
+		(at 124.4600 85.0900 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "417c55cd-d921-4935-b896-55f7c18060d8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 124.4600 85.0900 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "PROTECTED_5V"
+		(shape bidirectional)
+		(at 34.2900 59.6900 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "60e252d3-79e4-4956-a168-c66142738c35")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 34.2900 59.6900 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "PROTECTED_5V"
+		(shape bidirectional)
+		(at 50.8000 73.6600 180)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify right)
+		)
+		(uuid "8e074a95-614a-4451-9374-de41da4a8b29")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 50.8000 73.6600 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "BUCK_PG"
+		(shape bidirectional)
+		(at 208.2800 77.4700 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "b0b8215b-6528-484a-a245-f4255877458c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 208.2800 77.4700 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "SOCKET_PRE_3V3"
+		(shape bidirectional)
+		(at 184.1500 63.5000 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "b42a3839-d80b-409d-bd26-b0cbc75ea89a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 184.1500 63.5000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "GND"
+		(shape bidirectional)
+		(at 34.2900 77.4700 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "b6ae60ec-14c8-4a56-8c9f-4a4934746948")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 34.2900 77.4700 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "GND"
+		(shape bidirectional)
+		(at 46.9900 96.5200 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "c6e47ed3-56a1-4e47-9014-08146e3d047d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 46.9900 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "GND"
+		(shape bidirectional)
+		(at 165.1000 105.4100 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "d322bd8e-be68-479e-9404-9abf0b2d74b3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 165.1000 105.4100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "SOCKET_PRE_3V3"
+		(shape bidirectional)
+		(at 208.2800 59.6900 0)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify left)
+		)
+		(uuid "f64e79a5-da2c-48dd-8585-e243bcc0ce2f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 208.2800 59.6900 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(global_label "EFUSE_PG"
+		(shape bidirectional)
+		(at 53.3400 68.5800 180)
+		(effects
+			(font
+				(size 1.016 1.016)
+			)
+			(justify right)
+		)
+		(uuid "fe48e158-aa60-4255-8344-fcdfebda8743")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 53.3400 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Device:L")
+		(at 101.6000 63.5000 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "61f5709d-9126-5611-b79b-dc344bfc6b31")
+		(property "Reference" "L200"
+			(at 101.6000 64.7700 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "470nH"
+			(at 101.6000 61.5950 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Waferspace:Murata_DFE322512F_3.2x2.5mm"
+			(at 101.6000 63.5000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/0a18406640b15a9d3bbbc263f5f245ec.pdf?productCode=C3221010"
+			(at 101.6000 63.5000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Inductor"
+			(at 101.6000 63.5000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "DFE322512F-R47M=P2"
+			(at 10.1600 -104.1400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 101.6000 63.5000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1333683"
+			(at 101.6000 63.5000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Murata Electronics"
+			(at 101.6000 63.5000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "26a29314-8542-573c-bd69-087382b40f6f")
+		)
+		(pin "2"
+			(uuid "e339cbb9-74f5-5d0c-b642-466dfd030b87")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "L200")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Device:C")
+		(at 184.1500 76.2000 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "794f3705-ac74-5dac-8112-83d68a04054f")
+		(property "Reference" "C204"
+			(at 184.7850 73.6600 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10p C0G"
+			(at 184.7850 78.7400 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL10C100JB8NNNC_C1634.pdf"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Dielectric" "C0G"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1634"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL10C100JB8NNNC"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "5%"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "50V"
+			(at 184.1500 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7f36fc64-e641-548a-8780-5c885988d342")
+		)
+		(pin "2"
+			(uuid "9abe119d-d088-580d-8260-4706c6175d48")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "C204")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Device:C")
+		(at 34.2900 68.5800 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4dcda77f-5fe3-5c1c-9eda-66c5fcfd6d46")
+		(property "Reference" "C200"
+			(at 34.9250 66.0400 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "22u 16V X7R"
+			(at 34.9250 71.1200 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312211606_Taiyo-Yuden-EMK316BB7226ML-T_C385906.pdf"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Dielectric" "X7R"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C385906"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "EMK316BB7226ML-T"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Taiyo Yuden"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "20%"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "16V"
+			(at 34.2900 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "98e02d4b-ad1c-5f1e-bad2-adc279629127")
+		)
+		(pin "2"
+			(uuid "6bb4d2db-3a7d-57d1-9c44-962679cba827")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "C200")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Socket_Power:TPS62851xDRLR")
+		(at 73.6600 71.1200 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9acffe6f-4140-507d-a0f3-5ebb3a9c034f")
+		(property "Reference" "U11"
+			(at 73.6600 54.6100 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TPS628513DRLR"
+			(at 73.6600 57.1500 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-583-8"
+			(at 73.6600 71.1200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.ti.com/lit/gpn/TPS628513"
+			(at 73.6600 71.1200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 73.6600 71.1200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 73.6600 71.1200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C7364829"
+			(at 73.6600 71.1200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TPS628513DRLR"
+			(at 73.6600 71.1200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 73.6600 71.1200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "07685d0e-0c07-56b1-a913-3f6ee4993a99")
+		)
+		(pin "2"
+			(uuid "5efa6072-0092-5d5b-acf7-f2133bfccff0")
+		)
+		(pin "3"
+			(uuid "d2b08d45-80ce-5d3c-861a-ddd030f67588")
+		)
+		(pin "4"
+			(uuid "240ed5db-6e6e-5a0b-9236-a5c73846c6e7")
+		)
+		(pin "5"
+			(uuid "568acfbf-1f48-5071-92f5-acb9950efe0a")
+		)
+		(pin "6"
+			(uuid "610b8784-37da-5297-952d-ddf5b53064f0")
+		)
+		(pin "7"
+			(uuid "203c0f98-210d-5b2f-b662-eb722c257c2e")
+		)
+		(pin "8"
+			(uuid "4c0e492e-4a7c-5d7b-9b5a-cb409cd2ac11")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "U11")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Device:R")
+		(at 165.1000 76.2000 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ef006578-1f05-547e-9d1e-4673cf0c747d")
+		(property "Reference" "R200"
+			(at 167.6400 74.9300 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "30.0k 0.05%"
+			(at 167.6400 77.4700 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 165.1000 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://industrial.panasonic.com/ww/products/pt/high-precision-chip-resistors/models/ERA3ARW303V"
+			(at 165.1000 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 165.1000 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TCR" "10 ppm/C maximum"
+			(at 10.1600 20.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Tolerance" "0.05%"
+			(at 10.1600 20.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 165.1000 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2076524"
+			(at 165.1000 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ERA-3ARW303V"
+			(at 165.1000 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Panasonic"
+			(at 165.1000 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PowerRating" "0.1 W"
+			(at 165.1000 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "75 V"
+			(at 165.1000 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "92c5f0f1-2fd7-501f-afeb-2c36c5111e47")
+		)
+		(pin "2"
+			(uuid "f3c98a93-8825-5482-a294-783168886f5f")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "R200")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Device:C")
+		(at 124.4600 76.2000 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "15134231-e088-5269-ba00-7bfe78feb2f8")
+		(property "Reference" "C201"
+			(at 125.0950 73.6600 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u 25V X7R"
+			(at 125.0950 78.7400 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL31B106KAHNNNE_C14860.pdf"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Dielectric" "X7R"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14860"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL31B106KAHNNNE"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "10%"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "25V"
+			(at 124.4600 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e5782330-26a4-5057-9891-b7673b326cec")
+		)
+		(pin "2"
+			(uuid "b6c0672c-74f9-58a5-a7e3-3ae60a54c243")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "C201")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Device:R")
+		(at 165.1000 96.5200 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1b730dbb-52d1-575d-a59c-ad139c67250f")
+		(property "Reference" "R201"
+			(at 167.6400 95.2500 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "6.49k 0.1%"
+			(at 167.6400 97.7900 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 165.1000 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://yageogroup.com/component-documentation/download/specsheet/RT0603BRD076K49L"
+			(at 165.1000 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 165.1000 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TCR" "25 ppm/C maximum"
+			(at 10.1600 20.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Tolerance" "0.1%"
+			(at 10.1600 20.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 165.1000 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C861534"
+			(at 165.1000 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRD076K49L"
+			(at 165.1000 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 165.1000 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PowerRating" "0.1 W"
+			(at 165.1000 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "75 V"
+			(at 165.1000 96.5200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1f2a5fec-e20b-57ae-b9eb-97f1a2c93028")
+		)
+		(pin "2"
+			(uuid "7955ff87-ffdf-534f-8732-de5f5dd31113")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "R201")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Device:R")
+		(at 208.2800 68.5800 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6e8aa41e-796f-5b27-bc18-0fab785d2119")
+		(property "Reference" "R202"
+			(at 210.8200 67.3100 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 210.8200 69.8500 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2206010045_UNI-ROYAL-Uniroyal-Elec-0603WAF1002T5E_C25804.pdf"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25804"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF1002T5E"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PowerRating" "0.1 W"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TCR" "100 ppm/C maximum"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "75 V"
+			(at 208.2800 68.5800 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ceb62851-b9b9-5c46-b68d-3334c654894c")
+		)
+		(pin "2"
+			(uuid "8978df63-7cca-5c1f-bfb3-90fceefe6a37")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "R202")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Device:C")
+		(at 46.9900 87.6300 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d756a329-a26c-5bd4-b31c-ff8500564e4d")
+		(property "Reference" "C203"
+			(at 47.6250 85.0900 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "22n 5%"
+			(at 47.6250 90.1700 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2304140030_YAGEO-AC0603JRX7R9BB223_C605216.pdf"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Dielectric" "X7R"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C605216"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "AC0603JRX7R9BB223"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Yageo"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "5%"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "50V"
+			(at 46.9900 87.6300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e095ded5-7818-5ce4-a9cc-2ed7243bc62d")
+		)
+		(pin "2"
+			(uuid "8d61e78f-d7a1-5720-97a7-7d4ef7b44621")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "C203")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol
+		(lib_id "Device:C")
+		(at 143.5100 76.2000 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "be397956-abea-55c6-8e14-5ae4ec32c3fe")
+		(property "Reference" "C202"
+			(at 144.1450 73.6600 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u 25V X7R"
+			(at 144.1450 78.7400 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_Samsung-Electro-Mechanics-CL31B106KAHNNNE_C14860.pdf"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Dielectric" "X7R"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C14860"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL31B106KAHNNNE"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "Samsung Electro-Mechanics"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "10%"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "25V"
+			(at 143.5100 76.2000 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5a226186-34dd-5b70-88ea-9652f81fc362")
+		)
+		(pin "2"
+			(uuid "4378bfdf-f2bc-5abf-b230-6ab45e2c88e3")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "C202")
+					(unit 1)
+				)
+			)
+		)
+	)
+(symbol (lib_id "Socket_Power:TPS259474LRPWR") (at 281.94 73.66 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "cd554fc4-db95-523b-82e2-241864102f66") (property "Reference" "U12" (at 281.94 55.8800 0) (effects (font (size 1.27 1.27)))) (property "Value" "TPS259474LRPWR" (at 281.94 58.4200 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "Waferspace:TI_RPW0010A_VQFN-HR-10_2x2mm" (at 281.94 73.66 0) (effects (font (size 1.27 1.27)) (hide yes))) (property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps25947.pdf" (at 281.94 73.66 0) (effects (font (size 1.27 1.27)) (hide yes))) (pin "1" (uuid "09a0546a-042e-5659-9181-a2b784f0d554"))(pin "2" (uuid "94368eb0-e50c-5ab3-bc2d-87a723f33c9d"))(pin "3" (uuid "569eb7a7-e6c1-5119-a457-312566c2e991"))(pin "4" (uuid "159812e5-c23c-5f3a-a95a-4bbaad64961e"))(pin "5" (uuid "1108aaa8-2d18-5ccd-9dc8-c4ede3fa906c"))(pin "6" (uuid "3230b2d1-e374-5b96-878a-34aaea6ef197"))(pin "7" (uuid "18bf9bc0-ea5b-59b4-9af9-92487d9065be"))(pin "8" (uuid "765b4113-3a5e-5bb7-8898-194d78a86437"))(pin "9" (uuid "e28c79d0-f687-5ad3-aac3-b834b0a55317"))(pin "10" (uuid "1dc45c63-77ed-5fca-9c8b-8e903c1d8e34"))(instances (project "kr260-motherboard" (path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb" (reference "U12") (unit 1)))))
+(wire (pts (xy 265.4300 68.5800) (xy 260.3500 68.5800)) (stroke (width 0) (type default)) (uuid "c7c34197-cdb2-5edf-9988-fa9ea1b3fd66"))
+(global_label "BUCK_PG" (shape bidirectional) (at 260.3500 68.5800 180) (effects (font (size 1.10 1.10)) (justify right)) (uuid "f5ca0cef-de09-5c10-9bdf-c5fc30db5f2c"))
+(wire (pts (xy 265.4300 73.6600) (xy 260.3500 73.6600)) (stroke (width 0) (type default)) (uuid "0e327271-76d5-510f-b8e1-168a9519f5cd"))
+(global_label "SOCKET_OVLO" (shape bidirectional) (at 260.3500 73.6600 180) (effects (font (size 1.10 1.10)) (justify right)) (uuid "35d72f80-f6d8-5463-85ba-91d880f310af"))
+(wire (pts (xy 298.4500 68.5800) (xy 303.5300 68.5800)) (stroke (width 0) (type default)) (uuid "469bdeea-0ef1-5f5a-9dbd-a25039408db0"))
+(global_label "SOCKET_PG" (shape bidirectional) (at 303.5300 68.5800 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "bc058cfc-4aaf-5a89-a01b-b8c9f27aa5e3"))
+(wire (pts (xy 298.4500 73.6600) (xy 303.5300 73.6600)) (stroke (width 0) (type default)) (uuid "18d3ab8d-21d6-5c9c-8927-0a7e4906dc44"))
+(global_label "SOCKET_PGTH" (shape bidirectional) (at 303.5300 73.6600 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "840f668e-1907-570a-9f35-2b5e747e8bc0"))
+(wire (pts (xy 265.4300 63.5000) (xy 260.3500 63.5000)) (stroke (width 0) (type default)) (uuid "3d6af609-a524-5869-b2b5-93024f37f575"))
+(global_label "SOCKET_PRE_3V3" (shape bidirectional) (at 260.3500 63.5000 180) (effects (font (size 1.10 1.10)) (justify right)) (uuid "f4a0d9c9-917c-5a19-a6d0-0fc1276e92f6"))
+(wire (pts (xy 298.4500 63.5000) (xy 303.5300 63.5000)) (stroke (width 0) (type default)) (uuid "36f65c12-224d-5aad-8f2d-65a4aa055908"))
+(global_label "SOCKET_3V3" (shape bidirectional) (at 303.5300 63.5000 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "aa1d77fe-9ab2-5e9c-8c61-1574f6696f06"))
+(wire (pts (xy 265.4300 78.7400) (xy 260.3500 78.7400)) (stroke (width 0) (type default)) (uuid "f07e85cb-349c-5204-ab7b-e5e8326dcde6"))
+(global_label "SOCKET_DVDT" (shape bidirectional) (at 260.3500 78.7400 180) (effects (font (size 1.10 1.10)) (justify right)) (uuid "af2dd3ee-88bf-5fcd-91ba-84ef274befc4"))
+(wire (pts (xy 281.9400 90.1700) (xy 281.9400 93.9800)) (stroke (width 0) (type default)) (uuid "f63039f6-b1fa-5704-8914-5e42d86ff424"))
+(global_label "GND" (shape bidirectional) (at 281.9400 93.9800 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "f25e624e-df96-56d3-9ff4-fe6b9e7609e2"))
+(wire (pts (xy 298.4500 78.7400) (xy 303.5300 78.7400)) (stroke (width 0) (type default)) (uuid "18da398b-3067-57e1-9e8a-17cffa864741"))
+(global_label "SOCKET_ILM" (shape bidirectional) (at 303.5300 78.7400 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "bca0e907-1768-52a0-a58b-f48698bceb7d"))
+(no_connect (at 298.4500 83.8200) (uuid "93007da6-c076-5d62-a077-ff083435260f"))
+(symbol
+		(lib_id "Device:R")
+		(at 238.7600 147.3200 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fa410b58-5e36-55c6-82ad-a2809c4fc077")
+		(property "Reference" "R210"
+			(at 241.3000 146.0500 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4.22k 0.1%"
+			(at 241.3000 148.5900 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 238.7600 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2210190030_YAGEO-RT0603BRB074K22L_C860418.pdf"
+			(at 238.7600 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 238.7600 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TCR" "10 ppm/C maximum"
+			(at 83.8200 91.4400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Tolerance" "0.1%"
+			(at 83.8200 91.4400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 238.7600 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C860418"
+			(at 238.7600 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRB074K22L"
+			(at 238.7600 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 238.7600 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PowerRating" "0.1 W"
+			(at 238.7600 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "75 V"
+			(at 238.7600 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c8ad0b83-6142-5d22-88c0-30859b86d102")
+		)
+		(pin "2"
+			(uuid "2f4e45d3-68c8-52e2-af97-b52c48148c7b")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "R210")
+					(unit 1)
+				)
+			)
+		)
+	)
+(wire (pts (xy 238.7600 143.5100) (xy 238.7600 139.7000)) (stroke (width 0) (type default)) (uuid "df1ba738-6ddc-59b4-937b-8b7c737c7db5"))
+(global_label "SOCKET_PRE_3V3" (shape bidirectional) (at 238.7600 139.7000 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "45a3c348-b7d7-5dc2-973f-bb4fe82f2dee"))
+(wire (pts (xy 238.7600 151.1300) (xy 238.7600 154.9400)) (stroke (width 0) (type default)) (uuid "39f169c7-130d-5c27-86bb-da135710c0b5"))
+(global_label "SOCKET_OVLO" (shape bidirectional) (at 238.7600 154.9400 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "bf26b59c-6102-5c1a-a6ce-e1a10a49e78d"))
+(symbol
+		(lib_id "Device:R")
+		(at 238.7600 181.6100 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d23302a4-7b2e-5bbc-af91-bae983bc7435")
+		(property "Reference" "R211"
+			(at 241.3000 180.3400 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.20k 0.1%"
+			(at 241.3000 182.8800 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 238.7600 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2210190100_YAGEO-RT0603BRB072K2L_C860297.pdf"
+			(at 238.7600 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 238.7600 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TCR" "10 ppm/C maximum"
+			(at 83.8200 125.7300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Tolerance" "0.1%"
+			(at 83.8200 125.7300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 238.7600 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C860297"
+			(at 238.7600 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "RT0603BRB072K2L"
+			(at 238.7600 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "YAGEO"
+			(at 238.7600 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PowerRating" "0.1 W"
+			(at 238.7600 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" "75 V"
+			(at 238.7600 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cf6aecfd-c171-5e36-8a46-ab2c5d2dab3a")
+		)
+		(pin "2"
+			(uuid "254f6823-056c-5ba8-93b7-bc4a19136df9")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "R211")
+					(unit 1)
+				)
+			)
+		)
+	)
+(wire (pts (xy 238.7600 177.8000) (xy 238.7600 173.9900)) (stroke (width 0) (type default)) (uuid "f2b990d4-dec8-5293-88cb-5339fa244440"))
+(global_label "SOCKET_OVLO" (shape bidirectional) (at 238.7600 173.9900 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "2c18e28d-658f-5793-b8f6-5a4bf1220074"))
+(wire (pts (xy 238.7600 185.4200) (xy 238.7600 189.2300)) (stroke (width 0) (type default)) (uuid "16a60576-3086-5573-b14e-a0f15060d236"))
+(global_label "GND" (shape bidirectional) (at 238.7600 189.2300 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "f9acc0af-ace9-5a31-9fbc-48c80090e707"))
+(symbol
+		(lib_id "Device:R")
+		(at 312.4200 147.3200 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "db86fd97-f1bb-5064-b73b-746ab91bab74")
+		(property "Reference" "R212"
+			(at 314.9600 146.0500 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.49k 0.1%"
+			(at 314.9600 148.5900 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 312.4200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 312.4200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 312.4200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TCR" "25 ppm/C maximum"
+			(at 157.4800 91.4400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Tolerance" "0.1%"
+			(at 157.4800 91.4400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 312.4200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 312.4200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 312.4200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 312.4200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PowerRating" ""
+			(at 312.4200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" ""
+			(at 312.4200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c3d05d36-5dce-54d3-ba6d-5c978f50782c")
+		)
+		(pin "2"
+			(uuid "edf9ce16-d0ce-5a32-b3e8-af24bddef9fb")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "R212")
+					(unit 1)
+				)
+			)
+		)
+	)
+(wire (pts (xy 312.4200 143.5100) (xy 312.4200 139.7000)) (stroke (width 0) (type default)) (uuid "c2c33a7d-6c4e-50c7-b4d9-588412d64ca8"))
+(global_label "SOCKET_ILM" (shape bidirectional) (at 312.4200 139.7000 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "2a0415b5-c296-53bd-904c-8506ca102347"))
+(wire (pts (xy 312.4200 151.1300) (xy 312.4200 154.9400)) (stroke (width 0) (type default)) (uuid "17e08a5f-aa84-5943-bdbc-ff581f87a066"))
+(global_label "GND" (shape bidirectional) (at 312.4200 154.9400 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "73c5e593-ef37-56f4-ba37-aa19d57a3a25"))
+(symbol
+		(lib_id "Device:R")
+		(at 350.5200 147.3200 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "88ce306b-ed2c-591e-bf8f-637ee395e951")
+		(property "Reference" "R213"
+			(at 353.0600 146.0500 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 353.0600 148.5900 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 350.5200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 350.5200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 350.5200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TCR" ""
+			(at 195.5800 91.4400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Tolerance" ""
+			(at 195.5800 91.4400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 350.5200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 350.5200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 350.5200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 350.5200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PowerRating" ""
+			(at 350.5200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" ""
+			(at 350.5200 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e3c213c1-fba3-5367-a35d-9cb89f65660e")
+		)
+		(pin "2"
+			(uuid "a737ad81-eaec-508a-9747-a7bee96530c1")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "R213")
+					(unit 1)
+				)
+			)
+		)
+	)
+(wire (pts (xy 350.5200 143.5100) (xy 350.5200 139.7000)) (stroke (width 0) (type default)) (uuid "723f9c7f-2fff-5be1-9be2-13758091a813"))
+(global_label "SOCKET_3V3" (shape bidirectional) (at 350.5200 139.7000 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "9ba25e41-3524-50a6-87d7-40a023fd85c0"))
+(wire (pts (xy 350.5200 151.1300) (xy 350.5200 154.9400)) (stroke (width 0) (type default)) (uuid "2bad41d3-5a94-5f7f-a6ac-a67e8c81651e"))
+(global_label "SOCKET_PG" (shape bidirectional) (at 350.5200 154.9400 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "1999219b-f3e7-59bb-bedf-aed28e6dc04b"))
+(symbol
+		(lib_id "Device:R")
+		(at 275.5900 147.3200 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "db2f2447-bd4a-550f-a1bf-121fc943b903")
+		(property "Reference" "R214"
+			(at 278.1300 146.0500 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "15.4k 0.1%"
+			(at 278.1300 148.5900 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 275.5900 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 275.5900 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 275.5900 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TCR" "25 ppm/C maximum"
+			(at 120.6500 91.4400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Tolerance" "0.1%"
+			(at 120.6500 91.4400 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 275.5900 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 275.5900 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 275.5900 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 275.5900 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PowerRating" ""
+			(at 275.5900 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" ""
+			(at 275.5900 147.3200 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bebf1171-789d-5ccd-ac80-d09549163b9a")
+		)
+		(pin "2"
+			(uuid "2c55fda8-0452-538a-ba15-6d6ffe96f465")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "R214")
+					(unit 1)
+				)
+			)
+		)
+	)
+(wire (pts (xy 275.5900 143.5100) (xy 275.5900 139.7000)) (stroke (width 0) (type default)) (uuid "f41a70b7-5933-536c-bb33-65ec9a6785f1"))
+(global_label "SOCKET_3V3" (shape bidirectional) (at 275.5900 139.7000 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "cc19d823-ac7a-5d92-af78-344f1e912a20"))
+(wire (pts (xy 275.5900 151.1300) (xy 275.5900 154.9400)) (stroke (width 0) (type default)) (uuid "6856ae7f-5990-55c5-8f1d-56efd27fe7c0"))
+(global_label "SOCKET_PGTH" (shape bidirectional) (at 275.5900 154.9400 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "b66825b6-8f90-5cfd-8b8a-4eddcbf2fe1a"))
+(symbol
+		(lib_id "Device:R")
+		(at 275.5900 181.6100 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b34f537d-4b00-5c0a-9cb8-a57fb33d60f9")
+		(property "Reference" "R215"
+			(at 278.1300 180.3400 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10.0k 0.1%"
+			(at 278.1300 182.8800 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 275.5900 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 275.5900 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 275.5900 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "TCR" "25 ppm/C maximum"
+			(at 120.6500 125.7300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Tolerance" "0.1%"
+			(at 120.6500 125.7300 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 275.5900 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 275.5900 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 275.5900 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 275.5900 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "PowerRating" ""
+			(at 275.5900 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" ""
+			(at 275.5900 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "557d229c-4d46-5ab5-97a0-4e97043a232b")
+		)
+		(pin "2"
+			(uuid "cc561360-68bf-59fd-92ef-dd12cbd33298")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "R215")
+					(unit 1)
+				)
+			)
+		)
+	)
+(wire (pts (xy 275.5900 177.8000) (xy 275.5900 173.9900)) (stroke (width 0) (type default)) (uuid "928aaf80-8629-54cb-977c-6747d4412c7b"))
+(global_label "SOCKET_PGTH" (shape bidirectional) (at 275.5900 173.9900 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "160220d7-6e8d-5e99-9f63-3ec17586e8d0"))
+(wire (pts (xy 275.5900 185.4200) (xy 275.5900 189.2300)) (stroke (width 0) (type default)) (uuid "33a3c594-fb55-597f-9a8d-2870793e11d1"))
+(global_label "GND" (shape bidirectional) (at 275.5900 189.2300 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "37f39c38-27d5-583b-81dd-bf981d0e2a63"))
+(symbol
+		(lib_id "Device:C")
+		(at 312.4200 181.6100 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "624076ea-120f-5c12-8434-c7e1ad4c4097")
+		(property "Reference" "C210"
+			(at 313.0550 179.0700 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10n 5% C0G"
+			(at 313.0550 184.1500 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Assembly" "PCBA"
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Dielectric" "C0G"
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" ""
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "5%"
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "VoltageRating" ""
+			(at 312.4200 181.6100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "da1d195a-25a3-5072-bc2c-17e3db712dca")
+		)
+		(pin "2"
+			(uuid "e1922b9d-9830-5e8d-8f4c-ea7c7d7ebb51")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "C210")
+					(unit 1)
+				)
+			)
+		)
+	)
+(wire (pts (xy 312.4200 177.8000) (xy 312.4200 173.9900)) (stroke (width 0) (type default)) (uuid "65a37b84-af2b-51ac-a89f-178a3872872c"))
+(global_label "SOCKET_DVDT" (shape bidirectional) (at 312.4200 173.9900 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "a3979ae9-ec2c-50c9-a3bb-2fdbfd770409"))
+(wire (pts (xy 312.4200 185.4200) (xy 312.4200 189.2300)) (stroke (width 0) (type default)) (uuid "8028d1fa-5e27-5cec-b8c9-c4a444271f9a"))
+(global_label "GND" (shape bidirectional) (at 312.4200 189.2300 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "7d19e1e2-42e1-51f8-b6b4-66828a43a869"))
+(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 194.3100 143.5100 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8c6c62a8-a977-5095-a7b6-2fbd67eeeb80")
+		(property "Reference" "#FLG1001"
+			(at 194.3100 141.6050 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 194.3100 139.7000 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 194.3100 143.5100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 194.3100 143.5100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Special symbol for telling ERC where power comes from"
+			(at 194.3100 143.5100 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "009ac2c7-e28e-510f-afe8-43160d3774ce")
+		)
+		(instances
+			(project "kr260-motherboard"
+				(path "/e5ed0d91-bae3-4f58-b409-c89c92d88c33/a226dbea-ec83-52af-a724-ffc911c917cb"
+					(reference "#FLG1001")
+					(unit 1)
+				)
+			)
+		)
+	)
+(wire (pts (xy 194.3100 143.5100) (xy 194.3100 148.5900)) (stroke (width 0) (type default)) (uuid "c0bd7897-a610-54f1-b9f6-9b79de51b103"))
+(global_label "SOCKET_PRE_3V3" (shape bidirectional) (at 194.3100 148.5900 0) (effects (font (size 1.10 1.10)) (justify left)) (uuid "e914d24a-844f-5431-84ea-1cf22f8ba37f"))
+(rectangle (start 14 30) (end 220 113) (stroke (width 0.2) (type dash)) (fill (type none)) (uuid "e731454b-cd2e-5aa1-8435-1ca31d65d766"))
+(text "5 V TO 3.37 V / FORCED PWM" (at 20.0000 34.0000 0) (effects (font (size 1.65 1.65)) (justify left top)) (uuid "4890a883-3caa-5d8b-b0a3-e1e637a95ef9"))
+(text "USB-C eFuse PG starts U11. Feedback senses after L200." (at 20.0000 40.0000 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "9cce4be6-d5f0-559c-af94-cf659cc6e55c"))
+(rectangle (start 224 30) (end 402 113) (stroke (width 0.2) (type dash)) (fill (type none)) (uuid "5ad6f93e-c089-51dc-b221-9182878a3864"))
+(text "SOCKET OUTPUT / LATCH-OFF PROTECTION" (at 230.0000 34.0000 0) (effects (font (size 1.65 1.65)) (justify left top)) (uuid "b572fbcc-28fa-5584-a5c0-ad0450da8857"))
+(text "U12 enables only after the buck is in regulation." (at 230.0000 40.0000 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "1e13f2e6-3c1e-5654-b5e4-0c2c5d321d36"))
+(rectangle (start 223 119) (end 402 201) (stroke (width 0.2) (type dash)) (fill (type none)) (uuid "b8d75684-c25b-5f5b-8442-62decb9d0928"))
+(text "LIMIT, RAMP AND STATUS" (at 230.0000 123.0000 0) (effects (font (size 1.65 1.65)) (justify left top)) (uuid "949d9a67-5768-5f74-b0a7-4e3e6c915253"))
+(text "FIXED SOCKET POWER / DUAL MODULE PROTOTYPE" (at 20.0000 15.2400 0) (effects (font (size 2.5 2.5)) (justify left top)) (uuid "5078e47b-9cf8-518e-ad28-25f104695f8e"))
+(text "3.37 V nominal divider option. Eight socket contacts share this rail. Only mate revised modules with all power off." (at 20.0000 23.0000 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "864d788b-b51a-579d-a8b2-27e447fa59c7"))
+(text "ECP5 allocation: 1.104 A through the connector.\nR212 sets the 1.339 A nominal trip. C210 sets the ramp.\nPrototype only. Verify threshold, fault energy and contact sharing.\nVerify loaded startup and overvoltage at J1 with a dummy module." (at 23.0000 170.0000 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "6bf6ad44-f0bd-58a9-ad2b-9fd55c35298a"))
+)

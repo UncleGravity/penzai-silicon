@@ -1,0 +1,84 @@
+{
+  "checkout": {
+    "hardware/boards/motherboard/kr260-motherboard.kicad_pcb": "347da79137021cbf9b56426179a5a712973fcfbf7c4826cd639aef1eb8ba7de2",
+    "artifacts/boards/mezzanine-1x0p5.kicad_pcb": "c3507da7e8d3a11dedd90dfe76a22be25fd35968575a52ee7a6b13b8373516fe",
+    "hardware/boards/shared/references/cob/cob-geometry.json": "37ff1b7477efb5b7bbf3fead479cc6119bf3d8ba773e99d717784aee5ee95d14"
+  },
+  "pdk": {
+    "libs.ref/gf180mcu_ocd_io/spice/gf180mcu_ocd_io.spice": "60ef4324cc1109854aade485d85a47cdefedee6275fa240c5a3b0beaedc961b8",
+    "libs.tech/ngspice/design.ngspice": "7e222f050318388f37543a64fbd0be55cc15e4b93f57501a09f7c159c4c9e561",
+    "libs.tech/ngspice/sm141064.ngspice": "69a7ab877344a6d477fdd11440457f64e7ad88a624504a737a161da463de8bc8",
+    "libs.tech/ngspice/sm141064_mim.ngspice": "9b85cd009968d9aeb6b61046b24a63f39d6a463c4e4aee3949c8fd183c06666f",
+    "libs.tech/ngspice/smbb000149.ngspice": "8a8d44d5f13d4a097e86fab598e97e82bb726af1cc01eb6d500739766dfd9363",
+    "libs.ref/gf180mcu_ocd_io/gds/gf180mcu_ocd_io.gds": "b3de214d96ee6d57bb325f56c54009c8df1ca1a1aa39bc2231c3b7a682b90d27",
+    "libs.ref/gf180mcu_ocd_io/lef/gf180mcu_ocd_io.lef": "db3bd2c5cfff5ccbd9fa3fa93ed491f045585f65aca5a27b8f5ad96533ff905b",
+    "libs.ref/gf180mcu_ocd_io/lib/gf180mcu_ocd_io__ff_n40C_3v63.lib": "b2dc7281ee543d23b23546af2232956041c1a5ea4c8c1b77b59bfb5ad6b0b1c3"
+  },
+  "models": {
+    "deck.cir": {
+      "source": "io-dec7/package/ff-real-5/deck.cir",
+      "sha256": "ce88fa03533efbff0bc2d353d6a75c7342d87297f53bc55476913dbb449a9206"
+    },
+    "pad.inc": {
+      "source": "io-dec7/package/ff-real-5/pad.inc",
+      "sha256": "0a6f313c01a3ace016e1dcc324cd2e9d198f8166fa2775f687b244e44300b1a4"
+    },
+    "caps.json": {
+      "source": "io-dec7/package/ff-real-5/caps.json",
+      "sha256": "fa228d7e91b218c6622ae88987821b3917ff19242a4a06139b3aa207a2ea2693"
+    },
+    "fets.json": {
+      "source": "io-dec7/package/ff-real-5/fets.json",
+      "sha256": "c27c86630c901847484be7f8523da28a10b4f7a56ef74892cfb217859691b061"
+    },
+    "bonds.json": {
+      "source": "io-dec7/package/bonds.json",
+      "sha256": "8b366be9a649e971279df3226d1c4e8193dcfdcfe6105a8fdf8163d51a4b71b1"
+    },
+    "U8.ibs": {
+      "source": "closure-dec5/reset/sn74lvc541a.ibs",
+      "sha256": "e9c1d6466af5e7c04419b38beca01b344c686de047349ba7b9d190fc1d404d09"
+    },
+    "U7.ibs": {
+      "source": "io-dec7/inputs/U7.ibs",
+      "sha256": "c00f2337ede7f116840b29e07f7d2d60904a7d18dcb522edad39d75097fff838"
+    },
+    "U8-typ.spice": {
+      "source": "irq-route/reset-channel/models/out-typ-e9c1d6466af5/model.spice",
+      "sha256": "2b381c0fefb8974d8426289283defac226f0834ccf203698000499859f8300d1"
+    },
+    "U8-max.spice": {
+      "source": "irq-route/reset-channel/models/out-max-e9c1d6466af5/model.spice",
+      "sha256": "e2750349dfa02f314fcc4dafb6848dca98a331c552267ac744cb85097f3a2041"
+    },
+    "in_s.spice": {
+      "source": "phase3/physical/direct/pad-in_s/norm-pex.spice",
+      "sha256": "c3aa03164d75085fde97a9a26ac26ee9bc39b5cbfb2db28bc8fe5d8b89e07d00"
+    },
+    "in_c.spice": {
+      "source": "phase3/physical/direct/pad-in_c/norm-pex.spice",
+      "sha256": "d728bfab1ca2a82940dafb6fdc85b22fba4078d6a1663e416e553cd797ff85ea"
+    },
+    "bi_24t.spice": {
+      "source": "phase3/physical/direct/pad-bi_24t/norm-pex.spice",
+      "sha256": "f7b872d95f6967a20a0687f83109209e7db04eca4fc37dde7b742e1cef098df8"
+    },
+    "flat-pads.json": {
+      "source": "phase3/physical/direct/flat-pads.json",
+      "sha256": "b7b83f9396b4ecbeb351144f1dfe81bc4992f2dc1f832f7652bc155ff5d3dcd8"
+    },
+    "helpers/channel.py": {
+      "source": "closure-dec5/reset/channel.py",
+      "sha256": "20c64d65bc780be131661094739d55a2835e0d9ad61a445b8e0f9f1df6b3eccb"
+    },
+    "helpers/ibis.py": {
+      "source": "closure-dec5/reset/ibis.py",
+      "sha256": "7d8312633b1b60a16caf81495bcbba9d62a437aa2d4d9cec9b142836ca628bb0"
+    },
+    "helpers/config.json": {
+      "source": "closure-dec5/reset/config.json",
+      "sha256": "a7b1f937c4ebf17ad25cb6f09d6e94a3d1b0a5427ad505254c0ba9f051e81d34"
+    }
+  },
+  "graphs_sha256": "cf6b4db91d9fe2722f152da9f84e7329b0768b0a69c5b11fb24e88dacedbe478"
+}

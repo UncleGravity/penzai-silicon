@@ -1,0 +1,155 @@
+{
+  "TSSOP-20_4.4x6.5mm_P0.65mm_KiCad_generic": {
+    "file": "TSSOP-20_4.4x6.5mm_P0.65mm_KiCad_generic.step",
+    "kind": "unmodified generic KiCad package model",
+    "sources": [
+      "/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels/Package_SO.3dshapes/TSSOP-20_4.4x6.5mm_P0.65mm.step",
+      "https://gitlab.com/kicad/libraries/kicad-packages3D"
+    ],
+    "notes": "JEDEC MO-153 AC representative package, matching PW0020A body/pitch. Embedded KiCad licence retained. Not exact TI manufacturer CAD.",
+    "bounds_mm": [
+      -3.2,
+      3.2,
+      -3.2500000000000004,
+      3.2500000000000004,
+      -2.22044604925e-16,
+      1.2
+    ],
+    "solids": 1,
+    "valid": true,
+    "sha256": "97339947f3a7196470ec2f1d9f9b92bb2fc2ab66ad53be0cf105192585ef3c9a"
+  },
+  "SOT523_Diodes_dimensional": {
+    "file": "SOT523_Diodes_dimensional.step",
+    "kind": "simplified dimensioned package model",
+    "sources": [
+      "https://www.diodes.com/assets/Package-Files/SOT523.pdf",
+      "https://www.diodes.com/datasheet/download/DMN26D0UT.pdf"
+    ],
+    "notes": "Maximum body .85 x1.70 mm, 1.75 mm lead span, conservative total .90 mm (A2 .80 + A1 .10). Lead bends, taper and internal geometry simplified. Not an exact manufacturer solid.",
+    "bounds_mm": [
+      -0.875,
+      0.875,
+      -0.85,
+      0.85,
+      0.0,
+      0.9
+    ],
+    "solids": 4,
+    "valid": true,
+    "sha256": "36ba2196d3732f9c50e22f798dbbb6e32f22c65c8f05a9de3a9053bf0559e964"
+  },
+  "NKK_MSN22ANG03_dimensional": {
+    "file": "NKK_MSN22ANG03_dimensional.step",
+    "kind": "simplified dimensioned switch model",
+    "sources": [
+      "../../references/parts/NKK_MSN_SlidesNonillum_DP.pdf"
+    ],
+    "notes": "Nominal 11.4 x12.7 x7.6 mm body, narrow A 3.8 mm actuator raised5.1 mm, terminals6.35 mm below seating plane. Shows one actuator end position; does not prove switch state, actuator swept volume or worst-case manufacturing tolerance. Pin shape is approximate.",
+    "bounds_mm": [
+      -5.7,
+      5.7,
+      -6.35,
+      6.35,
+      -6.35,
+      12.7
+    ],
+    "solids": 8,
+    "valid": true,
+    "sha256": "904bda51257ca61c281bcca5fff598ff482472bdeed06b77b47f009173ddc178"
+  },
+  "Murata_DFE201210U_housing_envelope": {
+    "file": "Murata_DFE201210U_housing_envelope.step",
+    "kind": "maximum housing envelope",
+    "sources": [
+      "../../references/parts/Murata-DFE201210U.pdf"
+    ],
+    "notes": "2.0 +/- .2 x1.2 +/- .2 mm; height1.0 mm max. Outer envelope only, no terminal or winding detail.",
+    "bounds_mm": [
+      -1.1,
+      1.1,
+      -0.7,
+      0.7,
+      0.0,
+      1.0
+    ],
+    "solids": 1,
+    "valid": true,
+    "sha256": "625235bc8eec07886457a7e6f7d280879ee11106678964afc629b02e447bdc68"
+  },
+  "HCTL_HC-PBB40C-70DP-0.4V-02_housing_envelope": {
+    "file": "HCTL_HC-PBB40C-70DP-0.4V-02_housing_envelope.step",
+    "kind": "nominal individual housing envelope",
+    "sources": [
+      "../../references/parts/C19089236.pdf"
+    ],
+    "notes": "Plug nominal15.52 x1.85 x1.14 mm. Housing exterior only; contacts and interlocking cavities omitted. Intentionally overlaps socket envelope in nominal2 mm mated assembly; not a connector seating/collision model.",
+    "bounds_mm": [
+      -7.76,
+      7.76,
+      -0.925,
+      0.925,
+      0.0,
+      1.14
+    ],
+    "solids": 1,
+    "valid": true,
+    "sha256": "3f8e1b8cb421552df048a860b665e9c80dd62049a42ff753b198ce98cf158291"
+  },
+  "HCTL_HC-PBB40C-70DS-0.4V-2.0-02_housing_envelope": {
+    "file": "HCTL_HC-PBB40C-70DS-0.4V-2.0-02_housing_envelope.step",
+    "kind": "nominal individual housing envelope",
+    "sources": [
+      "../../references/parts/C19089262.pdf"
+    ],
+    "notes": "Socket nominal16.60 x2.88 x1.90 mm. Housing exterior only; contacts and interlocking cavities omitted. Intentionally overlaps plug envelope in nominal2 mm mated assembly; not a connector seating/collision model.",
+    "bounds_mm": [
+      -8.3,
+      8.3,
+      -1.44,
+      1.44,
+      0.0,
+      1.9
+    ],
+    "solids": 1,
+    "valid": true,
+    "sha256": "c7e992c3c2474a7a3e7e11a8b38090d1133c3edb86d914b0f92c3cec8bde041c"
+  },
+  "J_Wurth_WR-BHD_61204021621": {
+    "file": "J_Wurth_WR-BHD_61204021621.step",
+    "kind": "unmodified exact manufacturer STEP",
+    "sources": [
+      "../../references/parts/manifest.json"
+    ],
+    "notes": "Wurth Elektronik KiCad library commit ddb5a9ea669b907f009f764b245e39d32ac15bd1. License ../../references/parts/License_Terms_WE_KiCad_library.pdf. Preserved model transform in footprints.",
+    "sha256": "86bae13a5fdf90c4ee633f6414067af128ba86cbc037ec7bf15a282749531b28"
+  },
+  "J_Wurth_WR-PHD_61301221021": {
+    "file": "J_Wurth_WR-PHD_61301221021.step",
+    "kind": "unmodified exact manufacturer STEP",
+    "sources": [
+      "../../references/parts/manifest.json"
+    ],
+    "notes": "Wurth Elektronik KiCad library commit ddb5a9ea669b907f009f764b245e39d32ac15bd1. License ../../references/parts/License_Terms_WE_KiCad_library.pdf. Preserved model transform in footprints.",
+    "sha256": "4285605d9a077d06637de330e7a5b8f590aa1e8c97349d39a061265021617be4"
+  },
+  "HRO_TYPE-C-31-M-12_dimensional": {
+    "file": "HRO_TYPE-C-31-M-12_dimensional.step",
+    "kind": "simplified dimensioned USB connector model",
+    "sources": [
+      "../../references/parts/HRO-TYPE-C-31-M-12.pdf"
+    ],
+    "notes": "Nominal8.94 x7.35 x3.26 mm shell with1.01 mm shell stakes. Approximate shell rounding, cavity, tongue and leads; not exact manufacturer CAD or a USB plug mating model. Model Y is opposite footprint Y.",
+    "bounds_mm": [
+      -4.47,
+      4.47,
+      -3.675,
+      4.33,
+      -1.01,
+      3.26
+    ],
+    "solids": 23,
+    "valid": true,
+    "sha256": "69ba591f9036403b944f9742c87d24d46d53dfc5f5b72b4e8f9ec003cfad3d79"
+  }
+}
