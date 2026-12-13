@@ -1,0 +1,4 @@
+mode,synth_logic_mm2,flops,stage,routed_logic_mm2,setup_ns,setup_corner,hold_ns,hold_corner,drc_markers,antenna_nets,antenna_pins,timing_pass,electrical_pass,gates_pass,pin_fixture_pass,peak_lib_slew_internal_pins,peak_lib_cap_pins,peak_lib_fanout_pins
+baseline,0.759921,4437,release,0.900778,6.1026139,max_ss_125C_3v00,0.0538516,max_ff_n40C_3v60,0,0,0,True,True,True,True,0,0,0
+streamed,0.828267,4813,drt0,0.930611,7.4172192,max_ss_125C_3v00,-0.1292169,max_ff_n40C_3v60,0,194,288,False,False,True,False,1395,63,2
+cached,0.891179,5325,drt0,1.006262,7.0367041,max_ss_125C_3v00,-0.0209681,max_ff_n40C_3v60,0,211,308,False,False,True,False,1245,37,3

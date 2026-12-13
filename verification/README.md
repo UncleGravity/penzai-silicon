@@ -68,6 +68,7 @@ describe what passed and which electrical assumptions still need a bench check.
 - [unit](unit) and [formal](formal) check contracts and state transitions. The bank 2 proof excludes a specific activity overlap. It cannot establish voltage.
 - [sim](sim) contains endpoint, package, array, startup, power capture and bridge drivers. Clock and power fault injection covers the specified digital inputs.
 - [system](system) checks agreement across implementations. [benchmarks](benchmarks) replay optional captured workloads. Store model weights and audio outside Git.
+- [Arithmetic and weight reuse](benchmarks/systolic) compares arithmetic, SRAM reads, latency, routed area and current for five experimental controllers.
 - [physical](physical) checks the actual filled layout. [electrical](electrical) contains transistor and distributed-network studies. Domain assumptions belong with each test.
 - [silicon](silicon) uses the same client for simulation and eventual bench work.
 

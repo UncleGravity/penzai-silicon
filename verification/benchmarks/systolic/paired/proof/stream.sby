@@ -1,0 +1,47 @@
+[tasks]
+prove
+cover
+
+[options]
+prove: mode prove
+prove: depth 12
+cover: vcd off
+timeout 600
+cover: mode cover
+cover: depth 54
+
+[engines]
+prove: smtbmc bitwuzla
+cover: smtbmc bitwuzla
+
+[script]
+# Isolate a full paired SCALE_RUN, using the actual seven-stage scaler.
+read_verilog -sv -lib fp32_weight_unpack.sv fp32_epilogue.sv
+read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET fp32_matmul_engine.sv fp32_block_scaler.sv
+hierarchy -check -top fp32_matmul_engine
+proc
+flatten
+cutpoint -blackbox
+cd fp32_matmul_engine
+# Arbitrary arithmetic faults may select the exit state but cannot change grants.
+cutpoint sc_out_fault
+rename scaler.valid busy
+rename scaler.lane_s0 lane0
+rename scaler.lane_s1 lane1
+rename scaler.lane_s2 lane2
+rename scaler.lane_s3 lane3
+rename scaler.lane_s4 lane4
+rename scaler.lane_s5 lane5
+expose lane0 lane1 lane2 lane3 lane4 lane5
+expose busy state paired scale_second zero_prior read_pipe acc_req_idx acc_rsp_idx
+expose sc_in_lane sc_out_cnt sc_in_ready sc_in_valid sc_out_valid sc_out_lane from_mem
+cd ..
+read_verilog -formal -sv stream.sv
+prep -top stream -flatten
+
+[files]
+proof/stream.sv
+hardware/ip/accelerator/core/fp32_matmul_engine.sv
+hardware/ip/accelerator/core/fp32_block_scaler.sv
+hardware/ip/accelerator/core/fp32_weight_unpack.sv
+hardware/ip/accelerator/core/fp32_epilogue.sv
