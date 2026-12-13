@@ -8,7 +8,7 @@ The idea is simple. When a weight is −1, 0 or +1, a circuit can subtract, skip
 
 *Shohin V1 (Mask 05) on GF180MCU, a 180 nm process. This is a false-color rendering of the 3.932 × 2.531 mm layout. The four teal groups are SRAM. The lettering at the top left is part of the metal.*
 
-**Shohin V2** reuses each panel of weights across two input rows on the same 16 lanes. This branch builds the [streamed engine](hardware/ip/accelerator/README.md#two-rows-on-16-lanes). It keeps the memory layout, commands and pinout compatible with V1.
+**Shohin V2** reuses each panel of weights across two input rows on the same 16 lanes. This branch builds the [streamed engine](hardware/ip/accelerator/README.md#two-rows-on-16-lanes). It keeps the memory layout, commands and pinout compatible with V1. The [routed V2 design](verification/benchmarks/systolic/paired/physical/CLOSURE.md) meets 25 MHz across nine timing corners.
 
 The die image and interactive walkthrough show **V1**. The [release record](docs/project-status.md) describes its 25 MHz checks. Silicon measurements are pending.
 

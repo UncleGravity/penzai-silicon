@@ -19,11 +19,9 @@ Energy and voltage compare first routes with the hardened release.
 use actual routed gate activity or extracted wires. The voltage screen is
 a reduced simulation calibrated against the release.
 
-**Neither prototype is ready for fabrication.** The 3.000 V floor, antenna
-and electrical checks are still open. On the streamed Q8 stress window,
-a hypothetical 3.320 V minimum source recovers the core to 3.029 V.
-Keep the high end bounded and validate the new board and nonlinear
-package model after electrical repairs. Defer 32 lanes until that passes.
+The [repaired V2 layout](physical/CLOSURE.md) clears internal electrical
+and antenna checks at 25 MHz. The first-route estimates above are useful
+for comparing architectures. Use the repaired geometry for board design.
 
 The [V2 engine](../../../../hardware/ip/accelerator/core/fp32_matmul_engine.sv)
 defaults to streaming. The 16 KiB memory, host protocol and pins are unchanged.

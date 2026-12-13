@@ -1,5 +1,8 @@
 # Two-row physical study
 
+For the selected V2 layout, see the [repaired full-chip results](CLOSURE.md).
+The measurements below compare both engines before the final route repairs.
+
 ## Can this run at 25 MHz?
 
 The first routes used the same pad sites, SRAM placement, power grid,

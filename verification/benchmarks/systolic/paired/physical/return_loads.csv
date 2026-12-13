@@ -1,0 +1,6 @@
+external_pf,pin,corner,total_pf,slew_ns,slew_headroom_percent,input_ramp_outside_table,return_setup_ns,return_hold_ns
+12,c2h_data[0],min_ss_125C_3v00,15.7170839,4.3022532,13.955,True,14.7925,5.4539
+13,c2h_data[0],min_ss_125C_3v00,16.717083,4.43507,11.299,True,14.73,5.4731
+13.5,c2h_data[0],min_ss_125C_3v00,17.2170811,4.5014782,9.97,True,14.6988,5.4827
+14,c2h_data[0],min_ss_125C_3v00,17.717083,4.5678868,8.642,True,14.6675,5.4923
+16,c2h_data[0],min_ss_125C_3v00,19.717083,4.8335199,3.33,True,14.5426,5.5307
