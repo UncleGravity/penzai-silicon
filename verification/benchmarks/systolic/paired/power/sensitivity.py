@@ -6,7 +6,7 @@ from unittest.mock import patch
 import numpy as np
 import rail_fixture
 from core import digest, read, write
-from nonlinear import TRACE, WRITE, W, add_ready_replay, calibration, model
+from nonlinear import DENSE, TRACE, WRITE, W, add_ready_replay, calibration, model
 
 
 def assess(name, feed):
@@ -17,7 +17,7 @@ def assess(name, feed):
     model(case)
     import linear
 
-    assert case in (TRACE, WRITE) and params["params"]["stop"] == 200
+    assert case in (TRACE, WRITE, DENSE) and params["params"]["stop"] == 200
     result = read(d / "result.json")
     check = read(d / "check.json")
     assert result["params_sha256"] == digest(d / "params.json")
@@ -47,7 +47,12 @@ def assess(name, feed):
     if (d / "ready.json").exists():
         assert add_ready_replay(w, d, step)
     args = {"metal": a["metal"], "upstream": a["upstream"], "trim": a["trim"]}
-    with rail_fixture.feed(a["upstream"]):
+    if "io_V" in params:
+        from split_supply import separate
+        fixture = separate()
+    else:
+        fixture = rail_fixture.feed(a["upstream"])
+    with fixture:
         cold = w.solve(**args)
         s = w.solve(**args, period=period)
     assert cold["residual"] < 1e-7

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 `default_nettype none
 
-// Formal property wrapper proving strict 1-bank-per-clock power safety and
+// Formal properties for the selected SRAM grant policy and
 // disjoint host/compute bank isolation for fp32_bank_arbiter during concurrent
 // ping-pong overlap.
 module fp32_bank_overlap (
@@ -114,8 +114,19 @@ module fp32_bank_overlap (
         end
 
         // === SAFETY PROPERTIES ===
-        // P1: STRICT 1-bank-per-clock invariant at ALL times (even under full overlap!)
+`ifdef PIPELINE_DUAL_READ
+        assert($countones(mem_valid) <= 2);
+        if ($countones(mem_valid) == 2) begin
+            assert(compute_active);
+            assert(mem_valid == (active_wbank ? 4'b0110 : 4'b0101));
+            assert((mem_valid & mem_write) == 0);
+            assert(compute_ready == mem_valid);
+        end
+        cover(mem_valid == 5);
+        cover(mem_valid == 6);
+`else
         assert($countones(mem_valid) <= 1);
+`endif
 
         // P2: Disjoint ownership — compute NEVER gets a grant or response on a host-masked bank
         assert((compute_ready & host_bank_mask) == 4'd0);
@@ -143,7 +154,7 @@ module fp32_bank_overlap (
         end
 
 `ifndef PROVE_COMBINATIONAL
-        // P6 (bounded): Every accepted compute transaction, including writes, has
+        // P6: Every accepted compute transaction, including writes, has
         // exactly one response. No owner can change while it is in flight.
         if (past_valid && rst_n) begin
             assert(compute_rsp_valid == comp_response);

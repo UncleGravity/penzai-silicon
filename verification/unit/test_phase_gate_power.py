@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "hardware/targets/gf180-asic/profile2-fp32"))
 
@@ -74,6 +75,33 @@ class PhaseGatePowerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Multiple banks"):
             power_activity.sram_commands(self.vcd)
 
+        pair = init.replace("0w0", "1w0").replace("1e2", "0e2\n1w2")
+        self.vcd.write_text(header + pair + data.replace("1e0", "1e0\n1e2"))
+        with self.assertRaisesRegex(ValueError, "Multiple banks"):
+            power_activity.sram_commands(self.vcd)
+        self.assertEqual(power_activity.sram_commands(self.vcd, dual_reads=True)[0], ([0, 2], "read"))
+        for invalid in ([(0, "read"), (2, "write")], [(1, "read"), (3, "read")],
+                        [(0, "read"), (1, "read"), (2, "read")]):
+            with self.assertRaisesRegex(ValueError, "Multiple banks"):
+                power_activity.sram_cycle(invalid, dual_reads=True)
+
+    def test_simultaneous_reads_use_distinct_macro_clocks(self):
+        import numpy as np
+        import transient_ir_check as ir
+
+        def wave(profile, ts, skew, op):
+            return ts + skew + {"idle": 0, "read": 10, "write": 20}[op]
+
+        commands = [([0, 2], "read"), ([1, 2], "read"), (3, "write"), (None, "idle"), (0, "read")]
+        timing = {"banks": [{"min_ns": i} for i in range(4)]}
+        with patch.object(ir, "sram_current", wave):
+            samples = ir.recorded_currents(commands, timing, "test", "min_ns", np.array([0., .5]))
+            with self.assertRaisesRegex(ValueError, "Unexpected SRAM"):
+                ir.recorded_currents([([0, 2], "write")] * 5, timing, "test", "min_ns", np.array([0.]))
+        expected = np.array([[10, 1, 12, 3], [0, 11, 12, 3], [0, 1, 2, 23], [0, 1, 2, 3], [10, 1, 2, 3]])
+        np.testing.assert_array_equal(samples[::2], expected.repeat(4, axis=1))
+        np.testing.assert_array_equal(samples[1::2], expected.repeat(4, axis=1) + .5)
+
     def test_generated_delay_instances_conserve_nonclock_power(self):
         cell = "core.return_bit[5].delayed.stage[3].return_delay_cell"
         escaped = cell.replace("[", r"\[").replace("]", r"\]")
@@ -90,6 +118,11 @@ class PhaseGatePowerTests(unittest.TestCase):
         shifted = self.vcd.read_bytes().replace(b"#20000", b"#12000").replace(b"#60000", b"#52000")
         self.vcd.write_bytes(power_activity.WINDOW_TAG + shifted)
         self.assertEqual(power_edges._histogram(self.vcd, report, times, 3., 1., set()), bins)
+        per_cycle = power_edges._histogram(self.vcd, report, times, 3., 1., set(), by_cycle=True)
+        self.assertEqual(per_cycle, [[(0, 0.), .4], [(0, 1.), .1], [(1, 0.), .4], [(1, 1.25), .1]])
+        self.assertAlmostEqual(sum(weight for _, weight in per_cycle), 1.)
+        for delay, weight in bins:
+            self.assertAlmostEqual(sum(w for (_, t), w in per_cycle if t == delay), weight)
         with self.assertRaisesRegex(ValueError, "non-clock logic"):
             power_edges._histogram(self.vcd, report, times, 3., 1.002, set())
 
@@ -147,5 +180,16 @@ class PhaseGatePowerTests(unittest.TestCase):
                      gf180mcu_as_sc_mcu7t3v3__and2_4 g1 (.A(en1), .B(net2), .Y(mac));
                      gf180mcu_as_sc_mcu7t3v3__and2_2 g2 (.B(en2), .A(net2), .Y(meta));"""
         self.assertEqual(power_activity.gate_enables(netlist), {"g0": "B", "g1": "A", "g2": "B"})
-        with self.assertRaisesRegex(ValueError, "exactly three"):
+        pair = netlist + """
+                     gf180mcu_as_sc_mcu7t3v3__and2_2 g3 (.A(net2), .B(u.engine.run_pair ), .Y(pair));"""
+        self.assertEqual(power_activity.gate_enables(pair)["g3"], "B")
+        snapshot = pair + """
+                     gf180mcu_as_sc_mcu7t3v3__and2_2 g4 (.A(u.engine.run_snapshot ), .B(net2), .Y(snapshot));"""
+        self.assertEqual(power_activity.gate_enables(snapshot)["g4"], "A")
+        self.assertEqual(power_activity.gated_phases(snapshot), {"mac", "meta", "fp", "pair", "snapshot"})
+        with self.assertRaisesRegex(ValueError, "Expected gate count"):
+            power_activity.gate_enables(snapshot.replace("net2), .Y(snapshot)", "other), .Y(snapshot)"))
+        with self.assertRaisesRegex(ValueError, "requires paired"):
+            power_activity.gate_enables(snapshot.replace("run_pair", "other"))
+        with self.assertRaisesRegex(ValueError, "Expected gate count"):
             power_activity.gate_enables(netlist.replace("net2), .Y(meta)", "other), .Y(meta)"))

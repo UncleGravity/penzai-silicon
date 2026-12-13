@@ -393,15 +393,22 @@ def board_model():
 
 
 def recorded_currents(commands, timing, profile, bound, time_ns):
-    """Replay one command per cycle, using each bank's own clock even when idle."""
+    """Replay each cycle at each bank's own clock, including simultaneous reads."""
     if len(commands) != 5 or len(timing["banks"]) != 4:
         raise ValueError("Expected five cycles and four SRAM banks")
-    if any(not ((bank is None and op == "idle") or (bank in range(4) and op in ("write", "read")))
-           for bank, op in commands):
-        raise ValueError("Unexpected SRAM command")
+    cycles = []
+    for bank, op in commands:
+        if bank is None and op == "idle":
+            cycles.append({})
+        elif bank in range(4) and op in ("write", "read"):
+            cycles.append({bank: op})
+        elif op == "read" and bank in ([0, 2], [1, 2]):
+            cycles.append(dict.fromkeys(bank, op))
+        else:
+            raise ValueError("Unexpected SRAM command")
     result = np.empty((5 * len(time_ns), 16))
     for bank, bounds in enumerate(timing["banks"]):
-        sequence = [op if selected == bank else "idle" for selected, op in commands]
+        sequence = [cycle.get(bank, "idle") for cycle in cycles]
         waves = {op: sram_current(profile, time_ns, bounds[bound], op) for op in set(sequence)}
         result[:, 4*bank:4*bank+4] = np.concatenate([waves[op] for op in sequence])[:, None]
     return result

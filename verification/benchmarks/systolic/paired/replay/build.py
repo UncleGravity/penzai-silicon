@@ -11,6 +11,11 @@ from pathlib import Path
 # Probe the settled low phase immediately before the rising edge. The first
 # 32 counters count clocks by engine state. Next come five access classes
 # per owner (W, X, Sw, Sx, Y), link activity and split Y read/write counts.
+SINGLE_BANK = """
+        const bool scale = state == 7;
+        const unsigned mask = root->fp32_matmul_endpoint__DOT__banks__DOT__mem_write;
+        if (std::popcount(grant) > 1) std::abort();
+"""
 COUNTERS = """
         auto* const root = dut_->rootp;
         const unsigned state = root->fp32_matmul_endpoint__DOT__engine__DOT__state;
@@ -18,19 +23,19 @@ COUNTERS = """
         ++samples[state];
         const auto grant = static_cast<unsigned>(root->fp32_matmul_endpoint__DOT__mem_valid &
                                                    root->fp32_matmul_endpoint__DOT__mem_ready);
-        if (grant) {
-            if (std::popcount(grant) != 1) std::abort();
-            const auto bank = static_cast<unsigned>(std::countr_zero(grant));
+        /* bank probes */
+        for (unsigned left = grant; left; left &= left - 1) {
+            const auto bank = static_cast<unsigned>(std::countr_zero(left));
             const auto off = (root->fp32_matmul_endpoint__DOT__banks__DOT__mem_addr >> (10u*bank)) & 1023u;
             const auto kind = bank < 2 ? 0u : bank == 3 ? 4u : off < 512 ? 1u : off < 640 ? 2u : 3u;
             const bool eng = root->fp32_matmul_endpoint__DOT__compute_busy &&
                 (bank >= 2 || bank == root->fp32_matmul_endpoint__DOT__active_wbank);
-            const bool wr = root->fp32_matmul_endpoint__DOT__banks__DOT__mem_write & grant;
+            const bool wr = mask & (1u << bank);
             ++samples[32+kind+(eng ? 0u : 5u)];
             if (!eng && state==6) ++samples[42];
             if (eng && bank==3) ++samples[45+wr];
             if (!eng && bank==3) ++samples[47+wr];
-            if (eng && bank==3 && state==7) ++samples[49+wr];
+            if (eng && bank==3 && scale) ++samples[49+wr];
             if (wr) ++samples[51];
         }
         if (dut_->h2c_valid && dut_->h2c_ready) ++samples[43];
@@ -44,7 +49,7 @@ def patch(s, before, after):
     return s.replace(before, after)
 
 
-def build(args):
+def build(args, *, variant=None, probes=SINGLE_BANK):
     root = args.silicon.resolve()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -54,7 +59,7 @@ def build(args):
     platform = rtl / "platform"
     replay = args.qad.resolve() / "penzai_replay.cpp"
     engine = (args.engine or (core / "fp32_matmul_engine.sv")).resolve()
-    endpoint = (platform / "fp32_matmul_endpoint.sv").read_text()
+    endpoint = ((variant or platform) / "fp32_matmul_endpoint.sv").read_text()
     if args.overlap is not None:
         endpoint = patch(
             endpoint,
@@ -69,13 +74,18 @@ def build(args):
         (out / engine.name).write_bytes(release_engine(root))
     else:
         (out / engine.name).write_bytes(engine.read_bytes())
+    arbiter_path = platform / "fp32_bank_arbiter.sv"
+    if variant is not None:
+        arbiter_path = out / arbiter_path.name
+        arbiter_path.write_bytes((variant / arbiter_path.name).read_bytes())
     tr = (rt / "drivers/asic_verilator.cpp").read_text()
     tr = patch(
         tr,
         "namespace penzai {",
         'extern "C" unsigned long long samples[64];\nunsigned long long samples[64]{};\nnamespace penzai {',
     )
-    tr = patch(tr, "        dut_->clk = 1;", COUNTERS + "        dut_->clk = 1;")
+    counters = patch(COUNTERS, "        /* bank probes */\n", probes)
+    tr = patch(tr, "        dut_->clk = 1;", counters + "        dut_->clk = 1;")
     (out / "counters.cpp").write_text(tr)
     vobj = out / "obj"
     rtl_files = [
@@ -85,7 +95,7 @@ def build(args):
         out / engine.name,
         core / "fp32_memory_controller.sv",
         platform / "link_frontend.sv",
-        platform / "fp32_bank_arbiter.sv",
+        arbiter_path,
         platform / "matmul_scratchpad.sv",
         out / "fp32_matmul_endpoint.sv",
     ]

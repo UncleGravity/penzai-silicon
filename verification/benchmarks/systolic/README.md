@@ -8,6 +8,10 @@ The [16-lane V2 engine](paired/README.md) shares weights between two rows
 over time. The [32-lane comparison](dual/README.md) runs both rows in
 parallel and compares energy, power delivery and Penzai replay.
 
+The [three-stage pipeline](pipeline/README.md) overlaps computation
+with scaling and compares one SRAM access per cycle with simultaneous
+weight and activation reads.
+
 See the [routed controller comparison](controllers/README.md) for the five
 implementations, including the cost of keeping FP32 sums on chip. The tables
 below cover the initial scheduling model and isolated arithmetic.

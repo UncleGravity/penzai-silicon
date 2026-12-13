@@ -78,7 +78,8 @@ def review(work: Path, expected_phases=PHASES) -> dict:
     for line in (work / "coverage.txt").read_text().splitlines():
         net, q, gate, *sinks = line.split()
         phase = net.split(".")[-1].removeprefix("run_")
-        if (phase not in expected_phases or phase in phases or not sinks or seen.intersection(sinks)
+        if (phase not in expected_phases or phase in phases or not sinks
+                or len(set(sinks)) != len(sinks) or seen.intersection(sinks)
                 or any("scratchpad" in p for p in sinks)):
             raise ValueError(f"Unexpected gate or clock sinks on {net}")
         seen.update(sinks)
@@ -90,6 +91,11 @@ def review(work: Path, expected_phases=PHASES) -> dict:
         }
     if phases.keys() != expected_phases or len(endpoints) != 2 * len(expected_phases):
         raise ValueError(f"Incomplete or duplicated gates in {work}")
+
+    if "snapshot" in expected_phases:
+        counts = {phase: row["sinks"] for phase, row in phases.items()}
+        if counts != {"mac": 920, "pair": 336, "meta": 384, "snapshot": 961, "fp": 1678}:
+            raise ValueError(f"Unexpected gated clock split in {work}: {counts}")
 
     # OpenRCX starts at the pad's core-facing output. The external port is
     # intentionally outside the die RC model and uses the SDC input ramp.
@@ -128,8 +134,11 @@ def main() -> None:
     parser.add_argument("--layout", type=Path, help="Defaults to the selected candidate or BUILD/eco-final")
     parser.add_argument("--out", type=Path, help="Defaults to LAYOUT/phase-gates")
     parser.add_argument("--pair", action="store_true", help="Require the additional run_pair gate in the two-array experiment")
+    parser.add_argument("--snapshot", action="store_true", help="Require the paired pipeline with a dedicated handoff clock")
     args = parser.parse_args()
-    expected_phases = PHASES | {"pair"} if args.pair else PHASES
+    expected_phases = PHASES | {"pair"} if args.pair or args.snapshot else PHASES
+    if args.snapshot:
+        expected_phases |= {"snapshot"}
     layout = (args.layout or routed_layout(args.build)).resolve()
     out = (args.out or layout / "phase-gates").resolve()
     (out / "phase-gates.json").unlink(missing_ok=True)

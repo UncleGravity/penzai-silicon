@@ -1,0 +1,45 @@
+--- fp32_matmul_engine.sv
++++ fp32_matmul_engine.sv
+@@ -532,25 +532,28 @@
+     // Only the unpacker needs a clock during reset. Its sampled reset opens
+     // the MAC branch by the second rising edge. Keep raw reset off the gates.
+ `ifdef FP32_PHASE_GATES
+-    logic run_mac, run_meta, run_fp, reset_sample;
++    logic run_mac, run_meta, run_fp, run_snapshot, reset_sample;
+     always_ff @(posedge clk) reset_sample <= !rst_n;
+     always_ff @(negedge clk) begin
+         run_mac  <= reset_sample || state == BLOCK_SETUP || state == MAC_RUN ||
+                     (PREFETCH && (state == FETCH_SX || state == FETCH_SW || lookahead));
+-        // The group payload changes only at handoff. Clock its snapshot
+-        // with the metadata instead of every FP accumulation cycle.
+-        run_meta <= (RECYCLE && pending) || state == IDLE || state == FETCH_SX || state == FETCH_SW;
++        // Each handoff is already qualified by pending. Keep its payload
++        // off the clock used to fetch the next group of scale factors.
++        run_snapshot <= pending;
++        run_meta <= state == IDLE || state == FETCH_SX || state == FETCH_SW;
+         run_fp   <= state == VALIDATE || state == ACC_LOAD ||
+                     scale_busy || state == SCALE_RUN || state == ACT_RUN || state == ACC_STORE;
+     end
+     (* keep *) wire clk_mac;
+     (* keep *) wire clk_meta;
++    (* keep *) wire clk_snapshot;
+     (* keep *) wire clk_fp;
+     assign clk_mac  = clk & run_mac;
+     assign clk_meta = clk & run_meta;
++    assign clk_snapshot = clk & run_snapshot;
+     assign clk_fp   = clk & run_fp;
+ `else
+-    wire clk_mac = clk, clk_meta = clk, clk_fp = clk;
++    wire clk_mac = clk, clk_meta = clk, clk_fp = clk, clk_snapshot = clk;
+ `endif
+ 
+     wire pair_active = paired && (state == BLOCK_SETUP || state == MAC_RUN);
+@@ -631,7 +634,7 @@
+ 
+ 
+     scale_accumulate #(.CONTINUOUS(CONTINUOUS), .BUFFERED(BUFFERED), .RESIDENT(RESIDENT)) scale (
+-        .clk(clk), .clk_fp(clk_fp), .clk_snapshot(RECYCLE ? clk_meta : clk_fp), .rst_n(rst_n), .start(scale_start),
++        .clk(clk), .clk_fp(clk_fp), .clk_snapshot(clk_snapshot), .rst_n(rst_n), .start(scale_start),
+         .paired(paired), .second_io(both_local && io_second), .reverse(!RESIDENT && block_idx[0]), .clear_prior(d_first && block_idx == 0),
+         .panel_cols(panel_cols), .y_base(y_base), .y_stride(y_stride),
+         .dots_a(dots_a), .dots_b(dots_b), .sx_a(sx_a), .sx_b(sx_b), .weights(weights),

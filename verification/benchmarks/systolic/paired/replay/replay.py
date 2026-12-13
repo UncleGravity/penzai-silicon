@@ -133,7 +133,11 @@ def replay(args, label):
                 )
             t = counts[:]
             assert sum(t[:32]) - metrics[0] in (0, 20)
-            assert metrics[4] == 1 and t[36] == t[45] + t[46] and t[41] == t[47] + t[48]
+            assert (
+                1 <= metrics[4] <= args.max_banks
+                and t[36] == t[45] + t[46]
+                and t[41] == t[47] + t[48]
+            )
             assert t[33] == m * k * n // 64 and t[47] == m * n
             item = {
                 "name": name,
@@ -145,6 +149,11 @@ def replay(args, label):
                 "stats": t,
             }
             item.update(zip(("cycles", "tiles", "written", "read", "banks"), metrics))
+            if args.fingerprint:
+                digest = hashlib.sha256()
+                for tensor in (w, sw, x, sx, y):
+                    digest.update(tensor)
+                item["sha256"] = digest.hexdigest()
             print(json.dumps(item), file=report, flush=True)
             count += 1
     assert count == (7 if is_text else 160), count
@@ -153,6 +162,12 @@ def replay(args, label):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "--fingerprint",
+        action="store_true",
+        help="Hash codes, scales and verified outputs",
+    )
+    p.add_argument("--max-banks", type=int, choices=[1, 2], default=1)
     p.add_argument("--audio", type=Path)
     p.add_argument("--gguf", type=Path)
     for key in ("variant", "silicon", "cpu"):

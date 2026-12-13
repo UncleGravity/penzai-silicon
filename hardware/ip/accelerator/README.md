@@ -10,6 +10,10 @@ To see the arithmetic, run `python3 -m model.example` from the repository root.
 The [example](../../../model/example.py) uses 64 input values and 16 columns
 of ternary weights. Each of the 16 lanes computes one output.
 
+The experimental [32-lane pipeline](../../../verification/benchmarks/systolic/pipeline/README.md)
+separates operand fetch, integer computation and FP32 scaling. It has
+its own build and verification flow. The default design follows below.
+
 ## Two rows on 16 lanes
 
 V2 reads one set of weights for two input rows. The same 16 lanes take

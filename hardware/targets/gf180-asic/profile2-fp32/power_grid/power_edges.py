@@ -6,8 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from statistics import median
 
-from .power_activity import PERIOD_PS, capture_offset, clock_only_arcs
 from signoff import corner_libs, run_openroad
+
+from .power_activity import PERIOD_PS, capture_offset, clock_only_arcs
 
 
 def _arrivals(log):
@@ -28,7 +29,8 @@ def _arrivals(log):
     return times, median(leaves)
 
 
-def _histogram(vcd, report, arrivals, reference, expected_mw, clock_cells):
+def _histogram(vcd, report, arrivals, reference, expected_mw, clock_cells, *, by_cycle=False):
+    """Return energy fractions by STA delay or (VCD cycle, STA delay)."""
     header, data = vcd.read_bytes().split(b"#0\n$dumpvars\n", 1)
     # In this library all dynamic standard-cell outputs are Y or Q.
     outputs = {}
@@ -41,12 +43,15 @@ def _histogram(vcd, report, arrivals, reference, expected_mw, clock_cells):
     # Functional pad delays are enough to identify the active half-cycle.
     # Replace the zero-delay logic's timestamps with the extracted arrivals.
     offset = capture_offset(header)
-    edges = {"link ^": Counter(), "link v": Counter()}
+    edges = {(0, "link ^"): Counter(), (0, "link v"): Counter()}
     changes = data.split(b"\n$end\n", 1)[1]
     for event in changes.removeprefix(b"#").split(b"\n#"):
         stamp, _, values = event.partition(b"\n")
         edge = "link ^" if (int(stamp) + offset) % PERIOD_PS >= 17_000 else "link v"
-        edges[edge].update(line for line in values.splitlines() if line.startswith((b"0", b"1")))
+        cycle = int(stamp) // PERIOD_PS if by_cycle else 0
+        if (cycle, edge) not in edges:
+            edges[cycle, edge] = Counter()
+        edges[cycle, edge].update(line for line in values.splitlines() if line.startswith((b"0", b"1")))
 
     bins = Counter()
     for row in report.read_text().splitlines()[3:]:
@@ -57,17 +62,18 @@ def _histogram(vcd, report, arrivals, reference, expected_mw, clock_cells):
         if name not in outputs or name in clock_cells or name.endswith((".pad", "_pad")) or not float(watts):
             continue
         code, pin = outputs[name]
-        counts = {(edge, level): events[level + code] for edge, events in edges.items()
+        counts = {(cycle, edge, level): events[level + code] for (cycle, edge), events in edges.items()
                   for level in (b"0", b"1")}
         total = sum(counts.values())
-        for (edge, level), count in counts.items():
+        for (cycle, edge, level), count in counts.items():
             if not count:
                 continue
             # Ingress data can change at the host launch without a falling-edge source flop.
             if edge == "link v" and (pin, edge, level) not in arrivals:
                 edge = "host_forward ^"
-            delay = arrivals[pin, edge, level] - reference
-            bins[round(delay * 4) / 4] += float(watts) * 1000 * count / total
+            delay = round((arrivals[pin, edge, level] - reference) * 4) / 4
+            key = (cycle, delay) if by_cycle else delay
+            bins[key] += float(watts) * 1000 * count / total
     measured = sum(bins.values())
     if measured <= 0 or abs(measured - expected_mw) > 0.001 * expected_mw:
         raise ValueError(f"{vcd.name} assigned {measured} of {expected_mw} mW of non-clock logic")

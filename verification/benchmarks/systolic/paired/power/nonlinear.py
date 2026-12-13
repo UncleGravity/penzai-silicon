@@ -6,6 +6,7 @@ import re
 import shutil
 import tarfile
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import rail_fixture
@@ -23,6 +24,9 @@ RELEASE = ROOT / "artifacts/releases/lean-dec9"
 COB = Path("hardware/boards/shared/references/cob/cob-geometry.json")
 TRACE = "q8-step"
 WRITE = TRACE + "_b1-write-fp"
+DENSE = TRACE + "_b1-write-mac"
+DUAL = TRACE + "_both-read-fp"
+Q2_PAIR = "q2_tile256_both-read-fp"
 
 
 def calibration():
@@ -84,17 +88,45 @@ def model(case):
     """Reuse the pinned grid solver for the selected five-cycle write window."""
     import closed
 
-    assert digest(BASE / case / "busy.vcd") == digest(BASE / TRACE / "busy.vcd")
+    primary = "q2_tile256" if case == Q2_PAIR else TRACE
+    assert digest(BASE / case / "busy.vcd") == digest(BASE / primary / "busy.vcd")
     mesh, meta, report = supply.inputs(case)
     assert meta["vcd_sha256"] == digest(BASE / case / "busy.vcd")
     assert meta["high_activity"]["cycles"] == 5 and report["step_ps"] == 5
+    # The archived solver opens the Q8 capture by a fixed relative name.
+    # Bind that lookup to the actual primary file so the original SHA and
+    # grid-signature checks also run on the mixed Q2 payload.
+    class Capture:
+        def __truediv__(self, filename):
+            assert filename == "q8-step/busy.vcd"
+            return BASE / primary / "busy.vcd"
+
+    closed.BASE = Capture() if case == Q2_PAIR else BASE
     closed.mesh = mesh
     closed.loads = lambda _, i, dt, grid: loads(case, i, dt, grid)
     closed.inspect_bus = inspect_bus
     return closed, mesh, meta
 
 
-def receiver_lines(wd, channels, events, lines, offsets, leaf, aligned):
+def quiet_data(case, events):
+    """A held data bit still has a driven level at both ends of the trace."""
+    silent = set(range(32)) - {i for _, i, _ in events}
+    if not silent:
+        return {}
+    assert case == Q2_PAIR
+    trace = (
+        (BASE / case / "high-activity.vcd").read_bytes().split(b"#0\n$dumpvars\n", 1)[1]
+    )
+    words = re.findall(rb"(?m)^b([01xz]{46}) &$", trace)
+    held = {}
+    for i in silent:
+        (bit,) = {w[-1 - i] for w in words}
+        assert bit in (48, 49)
+        held[i] = bit - 48
+    return held
+
+
+def receiver_lines(wd, channels, events, lines, offsets, leaf, aligned, held):
     """Retain the original circuits, replacing their PWL commands and extracted loads."""
     actual = read(OUT / "loads.json")
     for key in ("chip_top.odb", "chip_top.sdc", "min.spef"):
@@ -115,7 +147,9 @@ def receiver_lines(wd, channels, events, lines, offsets, leaf, aligned):
                 continue
             dt = 0 if clock else offsets[j] + (0 if aligned else flight[j][edge])
             targets.append((t - leaf + dt, edge))
-        assert targets and all(a[1] != b[1] for a, b in itertools.pairwise(targets))
+        assert all(a[1] != b[1] for a, b in itertools.pairwise(targets))
+        if not targets:
+            row["held"] = held[j]
         cmds = [(t - row["calibration"]["pad"][edge], edge) for t, edge in targets]
         row.update(
             original_load_pf=row["load_pf"],
@@ -126,9 +160,16 @@ def receiver_lines(wd, channels, events, lines, offsets, leaf, aligned):
         original = (wd.BASE / f"cal{j}/driver.inc").read_text()
         expr = r"(?m)^(V(?:ku|kd) .+?PWL\()([^)]+)\)"
 
-        def command(m, clock=clock, targets=targets, cmds=cmds):
+        def command(m, clock=clock, targets=targets, cmds=cmds, row=row):
             # The fixture data templates begin high. A rising first transition
             # requires the opposite steady state from that same CK/DO fixture.
+            if not targets:
+                # The initial high and the end of the falling edge are the
+                # two static driver states in the calibrated IBIS template.
+                raw = re.findall(r"\+ (\S+)n (\S+)", m[2])
+                assert len(raw) == 1083
+                level = raw[0 if row["held"] else 541][1]
+                return f"{m[1]}0n {level} 250n {level})"
             if not clock and targets[0][1] == "rise":
                 raw = re.findall(r"\+ (\S+)n (\S+)", m[2])
                 assert len(raw) == 1083
@@ -332,8 +373,10 @@ def static_high(case, meta):
                 values.add(int(data[-40:-32], 2))
                 ready.add(data[-41])
         last = bus
-    assert values == {0x52} and ready == ({49} if case == WRITE else {48, 49})
-    idx = [1, 4, 6] + ([8] if case == WRITE else [])
+    # The selected write window can also have a toggling READY when
+    # reads run concurrently. The extracted driver models toggling outputs.
+    assert values == {0x52} and ready and ready <= {48, 49}
+    idx = [1, 4, 6] + ([8] if ready == {49} else [])
     b = read(MODELS / "bonds.json")
     deck = (MODELS / "deck.cir").read_text()
     for k in idx:
@@ -396,7 +439,9 @@ def prepare(
     assert sum(e[1] < 32 for e in events) > 0 and all(0 <= e[1] <= 33 for e in events)
     if lead:
         events = leading_cycle(case, a, events)
-    lines = receiver_lines(wd, channels, events, lines, offsets, leaf, aligned)
+    lines = receiver_lines(
+        wd, channels, events, lines, offsets, leaf, aligned, quiet_data(case, events)
+    )
     source = W / "source" / name
     source.mkdir(parents=True)
     q = loads(case, index, 5, mesh) * scale
@@ -508,7 +553,9 @@ def prepare(
         text = text.replace(".options klu", hint + ".options klu")
 
     for ch in channels[:-1]:
-        if ch["pad_targets_ns"][0][1] == "rise":
+        if ch.get("held") == 0 or (
+            "held" not in ch and ch["pad_targets_ns"][0][1] == "rise"
+        ):
             site = ch["site"]
             text = re.sub(rf"(?m)^\.nodeset v\(xin{site}\..*\n", "", text)
             text = text.replace(f".nodeset v(y{site})={dc}", f".nodeset v(y{site})=0")
@@ -573,8 +620,13 @@ def inspect_bus(t, v, channels):
         a = v[f"p{site}"]
         y = (v[f"y{site}"] - v["gcore"]) / feed
         targets = row["pad_targets_ns"]
-        pin_ok, mid = wf.check_edges(t, a, targets, [1.65])
-        ok, cross = wf.check_edges(t, y, targets, [0.3, 0.5, 0.7])
+        if targets:
+            pin_ok, mid = wf.check_edges(t, a, targets, [1.65])
+            ok, cross = wf.check_edges(t, y, targets, [0.3, 0.5, 0.7])
+        else:
+            mid, cross = [], []
+            pin_ok = bool(a.min() > 1.65 if row["held"] else a.max() < 1.65)
+            ok = bool(y.min() > 0.7 if row["held"] else y.max() < 0.3)
         rows.append(
             {
                 "site": site,
@@ -596,6 +648,8 @@ def inspect_bus(t, v, channels):
         for c, r in zip(channels[:-1], rows[:-1], strict=True):
             y = (v[f"y{r['site']}"] - v["gcore"]) / feed
             intended = c["pad_targets_ns"]
+            if not intended:  # Already checked over the entire waveform.
+                continue
             for ts, logic in zip(rising, np.interp(rising, t, y), strict=True):
                 want = int(intended[0][1] == "fall")
                 for tm, edge in intended:
@@ -709,6 +763,12 @@ def simulate(d, mode, dc_seed=None):
                 except subprocess.TimeoutExpired:
                     text = (d / "log").read_text()
                     if "Reference value" not in text:
+                        # A long transient-assisted bias solve can leave the bypass
+                        # capacitors charging. Retry source stepping first.
+                        if mode == "source" and "Transient op started" in text:
+                            process.terminate()
+                            print("Retrying failed source stepping", flush=True)
+                            break
                         continue
                     if p["case_args"]["upstream"] != "ideal":
                         op = rail_fixture.check_dc(
@@ -733,7 +793,9 @@ def simulate(d, mode, dc_seed=None):
                 raise RuntimeError(f"Transient failed, inspect {d / 'log'}")
             return
         if (d / "signals.raw").exists() or (
-            "Initial Transient Solution" not in text and "operating point" not in text
+            "Initial Transient Solution" not in text
+            and "operating point" not in text
+            and not (mode == "source" and "Transient op started" in text)
         ):
             raise RuntimeError(f"Unexpected ngspice error, inspect {d / 'log'}")
         history.append(
@@ -747,7 +809,7 @@ def simulate(d, mode, dc_seed=None):
     raise RuntimeError(f"No valid initial bias at {d}")
 
 
-def check(d):
+def check(d, replay_feed=rail_fixture.feed):
     import checkop
 
     p = read(d / "params.json")
@@ -768,17 +830,26 @@ def check(d):
         n = sum(len(x["receiver_ns"]) for x in rows)
         events = read(d / "events.json")
         assert n == sum(bit != 33 for _, bit, _ in events), n
-    step = 1.25
-    w = linear.Replay(a["source"], step=step, stop=p["params"]["stop"], observed=d)
-    ready_ok = not (d / "ready.json").exists() or add_ready_replay(w, d, step)
-    with rail_fixture.feed(a["upstream"]):
-        rc = w.solve(metal=a["metal"], upstream=a["upstream"], trim=a["trim"])
-    rc["error_mV"] = 1e3 * max(
-        abs(rc[k] - result["core"][k]) for k in ("min_V", "max_V")
-    )
-    rc["ready_ok"] = bool(ready_ok)
+
+    # Refine the independent grid integration once if the extrema disagree.
+    # Preserve the coarser result and the same acceptance limit on the final pass.
+    for step in (1.25, 0.625):
+        w = linear.Replay(a["source"], step=step, stop=p["params"]["stop"], observed=d)
+        # add_ready_replay adds one bond. Scope it to this integration.
+        with patch.object(linear, "bonds", linear.bonds), replay_feed(a["upstream"]):
+            ready_ok = not (d / "ready.json").exists() or add_ready_replay(w, d, step)
+            rc = w.solve(metal=a["metal"], upstream=a["upstream"], trim=a["trim"])
+        rc["error_mV"] = 1e3 * max(
+            abs(rc[k] - result["core"][k]) for k in ("min_V", "max_V")
+        )
+        rc["ready_ok"] = bool(ready_ok)
+        print("replay", rc, flush=True)
+        assert rc["residual"] < 1e-7 and ready_ok
+        if rc["error_mV"] < 0.35 or step == 0.625:
+            break
+        write(d / "coarse-check.json", rc)
+        del w
     write(d / "check.json", rc)
-    print("replay", rc, flush=True)
     assert rc["residual"] < 1e-7 and rc["error_mV"] < 0.35
     assert (
         ready_ok
@@ -791,7 +862,9 @@ def check(d):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("name")
-    cli.add_argument("--case", default=TRACE, choices=(TRACE, WRITE))
+    cli.add_argument(
+        "--case", default=TRACE, choices=(TRACE, WRITE, DENSE, DUAL, Q2_PAIR)
+    )
     cli.add_argument("--aligned", action="store_true")
     voltage = cli.add_mutually_exclusive_group()
     voltage.add_argument("--dc", type=float, default=3.285)

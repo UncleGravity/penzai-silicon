@@ -21,6 +21,18 @@ def capture_offset(header):
     return WINDOW_OFFSET_PS if WINDOW_TAG in header else 0
 
 
+def gated_phases(netlist):
+    """Named gates in a phase-gated engine, including optional two-row branches."""
+    phases = {"mac", "meta", "fp"}
+    if ".engine.run_pair " in netlist:
+        phases.add("pair")
+    if ".engine.run_snapshot " in netlist:
+        if "pair" not in phases:
+            raise ValueError("Snapshot gate requires paired MACs")
+        phases.add("snapshot")
+    return phases
+
+
 def gate_enables(netlist):
     """Find each AND's data input by walking the powered pad-to-clock tree."""
     drivers = defaultdict(list)
@@ -43,7 +55,8 @@ def gate_enables(netlist):
             if "__and2_" in cell:
                 enables[name] = "B" if pin == "A" else "A"
             queue.append(out)
-    expected = (4,) if ".engine.run_pair " in netlist else (0, 3)
+    phases = gated_phases(netlist)
+    expected = (0, 3) if len(phases) == 3 else (len(phases),)
     if len(enables) not in expected:
         raise ValueError(f"Expected gate count in {expected}, got {enables}")
     return enables
@@ -228,7 +241,17 @@ def high_activity(trace: bytes, work: Path, cycles: int, first_cycle=None, *, re
             "peak_first_cycle_zero_based": peak_first, "peak_toggles": peak}
 
 
-def sram_commands(vcd):
+def sram_cycle(active, *, dual_reads=False):
+    """Allow only an active weight bank plus the input bank in paired-read captures."""
+    if len(active) < 2:
+        return tuple(active[0]) if active else (None, "idle")
+    banks = [bank for bank, _ in active]
+    if dual_reads and banks in ([0, 2], [1, 2]) and all(op == "read" for _, op in active):
+        return banks, "read"
+    raise ValueError("Multiple banks active on one clock outside the read policy")
+
+
+def sram_commands(vcd, *, dual_reads=False):
     """Sample all 16 macro controls just before each rising edge of the short window."""
     header, data = vcd.read_bytes().split(b"#0\n$dumpvars\n", 1)
     cells = {}
@@ -259,9 +282,7 @@ def sram_commands(vcd):
                 if enabled != {b"0"} or write not in ({b"0"}, {b"1"}):
                     raise ValueError("Indeterminate or inconsistent SRAM controls")
                 active.append((bank, "write" if write == {b"0"} else "read"))
-            if len(active) > 1:
-                raise ValueError("Multiple banks active on one clock")
-            commands.append(active[0] if active else (None, "idle"))
+            commands.append(sram_cycle(active, dual_reads=dual_reads))
         state.update(update)
     if len(commands) != 5:
         raise ValueError("Incomplete five-cycle SRAM trace")
@@ -273,7 +294,7 @@ WORKLOADS = ("q8", "q8-flip", "q8-step", "q8-readback", "q8-readback-high", "q8-
 
 
 def capture(build: Path, layout: Path, work: Path, first_cycle=None, force_clocks_on=False, workload="q8",
-            quiet_reset_metadata=False) -> Path:
+            quiet_reset_metadata=False, *, dual_reads=False) -> Path:
     """Produce an OpenSTA-ready VCD covering only the busy interval at 25 MHz."""
     from implement import routed_layout
     layout = layout or routed_layout(build)
@@ -322,7 +343,7 @@ def capture(build: Path, layout: Path, work: Path, first_cycle=None, force_clock
                    forced_gate_pins=forced, workload=workload, reset_metadata_pin=env.get("FP32_RESET_METADATA_PIN"))
         run["high_activity"] = high_activity(trace, work, duration // PERIOD_PS, first_cycle,
                                              readback=workload.startswith("q8-readback"))
-        run["sram_commands"] = sram_commands(work / "high-activity.vcd")
+        run["sram_commands"] = sram_commands(work / "high-activity.vcd", dual_reads=dual_reads)
         if workload == "warm-reset" and any(op != "idle" for _, op in run["sram_commands"]):
             raise ValueError("Expected idle SRAM during warm reset")
         vcd = work / "busy.vcd"

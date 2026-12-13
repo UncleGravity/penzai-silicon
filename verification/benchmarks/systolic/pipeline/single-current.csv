@@ -1,0 +1,14 @@
+work,test,rail,feature,fraction85,max_m1,max_upper
+q2_tile256,screen,VSS,M1,0.56263,0.56263,0.33025
+q2_tile256_b0-read-mac,screen,VSS,M1,0.59382,0.59382,0.35118
+q4_tile256,screen,VSS,M1,0.61928,0.61928,0.35411
+q4_tile256_b0-read-mac,screen,VSS,M1,0.61928,0.61928,0.35411
+q8-step,screen,VDD,M1,0.6123,0.6123,0.33449
+q8-step_b1-write-fp,screen,VDD,M1,0.64288,0.64288,0.35845
+q8-step_b1-write-mac,screen,VSS,tap_proxy,0.54784,0.51255,0.27145
+q8-step_b1-write-fp,split-low,VDD,M1,0.56951,0.56951,0.31702
+q8-step_b1-write-fp,split-high,VSS,M1,0.66537,0.66537,0.37065
+q8-step_b1-write-fp,split-max,VSS,M1,0.64593,0.64593,0.36136
+q8-step_b1-write-fp,split-min,VSS,M1,0.65897,0.65897,0.36709
+q8-step_b1-write-fp,cycle-min,VSS,M1,0.66012,0.66012,0.3676
+q8-step_b1-write-fp,cycle-max,VSS,M1,0.64671,0.64671,0.36169

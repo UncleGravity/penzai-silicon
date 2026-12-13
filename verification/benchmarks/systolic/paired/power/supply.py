@@ -159,7 +159,8 @@ def impulses(case, net, skew, upper, profile, events=None):
     return packets, mutual
 
 
-def solve(case, index, scenario="stress", skew="routed", step=5, measured=False, keep_currents=False, packet_source=impulses):
+def solve(case, index, scenario="stress", skew="routed", step=5, measured=False,
+          keep_currents=False, packet_source=impulses, io_dc=None, *, result_dir=None, logic_a=None):
     space()
     import rail_fixture
 
@@ -191,6 +192,8 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False,
     if short:
         r, l = rail_fixture.PARTS[:2]
         dc = rail_fixture.VOLTAGE[scenario]
+    if io_dc is not None and not short:
+        raise ValueError("Use the split feed only for short-source scenarios")
     ideal = scenario == "upper"
     upper = ideal or scenario == "short-high"
     copper = upper or scenario == "center-cu"
@@ -221,7 +224,10 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False,
             net.branch(net.c, "extraC" + pos, neg, 100e-9)
     if not ideal:
         net.source(r, l, c, esr, esl, lb, gnd)
-        if short:
+        if io_dc is not None:
+            # split_supply.separate adds the short bypass to both sources.
+            assert "io:upost" in net.names
+        elif short:
             rail_fixture.bypass(net, *rail_fixture.PARTS[2:])
         if scenario == "trim":
             dc = 3.290 + net.rdc * 0.050
@@ -232,6 +238,12 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False,
     bonds = [net.node(f"bond{j}") for j in range(16)]
     net.g[np.ix_(bonds, bonds)] = np.diag(gold[profile]["R85_ohm"][:16])
     q = loads(case, index, step, mesh)
+    if logic_a is not None:
+        col = list(mesh["labels"]).index("logic")
+        assert result_dir is not None and logic_a.shape == (5, 40000 // step)
+        # The alternative timing must reproduce the entire mean pulse.
+        assert np.allclose(q[:, col].reshape(5, -1), logic_a.mean(axis=0), rtol=1e-9, atol=1e-12)
+        q[:, col] = logic_a.ravel()
     if measured:
         assert case == "q8-step" and index == 2 and step == 5 and not upper
         z = np.load(OVERLAY / "sram-wave.npz")
@@ -244,6 +256,8 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False,
     n = net.n
     monitored = list(range(2 * n)) + [net.names[f"v{side}{idx}"] for side in "pn" for idx in range(1, 73)]
 
+    ring_dc = dc if io_dc is None else io_dc
+
     def forces(state=None):
         src = np.zeros((len(q), len(net.names)))
         src[:, :n] = -q
@@ -251,12 +265,12 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False,
         pin = np.zeros((len(q), mutual.shape[1]))
         for sl, i, px, gx, x, grad in packets:
             if state is not None and grad is not None:
-                bias = dc - (3.442 if upper else 3.294495)
+                template = 3.442 if upper else 3.294495
                 d = np.column_stack(
                     (
-                        state[sl, px] + bias,
+                        state[sl, px] + (ring_dc - template),
                         state[sl, gx],
-                        state[sl, :3].mean(axis=1) + bias,
+                        state[sl, :3].mean(axis=1) + (dc - template),
                         state[sl, n : n + 3].mean(axis=1),
                     )
                 )
@@ -273,7 +287,11 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False,
         return src
 
     dest = OUT / case / f"coupled-{scenario}-{skew}-{index}-{step}ps{'-measured' if measured else ''}"
-    dest.mkdir(exist_ok=True)
+    if io_dc is not None:
+        dest = dest.with_name(f"split-{dc:.6f}-{io_dc:.6f}-{dest.name}")
+    if result_dir is not None:
+        dest = result_dir
+    dest.mkdir(exist_ok=result_dir is None)
     # Close the loop through four measured supply sensitivities at each live input.
     # Logic and SRAM draw their calibrated waveforms on every iteration.
     states = None
@@ -295,7 +313,7 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False,
     result = local(net, nxt, mesh, src, dc, dest, keep_currents=keep_currents)
     result.update(edges(dest))
     ring = (
-        dc
+        ring_dc
         + nxt[:, [net.names[f"vp{i}"] for i in range(1, 73)]]
         - nxt[:, [net.names[f"vn{i}"] for i in range(1, 73)]]
     )
@@ -336,6 +354,9 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False,
         probes=len(mesh["xy"]),
         high_activity=activity["high_activity"],
     )
+    if io_dc is not None:
+        result.update(io_dc_V=io_dc)
+        assert residual < 1e-7
     write(dest / "rail.json", result)
     print(
         case,
