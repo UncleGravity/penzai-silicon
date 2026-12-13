@@ -27,7 +27,7 @@ set_propagated_clock $clk
 set sta_report_default_digits 8
 set grp [list "gated clock"]
 set paths [find_timing_paths -path_group $grp -path_delay max -group_path_count 32]
-if {[llength $paths] != 3} {error "Expected three gated clocks, found [llength $paths]"}
+if {[llength $paths] != $phase_count} {error "Expected $phase_count gated clocks, found [llength $paths]"}
 set capture {}
 set out [open coverage.txt w]
 foreach path $paths {
@@ -72,13 +72,13 @@ def pulse_widths(work: Path) -> dict:
     return widths
 
 
-def review(work: Path) -> dict:
+def review(work: Path, expected_phases=PHASES) -> dict:
     pulses = pulse_widths(work)
     phases, seen, endpoints = {}, set(), {}
     for line in (work / "coverage.txt").read_text().splitlines():
         net, q, gate, *sinks = line.split()
         phase = net.split(".")[-1].removeprefix("run_")
-        if (phase not in PHASES or phase in phases or not sinks or seen.intersection(sinks)
+        if (phase not in expected_phases or phase in phases or not sinks or seen.intersection(sinks)
                 or any("scratchpad" in p for p in sinks)):
             raise ValueError(f"Unexpected gate or clock sinks on {net}")
         seen.update(sinks)
@@ -88,7 +88,7 @@ def review(work: Path) -> dict:
             "enable": q, "gate": gate, "sinks": len(sinks),
             "pulse_slack_ns": min(pulses[p, edge] for p in sinks for edge in ("high", "low")),
         }
-    if phases.keys() != PHASES or len(endpoints) != 6:
+    if phases.keys() != expected_phases or len(endpoints) != 2 * len(expected_phases):
         raise ValueError(f"Incomplete or duplicated gates in {work}")
 
     # OpenRCX starts at the pad's core-facing output. The external port is
@@ -96,8 +96,8 @@ def review(work: Path) -> dict:
     missing = {pin.strip() for pin in (work / "annotation.rpt").read_text().splitlines()} - {"clk_PAD"}
     for label, kind in (("gates", "gated_clk"), ("enables", "check")):
         rows = json.loads((work / f"{label}.json").read_text())["checks"]
-        if len(rows) != 6:
-            raise ValueError(f"Expected three setup and three hold paths in {work}/{label}.json")
+        if len(rows) != 2 * len(expected_phases):
+            raise ValueError(f"Expected one setup and one hold path per clock in {work}/{label}.json")
         for row in rows:
             target, sense = row["endpoint"], row["path_type"]
             item = phases[endpoints[target]]
@@ -127,7 +127,9 @@ def main() -> None:
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--layout", type=Path, help="Defaults to the selected candidate or BUILD/eco-final")
     parser.add_argument("--out", type=Path, help="Defaults to LAYOUT/phase-gates")
+    parser.add_argument("--pair", action="store_true", help="Require the additional run_pair gate in the two-array experiment")
     args = parser.parse_args()
+    expected_phases = PHASES | {"pair"} if args.pair else PHASES
     layout = (args.layout or routed_layout(args.build)).resolve()
     out = (args.out or layout / "phase-gates").resolve()
     (out / "phase-gates.json").unlink(missing_ok=True)
@@ -140,9 +142,9 @@ def main() -> None:
         lines = [f"read_liberty {{{lib}}}" for lib in corner_libs(cfg, pvt)]
         lines += [f"read_db {{{layout}/chip_top.odb}}",
                   f"read_spef {{{layout}/signoff/spef/{rc}.spef}}",
-                  f"read_sdc {{{layout}/chip_top.sdc}}", AUDIT]
+                  f"read_sdc {{{layout}/chip_top.sdc}}", f"set phase_count {len(expected_phases)}", AUDIT]
         run_openroad(work, "gate", "\n".join(lines), threads=1)
-        return review(work)
+        return review(work, expected_phases)
 
     jobs = [(rc, pvt) for rc in RC_CORNERS for pvt, _ in PVT_CORNERS]
     with ThreadPoolExecutor(max_workers=3) as pool:

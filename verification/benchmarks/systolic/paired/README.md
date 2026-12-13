@@ -1,9 +1,10 @@
 # Two input rows on 16 lanes
 
 **V2 uses the streamed engine.** It reuses the FP32 registers, has the
-shortest speech projection time and preserves single-position performance.
+shortest speech projection time of the 16-lane candidates and preserves
+single-position performance.
 The cached engine needs less energy per test tile but has a deeper voltage
-dip. The numbers below are from the initial comparison with V1.
+dip. For the wider prototypes see the [32-lane study](../dual/README.md).
 
 | At 25 MHz | Release | Streamed | Cached |
 |---|---:|---:|---:|

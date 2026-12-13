@@ -1,0 +1,44 @@
+--- sync.sv
++++ fp32_matmul_engine.sv
+@@ -866,0 +867,3 @@
++    // Capture row B's decoded operand on the same rising edge as row A.
++    // The falling edge then commits only the local accumulator feedback.
++    // No change to the SRAM, scaler or FIFO schedule is required.
+@@ -868 +871,17 @@
+-`ifdef FP32_PHASE_GATES
++    logic b_clear;
++    logic [15:0] b_mask, b_twice, b_negate;
++    logic signed [14:0] b_value;
++    logic signed [15:0] b_inverse;
++    always_ff @(posedge clk_mac) begin
++        if (pair_active) begin
++            b_clear <= state == BLOCK_SETUP;
++            b_mask <= {16{mac_fire && (|x_b)}} & unpack_w_nz;
++            if (mac_fire && (|x_b)) begin
++                b_value <= b_base;
++                b_inverse <= b_minus;
++                b_twice <= unpack_w_two;
++                b_negate <= unpack_w_neg;
++            end
++        end
++    end
++
+@@ -870,0 +890 @@
++`ifdef FP32_PHASE_GATES
+@@ -872,0 +893 @@
++    wire pair_commit = 1'b1;
+@@ -874,0 +896 @@
++    wire pair_commit = run_pair;
+@@ -877 +899 @@
+-    always_ff @(posedge clk_pair) begin
++    always_ff @(negedge clk_pair) begin
+@@ -879 +901 @@
+-            if (state == BLOCK_SETUP && paired)
++            if (pair_commit && b_clear)
+@@ -881,3 +903,3 @@
+-            else if (mac_fire && paired && (|x_b) && unpack_w_nz[l])
+-                dot_other[l] <= accumulate(dot_other[l], b_base, b_minus,
+-                                           unpack_w_two[l], unpack_w_neg[l]);
++            else if (pair_commit && b_mask[l])
++                dot_other[l] <= accumulate(dot_other[l], b_value, b_inverse,
++                                           b_twice[l], b_negate[l]);

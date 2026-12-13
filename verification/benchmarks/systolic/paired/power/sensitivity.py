@@ -4,6 +4,7 @@ import argparse
 from unittest.mock import patch
 
 import numpy as np
+import rail_fixture
 from core import digest, read, write
 from nonlinear import TRACE, WRITE, W, add_ready_replay, calibration, model
 
@@ -25,7 +26,7 @@ def assess(name, feed):
     assert result["passes_current_check"] and result["bus_ok"] and result["io_ok"]
     assert check["error_mV"] < 0.35 and check["residual"] < 1e-7 and check["ready_ok"]
     a = params["case_args"]
-    assert a["upstream"] == "stress"
+    assert a["upstream"] == "stress" or (not feed and a["upstream"] == rail_fixture.SHORT)
     step = 1.25
     if feed:
         assert a["trim"] == 0
@@ -46,8 +47,9 @@ def assess(name, feed):
     if (d / "ready.json").exists():
         assert add_ready_replay(w, d, step)
     args = {"metal": a["metal"], "upstream": a["upstream"], "trim": a["trim"]}
-    cold = w.solve(**args)
-    s = w.solve(**args, period=period)
+    with rail_fixture.feed(a["upstream"]):
+        cold = w.solve(**args)
+        s = w.solve(**args, period=period)
     assert cold["residual"] < 1e-7
     assert s["residual"] < 1e-7
     with np.load(d / "extrema.npz") as z:

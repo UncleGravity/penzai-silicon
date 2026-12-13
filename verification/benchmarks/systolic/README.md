@@ -4,8 +4,9 @@ This experiment compares integer dot products and ways to share each weight
 across input rows. It uses the [existing packing](../../../docs/spec/fp32-block-matmul.md)
 and targets 25 MHz. Nothing here enters the release build.
 
-Start with the [integrated two-row engine](paired/README.md) for the
-full-chip experiment and Penzai replay.
+The [16-lane V2 engine](paired/README.md) shares weights between two rows
+over time. The [32-lane comparison](dual/README.md) runs both rows in
+parallel and compares energy, power delivery and Penzai replay.
 
 See the [routed controller comparison](controllers/README.md) for the five
 implementations, including the cost of keeping FP32 sums on chip. The tables

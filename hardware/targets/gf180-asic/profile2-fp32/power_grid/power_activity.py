@@ -43,8 +43,9 @@ def gate_enables(netlist):
             if "__and2_" in cell:
                 enables[name] = "B" if pin == "A" else "A"
             queue.append(out)
-    if len(enables) not in (0, 3):
-        raise ValueError(f"Expected zero or exactly three phase gates, got {enables}")
+    expected = (4,) if ".engine.run_pair " in netlist else (0, 3)
+    if len(enables) not in expected:
+        raise ValueError(f"Expected gate count in {expected}, got {enables}")
     return enables
 
 

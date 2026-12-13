@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the powered Profile-2 16-lane FP32 chip_top (RTL or gate netlist) with real OCD pads & 16x SRAMs."""
+"""Verify the powered Profile-2 FP32 chip_top (RTL or gate netlist) with real OCD pads & 16x SRAMs."""
 
 import argparse
 import hashlib
@@ -137,13 +137,16 @@ def main() -> None:
             "powered_profile2_all_formats_and_accumulate",
         }
 
+    engine = ROOT / "hardware/ip/accelerator/core/fp32_matmul_engine.sv"
+    dual = (".engine.run_pair " in args.netlist.read_text() if args.netlist
+            else "wire pair_active =" in engine.read_text())
     report = {
         "status": "RUNNING",
         "netlist": str(args.netlist.resolve()) if args.netlist else None,
         "mode": "powered_gate" if args.netlist else "powered_rtl",
         "phase_gates": None if args.netlist else "FP32_PHASE_GATES" in defines,
         "chips": args.array or 1,
-        "lanes": 16,
+        "lanes": 32 if dual else 16,
         "profile": 2,
     }
     try:

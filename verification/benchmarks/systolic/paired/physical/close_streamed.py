@@ -23,7 +23,7 @@ STAGES = [
 ]
 
 
-def review(build, layout):
+def review(build, layout, pair=False):
     failed = []
     for name in (
         "signoff",
@@ -48,6 +48,8 @@ def review(build, layout):
             ]
         else:
             args += ["--layout", layout]
+        if name == "phase_gate_review" and pair:
+            args += ["--pair"]
         if name == "pad_load_review":
             args += ["--require-clean"]
         with (layout / f"{name}.log").open("w") as log:

@@ -8,6 +8,7 @@ import tarfile
 from pathlib import Path
 
 import numpy as np
+import rail_fixture
 import supply
 import write_feedback as wf
 import write_grid
@@ -371,13 +372,17 @@ def prepare(
     minbreak=0.5,
     tracked=False,
     abstol_pa=10,
+    fixture=None,
 ):
-    high = dc == 3.442
+    if fixture:
+        dc = rail_fixture.VOLTAGE[fixture]
+    high = fixture == "short-high" or dc == 3.442
+    ideal = high and not fixture
     closed, mesh, a = model(case)
     leaf = ir.power_edges._arrivals((BASE / case / "busy-edges.log").read_text())[1]
     launch = "aligned" if aligned else "fast-min" if high else "slow-min"
     profile = "center" if high else "high"
-    scale = 1.04303 if high else dc / 3.285
+    scale = 1.04303 if ideal else dc / 3.285
     header = read(wd.BASE / "launch.json")
     offsets = [-4.0] * 32 if aligned else header["offsets_ns"][launch]
     lines, b, channels = wd.build(
@@ -442,8 +447,8 @@ def prepare(
         step=step,
         stop=stop,
         metal="cu" if high else "au2",
-        upstream="ideal" if high else "stress",
-        trim=50.0 if high else 0.0,
+        upstream=rail_fixture.SHORT if fixture else ("ideal" if ideal else "stress"),
+        trim=50.0 if ideal else 0.0,
         seed=None,
         seed_all=False,
         wave=None,
@@ -451,7 +456,8 @@ def prepare(
     )
     if measured:
         args.wave = measured_wave(case, name, mesh, index, scale)
-    d = closed.prepare(args)
+    with rail_fixture.feed(args.upstream):
+        d = closed.prepare(args)
     p = read(d / "params.json")
     if lead:
         q = np.load(d / "load.npz")["values"]
@@ -488,7 +494,10 @@ def prepare(
         assert text.count(".options minbreak=0.5p") == 1
         text = text.replace(".options minbreak=0.5p", f".options minbreak={minbreak}p")
         p["minbreak_ps"] = minbreak
-    if not high:
+    if fixture:
+        text = rail_fixture.deck(text, dc)
+        p["fixture"] = fixture
+    if not ideal:
         hint = (
             ".nodeset "
             + " ".join(
@@ -642,7 +651,7 @@ def add_ready_replay(w, d, step):
     return ok
 
 
-def simulate(d, mode):
+def simulate(d, mode, dc_seed=None):
     """Reject bad DC solutions before committing to a long transient."""
     import subprocess
 
@@ -656,6 +665,11 @@ def simulate(d, mode):
     assert not (d / "log").exists() and not (d / "signals.raw").exists()
     default = "rshunt=1e11 gmin=1e-11"
     assert deck.count(default) == 1
+    if mode == "source":
+        assert p["case_args"]["upstream"] == rail_fixture.SHORT
+        deck = rail_fixture.source_start(deck, p["case_args"]["dc"], dc_seed)
+        p["startup"] = "source"
+        p["dc_seed_sha256"] = digest(dc_seed) if dc_seed else None
     history = []
     # Changes to these convergence aids are logged. The independent 1.25 ps
     # replay includes no extra shunts and must reproduce both core extrema.
@@ -697,7 +711,9 @@ def simulate(d, mode):
                     if "Reference value" not in text:
                         continue
                     if p["case_args"]["upstream"] != "ideal":
-                        op = checkop.check(d)
+                        op = rail_fixture.check_dc(
+                            d, checkop.check(d), p["case_args"]["upstream"]
+                        )
                         assert op
                         if not op["pass_dc"]:
                             process.terminate()
@@ -744,7 +760,7 @@ def check(d):
     assert result["probes"] == len(mesh["xy"])
     a = result["args"]
     if a["upstream"] != "ideal":
-        op = checkop.check(d)
+        op = rail_fixture.check_dc(d, checkop.check(d), p["case_args"]["upstream"])
         write(d / "op.json", op)
         assert op and op["pass_dc"], op
     if a["stop"] == 200:
@@ -755,7 +771,8 @@ def check(d):
     step = 1.25
     w = linear.Replay(a["source"], step=step, stop=p["params"]["stop"], observed=d)
     ready_ok = not (d / "ready.json").exists() or add_ready_replay(w, d, step)
-    rc = w.solve(metal=a["metal"], upstream=a["upstream"], trim=a["trim"])
+    with rail_fixture.feed(a["upstream"]):
+        rc = w.solve(metal=a["metal"], upstream=a["upstream"], trim=a["trim"])
     rc["error_mV"] = 1e3 * max(
         abs(rc[k] - result["core"][k]) for k in ("min_V", "max_V")
     )
@@ -776,7 +793,9 @@ if __name__ == "__main__":
     cli.add_argument("name")
     cli.add_argument("--case", default=TRACE, choices=(TRACE, WRITE))
     cli.add_argument("--aligned", action="store_true")
-    cli.add_argument("--dc", type=float, default=3.285)
+    voltage = cli.add_mutually_exclusive_group()
+    voltage.add_argument("--dc", type=float, default=3.285)
+    voltage.add_argument("--fixture", choices=tuple(rail_fixture.VOLTAGE))
     cli.add_argument("--stop", type=int, default=200)
     cli.add_argument("--index", type=int, default=2)
     cli.add_argument("--step", type=float, default=8)
@@ -787,8 +806,13 @@ if __name__ == "__main__":
     cli.add_argument("--measured", action="store_true")
     cli.add_argument(
         "--bias",
-        choices=("default", "conditioned", "mixed", "alternate"),
+        choices=("default", "conditioned", "mixed", "alternate", "source"),
         default="default",
+    )
+    cli.add_argument(
+        "--dc-seed",
+        type=Path,
+        help="Optional V2 low operating point log for --bias source",
     )
     cli.add_argument("--report", action="store_true")
     cli.add_argument("--prepare", action="store_true")
@@ -798,6 +822,10 @@ if __name__ == "__main__":
         or not 3.2 <= args.dc <= 3.442
     ):
         cli.error("Expected a simple experiment name and a valid supply voltage")
+    if args.bias == "source" and not args.fixture:
+        cli.error("--bias source needs a short fixture")
+    if args.dc_seed and args.bias != "source":
+        cli.error("--dc-seed needs --bias source")
     wd = calibration()
     if not args.report:
         d = prepare(
@@ -814,10 +842,11 @@ if __name__ == "__main__":
             args.minbreak,
             args.tracked,
             args.abstol_pa,
+            args.fixture,
         )
         if args.prepare:
             raise SystemExit
-        simulate(d, args.bias)
+        simulate(d, args.bias, args.dc_seed)
     else:
         d = W / "runs" / args.name
     check(d)

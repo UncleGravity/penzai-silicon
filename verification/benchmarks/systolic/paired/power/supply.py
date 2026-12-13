@@ -99,12 +99,13 @@ def edges(dest):
         }
 
 
-def impulses(case, net, skew, upper, profile):
+def impulses(case, net, skew, upper, profile, events=None):
     b = read(MODELS / "bonds.json")
     names = [p[0] for p in b["positions"]]
     sites = [names.index(f"bidir[{i}].pad") + 1 for i in range(32)] + [1, 53]
     mutual = input_mutual(b, sites, profile)
-    events = current_events(case)
+    if events is None:
+        events = current_events(case)
     _, leaf = ir.power_edges._arrivals((BASE / case / "busy-edges.log").read_text())
     launch = read(OVERLAY / "drives/launch.json")["offsets_ns"]["fast-min" if upper else "slow-min"]
     flight = read(OVERLAY / "drives/flight.json")
@@ -158,9 +159,12 @@ def impulses(case, net, skew, upper, profile):
     return packets, mutual
 
 
-def solve(case, index, scenario="stress", skew="routed", step=5, measured=False):
+def solve(case, index, scenario="stress", skew="routed", step=5, measured=False, keep_currents=False, packet_source=impulses):
     space()
-    if scenario not in (
+    import rail_fixture
+
+    short = scenario in rail_fixture.VOLTAGE
+    if not short and scenario not in (
         "stress",
         "trim",
         "upper",
@@ -184,12 +188,16 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False)
     dc = BIAS + (0.001 * float(scenario[4:]) if scenario.startswith("plus") else 0.0)
     if scenario in ("both", "lower-r"):
         r = 10
-    upper = scenario == "upper"
+    if short:
+        r, l = rail_fixture.PARTS[:2]
+        dc = rail_fixture.VOLTAGE[scenario]
+    ideal = scenario == "upper"
+    upper = ideal or scenario == "short-high"
     copper = upper or scenario == "center-cu"
     profile = "center" if copper else "high"
-    if upper:
+    if ideal:
         dc = 3.442
-    net = (Network if upper else Feed)(mesh, step * 1e-12)
+    net = (Network if ideal else Feed)(mesh, step * 1e-12)
     net.package(profile, contact_nh=contact, bypass_nf=47.0)
     for ref in range(101, 109):
         node = net.names[f"sl{ref}"]
@@ -211,8 +219,10 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False)
             net.c[j, j] = 0.5e-9
             net.g[j, j] = 0.010
             net.branch(net.c, "extraC" + pos, neg, 100e-9)
-    if not upper:
+    if not ideal:
         net.source(r, l, c, esr, esl, lb, gnd)
+        if short:
+            rail_fixture.bypass(net, *rail_fixture.PARTS[2:])
         if scenario == "trim":
             dc = 3.290 + net.rdc * 0.050
     gold = read(OVERLAY / "bonds" / ("cu.json" if copper else "au2.json"))
@@ -228,9 +238,9 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False)
         assert np.allclose(q[:, 7:11], z["old_A"][:, None], rtol=0, atol=1e-14)
         q[:, 7:11] = z["new_A"][:, None]
     q *= (
-        1.04303 if upper else (dc / BIAS if scenario.startswith("plus") else 1.0)
+        1.04303 if ideal else (dc / BIAS if short or scenario.startswith("plus") else 1.0)
     )  # switched-charge sensitivity when raising the supply
-    packets, mutual = impulses(case, net, skew, upper, profile)
+    packets, mutual = packet_source(case, net, skew, upper, profile)
     n = net.n
     monitored = list(range(2 * n)) + [net.names[f"v{side}{idx}"] for side in "pn" for idx in range(1, 73)]
 
@@ -238,7 +248,7 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False)
         src = np.zeros((len(q), len(net.names)))
         src[:, :n] = -q
         src[:, n : 2 * n] = q
-        pin = np.zeros((len(q), 34))
+        pin = np.zeros((len(q), mutual.shape[1]))
         for sl, i, px, gx, x, grad in packets:
             if state is not None and grad is not None:
                 bias = dc - (3.442 if upper else 3.294495)
@@ -257,7 +267,9 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False)
             src[sl, :3] += x[:, 2, None] / 3
             src[sl, n : n + 3] += x[:, 3, None] / 3
             pin[sl, i] -= x[:, 4]
-        src[:, bonds] -= np.diff(pin, axis=0, prepend=0) @ mutual.T / net.dt
+        # A high return bit already draws its static pulldown current at t=0.
+        initial = 0 if packet_source is impulses else pin[:1]
+        src[:, bonds] -= np.diff(pin, axis=0, prepend=initial) @ mutual.T / net.dt
         return src
 
     dest = OUT / case / f"coupled-{scenario}-{skew}-{index}-{step}ps{'-measured' if measured else ''}"
@@ -280,7 +292,7 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False)
         states = nxt
     else:
         raise RuntimeError(f"Coupling failed to settle: {errors}")
-    result = local(net, nxt, mesh, src, dc, dest)
+    result = local(net, nxt, mesh, src, dc, dest, keep_currents=keep_currents)
     result.update(edges(dest))
     ring = (
         dc
@@ -288,6 +300,11 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False)
         - nxt[:, [net.names[f"vn{i}"] for i in range(1, 73)]]
     )
     result.update(io_min_V=float(ring.min()), io_max_V=float(ring.max()))
+    i, j = np.unravel_index(ring.argmax(), ring.shape)
+    result.update(
+        io_peak_ns=float(i * step / 1000), io_peak_site=int(j + 1),
+        io_gt_3v63_ns=float((ring > 3.63).any(axis=1).sum() * step / 1000),
+    )
     marker = round(result["worst_ns"] * 1000 / step)
     v = nxt[marker]
     fingers = v[[net.names[f"cobU102_{p}"] for p in gold["pins"][10:16]]]
@@ -306,7 +323,8 @@ def solve(case, index, scenario="stress", skew="routed", step=5, measured=False)
         step_ps=step,
         scenario=scenario,
         skew=skew,
-        source_mohm=0 if upper else r,
+        source_mohm=0 if ideal else r,
+        dc_V=dc,
         cob_bypass_nF=cap,
         contact_nH=contact,
         measured=measured,
@@ -337,6 +355,7 @@ if __name__ == "__main__":
     p.add_argument("case", help="init or the activity capture name")
     p.add_argument("--indices", nargs="+", type=int, choices=range(4), default=[2])
     p.add_argument("--step", type=int, choices=(5, 10), default=5)
+    p.add_argument("--currents", action="store_true", help="Keep core injection traces for current-density checks")
     p.add_argument("--measured", action="store_true")
     p.add_argument("--skew", choices=("routed", "aligned"), default="routed")
     p.add_argument("--scenarios", nargs="+", default=["stress"])
@@ -363,4 +382,4 @@ if __name__ == "__main__":
     calibration()
     for index in opts.indices:
         for scenario in opts.scenarios:
-            solve(opts.case, index, scenario, opts.skew, opts.step, opts.measured)
+            solve(opts.case, index, scenario, opts.skew, opts.step, opts.measured, opts.currents)

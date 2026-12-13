@@ -92,11 +92,14 @@ def census(folder):
     labels = {}
     netlist = (LAYOUT / "chip_top.pnl.v").read_text()
     for name, domain in re.findall(
-        r"__dfxt[pn]_2 (\w+) \([^;]*?\.CLK\([^)]*?\.engine\.clk_(fp|mac|meta) ", netlist
+        r"__dfxt[pn]_2 (\w+) \([^;]*?\.CLK\([^)]*?\.engine\.clk_(fp|mac|meta|pair) ", netlist
     ):
         gate = domains[leaves[name][0]]
         assert labels.setdefault(gate, domain) == domain
-    assert set(labels) == set(gate_out) and set(labels.values()) == {"fp", "mac", "meta"}
+    expected = {"fp", "mac", "meta"}
+    if ".engine.run_pair " in netlist:
+        expected.add("pair")
+    assert set(labels) == set(gate_out) and set(labels.values()) == expected
     assert len(macros) == 16 and all(len(p) == 3 for p in macros.values())
     signals = {code for m in macros.values() for code in m.values()} | set(gate_out.values())
     initial, changes = data.split(b"\n$end\n", 1)
@@ -147,6 +150,7 @@ def census(folder):
     search = {}
     for b, op, clk in (
         (0, "read", "mac"),
+        (0, "read", "pair"),
         (3, "write", "fp"),
         (3, "read", "fp"),
         (3, "write", None),
@@ -256,7 +260,7 @@ def main():
     p.add_argument("--energy-only", action="store_true")
     p.add_argument(
         "--window",
-        choices=("b0-read-mac", "b3-write-fp", "b3-read-fp", "b1-write-fp"),
+        choices=("b0-read-mac", "b0-read-pair", "b3-write-fp", "b3-read-fp", "b1-write-fp"),
         help="Additional five-cycle interval by census label",
     )
     args = p.parse_args()

@@ -1,0 +1,121 @@
+--- fp32_matmul_engine.sv
++++ fp32_matmul_engine.sv
+@@ -4 +4 @@
+-// Unified 16-lane FP32 block-scaled matrix engine (Profile 2 Rev 3, Op = 4).
++// Experimental dual 16-lane FP32 block-scaled matrix engine (Profile 2 Rev 3, Op = 4).
+@@ -11 +11 @@
+-//   - 16 multiplier-free 21-bit shift-add accumulators + 1 shared 7-stage FP32 scaler
++//   - 32 multiplier-free 21-bit shift-add accumulators + 1 shared 7-stage FP32 scaler
+@@ -17,3 +17,3 @@
+-// Experimental revision. Alternate two input rows on the same Booth digits.
+-// OVERLAP=1 keeps the existing FP registers and streams the other row via Bank 3.
+-// OVERLAP=0 is the matched control with a second resident 16-word vector.
++// Share one decoded weight vector across two 16-lane accumulator banks.
++// Both physical rows advance together. The second bank sleeps on single rows.
++// The existing FP32 scaler alternates SRAM and local partials across groups.
+@@ -129 +129 @@
+-    logic mac_second, scale_second, io_second, sx_second;
++    logic scale_second, io_second, sx_second;
+@@ -211,6 +211,2 @@
+-    // An all-zero pair needs just one step. If only one row is nonzero
+-    // its slices can use consecutive clocks, including Q4 and Q8.
+-    wire both_live = paired && |x_a && |x_b;
+-    wire mac_row = paired && (mac_second || !(|x_a));
+-    wire [7:0] x_cur_byte = mac_row ? x_b : x_a;
+-    wire x_zero = !(|x_cur_byte);
++    // Skip high Booth slices only when neither row needs them.
++    wire x_zero = !(|x_a) && (!paired || !(|x_b));
+@@ -225 +221 @@
+-    wire slice_done = mac_fire && (!both_live || mac_second);
++    wire slice_done = mac_fire;
+@@ -324,8 +320,25 @@
+-    // Shared Radix-4 Booth shift-add partial terms computed ONCE for all 16 lanes:
+-    //   x_base15 = sign_extend(x) << (2 * unpack_w_shift)  in [-8192, +8128]
+-    //   x_pos1 / x_neg1 / x_pos2 / x_neg2                  in [-16384, +16384]
+-    wire signed [14:0] x_base15 = $signed({{7{x_cur_byte[7]}}, x_cur_byte}) <<< {unpack_w_shift, 1'b0};
+-    wire signed [15:0] x_pos1   = {x_base15[14], x_base15};
+-    wire signed [15:0] x_neg1   = -x_pos1;
+-    wire signed [15:0] x_pos2   = {x_base15, 1'b0};
+-    wire signed [15:0] x_neg2   = -x_pos2;
++    function automatic signed [14:0] shifted(input [7:0] x, input [1:0] shift);
++        shifted = $signed({{7{x[7]}}, x}) <<< {shift, 1'b0};
++    endfunction
++    wire signed [14:0] a_base = shifted(x_a, unpack_w_shift);
++    wire signed [14:0] b_base = shifted(x_b, unpack_w_shift);
++
++    function automatic signed [20:0] accumulate(
++        input signed [20:0] prior,
++        input signed [14:0] base,
++        input signed [15:0] minus,
++        input logic twice,
++        input logic negate
++    );
++        logic signed [15:0] term;
++        case ({twice, negate})
++            2'b00: term = {base[14], base};
++            2'b01: term = minus;
++            2'b10: term = {base, 1'b0};
++            default: term = {minus[14:0], 1'b0};
++        endcase
++        accumulate = prior + {{5{term[15]}}, term};
++    endfunction
++
++    wire signed [15:0] a_minus = -{a_base[14], a_base};
++    wire signed [15:0] b_minus = -{b_base[14], b_base};
+@@ -465 +478 @@
+-            scale_second <= 0; mac_second <= 0;
++            scale_second <= 0;
+@@ -577 +589,0 @@
+-                    mac_second <= 0;
+@@ -632 +643,0 @@
+-                    if (mac_fire) mac_second <= !slice_done;
+@@ -845,2 +856,2 @@
+-        if (state == BLOCK_SETUP) begin
+-            for (integer l = 0; l < 16; l = l + 1) begin
++        for (integer l = 0; l < 16; l = l + 1) begin
++            if (state == BLOCK_SETUP)
+@@ -848,18 +859,3 @@
+-                dot_other[l] <= 21'sd0;
+-            end
+-        end else if (mac_fire && !x_zero) begin
+-            for (integer l = 0; l < 16; l = l + 1) begin
+-                if (unpack_w_nz[l]) begin
+-                    logic signed [15:0] lane_term;
+-                    logic signed [20:0] next_dot;
+-                    case ({unpack_w_two[l], unpack_w_neg[l]})
+-                        2'b00: lane_term = x_pos1;
+-                        2'b01: lane_term = x_neg1;
+-                        2'b10: lane_term = x_pos2;
+-                        default: lane_term = x_neg2;
+-                    endcase
+-                    next_dot = (mac_row ? dot_other[l] : dot_acc[l]) + {{5{lane_term[15]}}, lane_term};
+-                    if (mac_row) dot_other[l] <= next_dot;
+-                    else dot_acc[l] <= next_dot;
+-                end
+-            end
++            else if (mac_fire && (|x_a) && unpack_w_nz[l])
++                dot_acc[l] <= accumulate(dot_acc[l], a_base, a_minus,
++                                         unpack_w_two[l], unpack_w_neg[l]);
+@@ -867 +862,0 @@
+-
+@@ -869,0 +865,20 @@
++    end
++
++    wire pair_active = paired && (state == BLOCK_SETUP || state == MAC_RUN);
++`ifdef FP32_PHASE_GATES
++    logic run_pair;
++    always_ff @(negedge clk) run_pair <= pair_active;
++    (* keep *) wire clk_pair;
++    assign clk_pair = clk & run_pair;
++`else
++    wire clk_pair = clk;
++`endif
++
++    always_ff @(posedge clk_pair) begin
++        for (integer l = 0; l < 16; l = l + 1) begin
++            if (state == BLOCK_SETUP && paired)
++                dot_other[l] <= 21'sd0;
++            else if (mac_fire && paired && (|x_b) && unpack_w_nz[l])
++                dot_other[l] <= accumulate(dot_other[l], b_base, b_minus,
++                                           unpack_w_two[l], unpack_w_neg[l]);
++        end

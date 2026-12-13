@@ -172,9 +172,12 @@ class Network:
         # Reduce to columns that actually store energy and are driven.
         dyn = np.flatnonzero(np.any(d, axis=0))
         active = np.flatnonzero(np.any(source, axis=0))
-        a = np.linalg.inv(g + d)
-        h = np.ascontiguousarray(a @ d[:, dyn])
-        u = np.ascontiguousarray(a[:, active])
+        # Solve directly for the state and drive columns. Forming an inverse
+        # amplifies roundoff on the fine-grid replay of the bypass capacitors.
+        rhs = np.column_stack((d[:, dyn], np.eye(n)[:, active]))
+        step = np.linalg.solve(g + d, rhs)
+        h = np.ascontiguousarray(step[:, :len(dyn)])
+        u = np.ascontiguousarray(step[:, len(dyn):])
         v = np.empty_like(source)
         drive = np.ascontiguousarray(source[:, active])
         initial = np.linalg.solve(g, source[0]) if dc_state else np.zeros(n)
