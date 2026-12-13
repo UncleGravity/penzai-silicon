@@ -21,7 +21,8 @@ a reduced simulation calibrated against the release.
 
 The [repaired V2 layout](physical/CLOSURE.md) clears internal electrical
 and antenna checks at 25 MHz. The first-route estimates above are useful
-for comparing architectures. Use the repaired geometry for board design.
+for comparing architectures. Use its [coupled power review](power/nonlinear.md)
+and pin load budget for board design.
 
 The [V2 engine](../../../../hardware/ip/accelerator/core/fp32_matmul_engine.sv)
 defaults to streaming. The 16 KiB memory, host protocol and pins are unchanged.

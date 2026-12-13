@@ -17,7 +17,23 @@ SRAM, I/O, filler and tap cells.
 | Internal slew, capacitance and fanout violations | 0 |
 | OpenROAD detailed routing and antenna markers | 0 |
 | KLayout antenna markers and Magic/KLayout geometry differences | 0 |
-| Connected supply grids | VDD, VSS, DVDD, DVSS |
+| KLayout layout and density violations | 0 |
+| Backend LVS errors and illegal overlaps | 0 |
+| Supply pin occurrences connected | 307,952 of 307,952 |
+| Stock Magic MSLOTMT.1 reports | 28,419 in 72 stock pad regions |
+
+The independent [layout extraction](../../../../physical/README.md)
+found 12 raw source/drain property differences in the I/O library and
+no connectivity differences. Applying the existing orientation check
+in a scratch netlist matched all 36,859 devices and 36,195 nets.
+
+The stock Magic report is byte-identical to the V1 bond-pad report.
+All flagged top metal falls inside the pad exclusion and matches the
+stock library. The strict zero-finding check remains open. V1's acceptance
+applies only to its own release files.
+
+Use the [coupled power results](../power/nonlinear.md) to size the next
+board's supply. The 3.285 V stress case falls below the 3.0 V floor.
 
 The output pad driver has a 5 ns Liberty transition limit. The 1.5 ns
 project limit applies inside the chip. The retained board loads pass but

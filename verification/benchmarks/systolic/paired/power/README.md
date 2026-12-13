@@ -1,5 +1,8 @@
 # Powered tile and supply checks
 
+For the repaired V2 route, use the [coupled power review](nonlinear.md).
+The comparisons below use earlier routes and a reduced voltage model.
+
 ## Tile energy and supply margin
 
 The [powered tile tests](energy.csv) used 8×32 outputs and included

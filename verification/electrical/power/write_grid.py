@@ -233,7 +233,7 @@ def prepare(dest, mesh, q, repeats=1):
     return meta
 
 
-def recover(dest, mesh, q, t, waves, pins, start_ns=0.0):
+def terminal_response(dest, mesh, q, t, waves, pins):
     """Recover all paired local terminals on native time samples, with t in ns."""
     meta = read(dest / "grid-check.json")
     assert signature(mesh, q) == meta["inputs_sha256"]
@@ -242,7 +242,7 @@ def recover(dest, mesh, q, t, waves, pins, start_ns=0.0):
     model = Grid(mesh, q, meta["repeats"])
     assert len(pins) == 6 and len(set(pins)) == 6
     assert abs(t[0]) < 1e-10 and abs(t[-1] - model.stop) < 1e-4
-    assert 0 <= start_ns < t[-1] and np.all(np.diff(t) > 0)
+    assert np.all(np.diff(t) > 0)
     with np.load(dest / "forcing.npz") as forcing:
         assert np.max(abs(model.b - forcing["basis"])) < 1e-11
         knots, amps = forcing["time_ns"], forcing["amperes"]
@@ -278,6 +278,13 @@ def recover(dest, mesh, q, t, waves, pins, start_ns=0.0):
         levels[sl, 4:6] = exact[:, 4:6]
         levels[sl, 6:] = -eff
     assert np.isfinite(levels).all() and np.isfinite([e1, e2, kcl, residual]).all()
+    return levels, (kcl, residual, e1, e2)
+
+
+def recover(dest, mesh, q, t, waves, pins, start_ns=0.0):
+    """Reconstruct local core voltage from the six feed terminals."""
+    assert 0 <= start_ns < t[-1]
+    levels, (kcl, residual, e1, e2) = terminal_response(dest, mesh, q, t, waves, pins)
     if start_ns:
         i = t.searchsorted(start_ns, side="right")
         levels = np.vstack(([np.interp(start_ns, t, x) for x in levels.T], levels[i:]))
