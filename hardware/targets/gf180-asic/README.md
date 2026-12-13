@@ -13,6 +13,11 @@ the timing margins and the limits of the electrical simulations.
 
 ## Choose a layout
 
+The default build directory for the V2 streamed engine is
+`build/asic/shohin-v2`. Use a separate empty directory for each new run.
+To reproduce a V1 review, use revision `d52d410` and its matching files.
+The earlier ASIC and ECP5 timing results apply only to the RTL they tested.
+
 The layout is the physical arrangement of cells and wires. The reviewed
 GDS file includes [Angel Viera 2027](ip/gf180mcu_ws_ip__logo/gds/angel-viera-2027.gds)
 in the upper-left logo slot. All other geometry, including metal fill,

@@ -10,6 +10,18 @@ To see the arithmetic, run `python3 -m model.example` from the repository root.
 The [example](../../../model/example.py) uses 64 input values and 16 columns
 of ternary weights. Each of the 16 lanes computes one output.
 
+## Two rows on 16 lanes
+
+V2 reads one set of weights for two input rows. The same 16 lanes take
+turns updating two sets of 21-bit integer sums. The scaler keeps one row
+of FP32 partial sums in registers and streams the other through Bank 3.
+Rows exchange roles between 32-input blocks. This saves weight reads
+without adding another SRAM or changing the host command.
+
+Pairing needs two rows, a full 16-column panel and no fused activation.
+An odd last row, partial panel, ReLU or SiLU uses the single-row schedule.
+See the [measured tradeoffs](../../../verification/benchmarks/systolic/paired/README.md).
+
 ## Follow a RUN command
 
 Start at the [endpoint](platform/fp32_matmul_endpoint.sv), which connects the

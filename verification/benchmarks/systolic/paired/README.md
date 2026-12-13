@@ -1,9 +1,9 @@
 # Two input rows on 16 lanes
 
-**Continue with the streamed engine for a future revision.** It reuses
-the FP32 registers, has the shortest speech time, and preserves single-position
-performance. The cached engine needs less energy per test tile but has a
-deeper voltage dip. Keep the hardened release unchanged.
+**V2 uses the streamed engine.** It reuses the FP32 registers, has the
+shortest speech projection time and preserves single-position performance.
+The cached engine needs less energy per test tile but has a deeper voltage
+dip. The numbers below are from the initial comparison with V1.
 
 | At 25 MHz | Release | Streamed | Cached |
 |---|---:|---:|---:|
@@ -25,9 +25,10 @@ a hypothetical 3.320 V minimum source recovers the core to 3.029 V.
 Keep the high end bounded and validate the new board and nonlinear
 package model after electrical repairs. Defer 32 lanes until that passes.
 
-These are experimental versions of the [Shohin engine](../../../../hardware/ip/accelerator/core/fp32_matmul_engine.sv).
-The [patch](paired.patch) applies to a scratch tree. It leaves the released RTL,
-16 KiB SRAM, host protocol, external pins and board alone.
+The [V2 engine](../../../../hardware/ip/accelerator/core/fp32_matmul_engine.sv)
+defaults to streaming. The 16 KiB memory, host protocol and pins are unchanged.
+Replays read the one-row reference from Git revision `d52d410`. Fetch that
+revision first if using a shallow clone.
 
 ## What changes
 
@@ -104,10 +105,10 @@ out=$(mktemp -d)
 export PDK_ROOT="$PWD/artifacts/pdk-18519922"
 for variant in streamed cached; do
     python3 "$trial/stage.py" "$variant" "$out/$variant"
-    python3 "$trial/stress.py" "$out/$variant" --out "$out/$variant-stress"
-    make -C "$out/$variant" test-phase-gates formal
+    make -C "$out/$variant" test-stream
+    make -C "$out/$variant" test-phase-gates formal-bank2-phase
 done
-(cd "$out/streamed" && sby -f --prefix build/stream proof/stream.sby)
+make -C "$out/streamed" formal-stream
 ENGINE="$out/streamed/hardware/ip/accelerator/core/fp32_matmul_engine.sv"
 ```
 
@@ -116,7 +117,7 @@ of 246 successful jobs and check six non-finite inputs for fault status.
 The streamed tests also interrupt scaling in three places. The endpoint
 suite checks the protocol and results with and without clock gating.
 
-The [stream proof](proof/stream.sv) starts at a clean paired scaling
+The [stream proof](../../../formal/fp32_stream.sv) starts at a clean paired scaling
 boundary. It allows arbitrary grant stalls and requires a reply three clocks
 after every accepted access. It proves slot reuse, scaler lane ordering and
 that the pair drains before exit. It assumes the active scaler clock and

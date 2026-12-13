@@ -1,6 +1,6 @@
 ASIC_TARGET := hardware/targets/gf180-asic
 PROFILE2_FLOW := $(ASIC_TARGET)/profile2-fp32
-PROFILE2_BUILD ?= build/asic/profile2-lean-18519922-mask05
+PROFILE2_BUILD ?= build/asic/shohin-v2
 # A selected layout takes precedence over the initial route repairs.
 PROFILE2_LAYOUT ?= $(PROFILE2_BUILD)/$(if $(wildcard $(PROFILE2_BUILD)/candidate),candidate,eco-final)
 PROFILE2_WORKLOAD ?= q8
@@ -13,6 +13,15 @@ WS_PDK_ROOT ?= $(PDK_ROOT)
 WS_OUT ?= $(PROFILE2_BUILD)/precheck-1.8.3
 
 .PHONY: prepare-profile2 build-profile2 eco-profile2 signoff-profile2 ir-profile2 backend-profile2 precheck-profile2
+
+# Refuse stale V1 overrides before a tool can replace an existing signoff report.
+.PHONY: check-v2-output
+prepare-profile2 build-profile2 eco-profile2 signoff-profile2 ir-profile2 backend-profile2 precheck-profile2 \
+verify-gds verify-backend review-gates review-link candidate-check electrical-power \
+verify-equivalence verify-startup verify-clock-stop verify-reset-release: | check-v2-output
+check-v2-output:
+	@python3 -c 'from pathlib import Path; import sys; frozen = Path("build/asic/profile2-lean-18519922-mask05").resolve(); any(Path(p).resolve().is_relative_to(frozen) for p in sys.argv[1:]) and sys.exit("Mask 05 is read-only. Choose a V2 output directory.")' \
+		"$(PROFILE2_BUILD)" "$(PROFILE2_LAYOUT)" "$(REVIEW_OUT)" "$(PHASE1_OUT)" "$(WS_OUT)" "$(GDS_REVIEW)"
 
 prepare-profile2: ## Stage gated Profile-2 Rev 3 RTL and corrected GF180 models into PROFILE2_BUILD
 	python3 $(PROFILE2_FLOW)/implement.py --out "$(PROFILE2_BUILD)" --prepare-only

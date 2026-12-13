@@ -20,7 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent
 ROOT = TARGET.parents[2]
-DEFAULT_BUILD = ROOT / "build/asic/profile2-lean-18519922-mask05"
+DEFAULT_BUILD = ROOT / "build/asic/shohin-v2"
 DEFAULT_PDK_ROOT = ROOT / "artifacts/pdk-18519922"
 SCL = "gf180mcu_as_sc_mcu7t3v3"
 SRAM = "gf180mcu_ocd_ip_sram"

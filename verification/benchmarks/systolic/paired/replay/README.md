@@ -1,6 +1,9 @@
 # Full endpoint replay
 
-The trial replaces one engine file in a temporary Verilator build. The
+The default baseline reads the one-row engine from commit `d52d410`
+and checks its SHA-256. Keep that commit available locally.
+Use `--overlap 1` for streamed V2 and `--overlap 0` for the cached variant.
+Each trial uses a temporary Verilator build. The
 unchanged V3 client runs the same packed panels against the clock-gated RTL
 endpoint and Penzai CPU reference. The four SRAM banks use the behavioral
 scratchpad model. No FPGA or physical board is needed.

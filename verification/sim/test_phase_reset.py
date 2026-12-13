@@ -12,11 +12,11 @@ def main() -> None:
     # Icarus preprocesses the files in order. Only the reference module needs
     # a different name so both variants can run in the same simulation.
     source = (CORE / "fp32_matmul_engine.sv").read_text()
-    if source.count("module fp32_matmul_engine (") != 1 or "`ifdef FP32_PHASE_GATES" not in source:
+    if source.count("module fp32_matmul_engine #(") != 1 or "`ifdef FP32_PHASE_GATES" not in source:
         raise ValueError("Expected the Rev 3 engine with selectable phase gates")
     with TemporaryDirectory() as directory:
         reference = Path(directory) / "reference.sv"
-        reference.write_text(source.replace("module fp32_matmul_engine (", "module fp32_reference (")
+        reference.write_text(source.replace("module fp32_matmul_engine #(", "module fp32_reference #(")
                              + "\n`define FP32_PHASE_GATES\n")
         image = Path(directory) / "reset.vvp"
         run([

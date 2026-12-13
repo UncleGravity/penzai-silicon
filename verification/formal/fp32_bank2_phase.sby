@@ -7,7 +7,7 @@ multiclock on
 prove: mode prove
 prove: depth 12
 cover: mode cover
-cover: depth 40
+cover: depth 64
 
 [engines]
 smtbmc bitwuzla
@@ -26,7 +26,7 @@ rename scratchpad.banks[2].macro_selected bank2_selected
 rename scratchpad.banks[2].macro_write bank2_write
 rename engine.run_fp fp_enable
 expose bank2_selected bank2_write fp_enable compute_busy
-expose engine.state engine.mac_k engine.x_byte_sel engine.x_req_cnt engine.x_fcount engine.x_inflight engine.sx_req_sent engine.sw_issued engine.sw_received engine.sw_words
+expose engine.paired engine.state engine.mac_k engine.x_byte_sel engine.x_req_cnt engine.x_fcount engine.x_inflight engine.sx_req_sent engine.sw_issued engine.sw_received engine.sw_words
 expose scratchpad.banks[2].request_valid scratchpad.banks[2].access_valid scratchpad.banks[2].response_valid
 cd ..
 read_verilog -formal -sv fp32_bank2_phase.sv

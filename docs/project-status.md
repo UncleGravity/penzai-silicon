@@ -1,4 +1,6 @@
-# What has been verified?
+# Shohin V1 verification
+
+These results belong to **Mask 05**. For the two-row V2 engine, see the [paired-row experiments](../verification/benchmarks/systolic/paired/README.md). V2 needs its own timing, power and manufacturing checks.
 
 **Shohin meets 25 MHz in the routed timing model.** The physical design and manufacturing file have been prepared. There are no measurements from fabricated chips or assembled prototype boards yet.
 

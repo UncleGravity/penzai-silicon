@@ -63,7 +63,12 @@ def build(root, out, mode, engine):
         shutil.copytree(
             root / tree, src / tree, ignore=shutil.ignore_patterns("__pycache__")
         )
-    if mode != "baseline":
+    if mode == "baseline":
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from stage import release_engine
+
+        (src / ENGINE).write_bytes(release_engine(root))
+    else:
         rtl = engine.read_text()
         default = "parameter bit OVERLAP = 1'b1"
         if rtl.count(default) != 1:

@@ -61,13 +61,26 @@ module fp32_bank_overlap (
         .mem_rsp_valid(mem_rsp_valid), .mem_rdata(mem_rdata)
     );
 
-    // 1-cycle behavioral SRAM response model per bank
+    // Same three rising-edge stages as matmul_scratchpad. Carry an independent
+    // owner tag with each grant so changing the mask too early is observable.
+    logic [3:0] request, access;
+    logic [3:0] comp_request, comp_access, comp_response;
     always_ff @(posedge clk) begin
         if (!rst_n) begin
-            mem_rsp_valid <= 4'd0;
+            request <= 0;
+            access <= 0;
+            mem_rsp_valid <= 0;
+            comp_request <= 0;
+            comp_access <= 0;
+            comp_response <= 0;
             mem_rdata <= 128'd0;
         end else begin
-            mem_rsp_valid <= mem_valid & mem_ready;
+            request <= mem_valid & mem_ready;
+            access <= request;
+            mem_rsp_valid <= access;
+            comp_request <= compute_ready & compute_valid;
+            comp_access <= comp_request;
+            comp_response <= comp_access;
             mem_rdata <= {4{32'hA5A5_5A5A}};
         end
     end
@@ -129,6 +142,20 @@ module fp32_bank_overlap (
             assert(host_ready == 1'b0);
         end
 
+`ifndef PROVE_COMBINATIONAL
+        // P6 (bounded): Every accepted compute transaction, including writes, has
+        // exactly one response. No owner can change while it is in flight.
+        if (past_valid && rst_n) begin
+            assert(compute_rsp_valid == comp_response);
+            assert(compute_idle == !(|{comp_request, comp_access, comp_response}));
+            assert((request & ~host_bank_mask) == comp_request);
+            assert((access & ~host_bank_mask) == comp_access);
+            assert((mem_rsp_valid & ~host_bank_mask) == comp_response);
+            cover(comp_request[3] && comp_access[3] && comp_response[3]);
+            cover(comp_response[3] && host_valid && host_ready && (|(mem_valid & host_bank_mask)));
+        end
+
+`endif
         // === COVER PROPERTIES (prove concurrent ping-pong overlap is reachable!) ===
         cover(rst_n && compute_active && host_valid && (|compute_valid) && host_ready);
         cover(rst_n && compute_active && host_valid && (|compute_valid) && (|compute_ready));

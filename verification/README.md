@@ -14,6 +14,15 @@ The [endpoint test](sim/test_fp32_endpoint.py) sends the same job over the
 simulated link and compares all 16 results. It also covers the other weight
 formats, overlapping transfers and the optional output operations.
 
+## Two-row engine checks
+
+`make test-stream` exercises scaling through SRAM stalls, errors and resets.
+`make formal-stream` checks ordering from a clean scaling boundary with
+three-clock memory responses. Gated simulation checks the clock controls.
+`make formal-fp32-overlap` proves bank exclusion and checks ownership,
+response tags and in-flight requests through 20 clocks, including three
+simultaneous outstanding requests on Bank 3.
+
 ## Choose the smallest check that covers your change
 
 | Change | What to run |
@@ -74,7 +83,7 @@ describe what passed and which electrical assumptions still need a bench check.
 
 ## Recheck a relocated layout
 
-The saved reports name the original checkout. For a local copy of the Mask 05 engineering run, keep the directory structure under `build/` and `artifacts/`. Use the matching archived Penzai sources so the FPGA build script hashes agree. In the physical shell, run the following from the repository root.
+Use revision `d52d410` for this V1 replay. The checker compares the live RTL with the stored hashes. The saved reports name the original checkout. For a local copy of the Mask 05 engineering run, keep the directory structure under `build/` and `artifacts/`. Use the matching archived Penzai sources so the FPGA build script hashes agree. In the physical shell, run the following from the repository root.
 
 ```sh
 base=artifacts/releases/lean-dec9

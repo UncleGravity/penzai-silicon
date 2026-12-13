@@ -3,7 +3,7 @@
 
 test: check formal ## Run all portable Profile-2 Rev 3 regressions and formal proofs
 
-check: test-unit test-fp32 test-bench ## Run unit, lint, Verilator RTL, and KR260 bench checks (no PDK)
+check: test-unit test-fp32 test-stream test-bench ## Run unit, lint, Verilator RTL, and KR260 bench checks (no PDK)
 
 PENZAI ?= ../penzai
 TEST_OUT ?= build/tests
@@ -12,10 +12,17 @@ sim-bridge: ## Replay Rev 3 AXI vectors through the KR260 pin bridge and powered
 	python3 -B verification/sim/run_fp32_chip.py --bridge "$(PENZAI)" --netlist "$(GATE_NETLIST)" --output "$(TEST_OUT)"/rev3-bridge
 
 FORMAL_OUT := build/verification/formal
-formal: formal-ingress formal-fp32-overlap formal-bank2-phase formal-return-release ## Prove ingress, bank arbitration, clock exclusion and return reset behavior
+formal: formal-ingress formal-fp32-overlap formal-bank2-phase formal-stream formal-return-release ## Prove ingress, bank arbitration, clock exclusion and return reset behavior
 
 $(FORMAL_OUT):
 	mkdir -p $@
+
+.PHONY: formal-stream test-stream
+formal-stream: | $(FORMAL_OUT)
+	sby -f --prefix $(FORMAL_OUT)/fp32_stream verification/formal/fp32_stream.sby
+
+test-stream: ## Check paired scaling with SRAM stalls, faults and resets
+	python3 verification/sim/test_fp32_stream.py
 
 formal-ingress: | $(FORMAL_OUT)
 	sby -f --prefix $(FORMAL_OUT)/ingress verification/formal/ingress_equivalence.sby
@@ -64,7 +71,7 @@ sim-chip: ## Simulate powered Profile-2 Rev 3 RTL chip_top (1 & 2 chips, real OC
 	python3 verification/sim/run_fp32_chip.py --phase-gates --array 2 --output "$(TEST_OUT)"/fp32-rev3-rtl-array2
 
 GATE_NETLIST ?= $(PROFILE2_LAYOUT)/chip_top.pnl.v
-PHASE1_OUT ?= build/verification/phase1
+PHASE1_OUT ?= $(PROFILE2_BUILD)/qualification/gates
 .PHONY: verify-equivalence verify-startup verify-reset-release verify-clock-stop
 verify-equivalence: ## Compare gated RTL, mapped logic and the selected routed netlists
 	python3 -B verification/formal/profile2_equivalence.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" --out "$(PHASE1_OUT)/equivalence"
@@ -120,7 +127,7 @@ candidate-check: ## Bind the selected physical, gate and channel reports and fai
 	python3 -B verification/system/candidate.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" --evidence "$(REVIEW_OUT)" --penzai "$(PENZAI)"
 
 electrical-power: ## Capture and replay the loaded socket and three-stage power network
-	POWER_BUILD="$(PROFILE2_BUILD)" sh verification/electrical/power/run.sh
+	POWER_BUILD="$(PROFILE2_BUILD)" POWER_LAYOUT="$(PROFILE2_LAYOUT)" sh verification/electrical/power/run.sh
 
 .PHONY: review-gates review-link
 review-gates: ## Run powered gates, bridge recovery and equivalence on the selected layout

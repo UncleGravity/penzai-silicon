@@ -8,6 +8,7 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 def cases(m):
@@ -106,13 +107,15 @@ def write_vectors(root, path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("project", type=Path)
-    ap.add_argument("--out", type=Path, required=True)
-    a = ap.parse_args()
-    out = a.out.resolve()
-    out.mkdir(parents=True, exist_ok=False)
-    core = a.project.resolve() / "hardware/ip/accelerator/core"
-    write_vectors(a.project.resolve(), out / "vectors.txt")
+    ap.add_argument("project", type=Path, nargs="?", default=Path(__file__).resolve().parents[2])
+    args = ap.parse_args()
+    with TemporaryDirectory(prefix="shohin-stream-") as out:
+        run_engine(args.project.resolve(), Path(out))
+
+
+def run_engine(root, out):
+    core = root / "hardware/ip/accelerator/core"
+    write_vectors(root, out / "vectors.txt")
     subprocess.run(
         [
             "verilator",

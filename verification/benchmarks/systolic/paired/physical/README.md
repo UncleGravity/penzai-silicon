@@ -80,9 +80,8 @@ The replay checks the original DEF digest before it reuses measured register nam
 
 ## Independent checks of the routed logic
 
-Use the staged sources that match each implementation. The release checker
-expects exactly 4,437 registers. Staging substitutes the new exact count
-(4,813 streamed or 5,325 cached) and retains one-to-one register matching,
+Use the staged sources that match each implementation. The V2 checker
+expects exactly 4,813 registers. Staging the cached design selects 5,325 and retains one-to-one register matching,
 unconstrained inputs, clock checks and powered pin checks.
 
 ```sh

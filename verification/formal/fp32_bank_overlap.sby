@@ -17,6 +17,7 @@ prove: abc pdr
 cover: smtbmc bitwuzla
 
 [script]
+prove: verilog_defines -DPROVE_COMBINATIONAL
 read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET fp32_bank_overlap.sv fp32_bank_arbiter.sv
 prep -top fp32_bank_overlap -flatten
 

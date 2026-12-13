@@ -8,7 +8,9 @@ module fp32_bank2_phase(input wire rst_n);
     always @($global_clock) clk <= !clk;
 
     wire bank2_selected, bank2_write, fp_enable, compute_busy;
-    wire [3:0] state, requested;
+    wire [3:0] state;
+    wire [4:0] requested;
+    wire paired;
     wire [4:0] k;
     wire [1:0] byte_sel;
     wire [2:0] buffered, inflight;
@@ -19,7 +21,7 @@ module fp32_bank2_phase(input wire rst_n);
         .h2c_data(32'd0), .h2c_valid(1'b0), .c2h_ready(1'b1),
         .bank2_selected(bank2_selected), .bank2_write(bank2_write),
         .fp_enable(fp_enable), .compute_busy(compute_busy),
-        .\engine.state (state), .\engine.mac_k (k),
+        .\engine.paired (paired), .\engine.state (state), .\engine.mac_k (k),
         .\engine.x_byte_sel (byte_sel), .\engine.x_req_cnt (requested),
         .\engine.x_fcount (buffered), .\engine.x_inflight (inflight),
         .\engine.sx_req_sent (sx_sent), .\engine.sw_issued (sw_issued),
@@ -54,17 +56,17 @@ module fp32_bank2_phase(input wire rst_n);
                 assert(inflight == pending);
                 assert(byte_sel == k[1:0]);
                 assert(4'd0 + buffered + inflight <= 4);
-                assert(requested <= 8);
-                // At the final MAC (k=31) the eighth word must already
-                // be in the FIFO. No new read can follow it into scaling.
-                assert(requested == 5'd0 + k[4:2] + buffered + inflight);
+                assert(requested <= (paired ? 16 : 8));
+                // Paired jobs consume two complete X words on every fourth term.
+                assert(requested == (paired ? {k[4:2],1'b0} : {1'b0,k[4:2]}) +
+                       5'd0 + buffered + inflight);
             end
         end
         cover(started && state == FETCH_SW && pending == 3);
         cover(bank2_read && compute_busy);
         cover(bank2_read && !compute_busy);
         cover(started && rst_n && fp_enable && compute_busy);
-        cover(started && state == MAC_RUN && bank2_read);
+        cover(started && state == MAC_RUN && paired && bank2_read);
     end
 endmodule
 

@@ -36,11 +36,11 @@ expose lane0 lane1 lane2 lane3 lane4 lane5
 expose busy state paired scale_second zero_prior read_pipe acc_req_idx acc_rsp_idx
 expose sc_in_lane sc_out_cnt sc_in_ready sc_in_valid sc_out_valid sc_out_lane from_mem
 cd ..
-read_verilog -formal -sv stream.sv
+read_verilog -formal -sv fp32_stream.sv
 prep -top stream -flatten
 
 [files]
-proof/stream.sv
+verification/formal/fp32_stream.sv
 hardware/ip/accelerator/core/fp32_matmul_engine.sv
 hardware/ip/accelerator/core/fp32_block_scaler.sv
 hardware/ip/accelerator/core/fp32_weight_unpack.sv

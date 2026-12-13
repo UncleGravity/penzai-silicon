@@ -5,6 +5,7 @@ import argparse
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 # Probe the settled low phase immediately before the rising edge. The first
@@ -61,7 +62,13 @@ def build(args):
             f"fp32_matmul_engine #(.OVERLAP({args.overlap})) engine (",
         )
     (out / "fp32_matmul_endpoint.sv").write_text(endpoint)
-    (out / engine.name).write_text(engine.read_text())
+    if args.overlap is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from stage import release_engine
+
+        (out / engine.name).write_bytes(release_engine(root))
+    else:
+        (out / engine.name).write_bytes(engine.read_bytes())
     tr = (rt / "drivers/asic_verilator.cpp").read_text()
     tr = patch(
         tr,
@@ -171,4 +178,7 @@ if __name__ == "__main__":
     parser.add_argument("--engine", type=Path)
     parser.add_argument("--overlap", type=int, choices=[0, 1])
     parser.add_argument("--cpu", action="store_true")
-    build(parser.parse_args())
+    args = parser.parse_args()
+    if args.engine and args.overlap is None:
+        parser.error("--engine requires --overlap 0 (cached) or 1 (streamed)")
+    build(args)
