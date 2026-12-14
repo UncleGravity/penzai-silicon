@@ -1,7 +1,7 @@
 # Shohin V2 pipeline
 
-**Use the single-read pipeline with a dedicated clock gate (`guard`) for
-the next power experiment.** It cuts the average time for the offloaded
+**Guard is the preferred 32-lane prototype.** It uses a single SRAM read
+per clock and a dedicated snapshot clock gate. It cuts the average time for the offloaded
 speech projections by 26% and avoids 1.316 billion SRAM accesses across
 18 runs. It gives the 961 registers that hand results to the scaler
 their own clock enable. The same pipeline without this gate is `fast`.
@@ -14,8 +14,8 @@ unchanged.
 
 At 3.446 V nominal with a total ±0.5% source allowance, two detailed
 Q8 write tests on `guard` span **3.0046–3.5955 V**. This leaves about
-4.5 mV of headroom. The [voltage study](power.md#dedicated-snapshot-clock)
-explains why the next test should stagger the host writes.
+4.5 mV of headroom. The [scheduling study](../schedule/README.md) compares pausing host
+writes with an earlier scaler clock and identifies a separate readback limit.
 
 ## How a tile runs
 

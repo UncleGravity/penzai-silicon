@@ -174,10 +174,10 @@ The [metal and via screen](guard-current.csv) reaches 65.96% of the
 85 °C limit on M1 supply metal.
 
 **Use 3.446 V as a simulation point only.** The two detailed tests
-leave about 4.5 mV of headroom. The model spread is larger. Before
-changing hardware, compare the same burst with the overlapping host
-writes deferred. Check both clock edges and the cost in throughput.
-The low-point target is 3.030 V with no peak above 3.600 V.
+leave about 4.5 mV of headroom. The model spread is larger. The [matched schedule and clock tests](../schedule/README.md)
+compare the same burst with deferred host writes, then check newly active
+windows and readback. The low-point target is 3.030 V with no peak
+above 3.600 V.
 
 ## Receiver damping
 

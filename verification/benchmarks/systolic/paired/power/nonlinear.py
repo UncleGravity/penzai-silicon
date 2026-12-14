@@ -27,6 +27,8 @@ WRITE = TRACE + "_b1-write-fp"
 DENSE = TRACE + "_b1-write-mac"
 DUAL = TRACE + "_both-read-fp"
 Q2_PAIR = "q2_tile256_both-read-fp"
+# Alternate VCDs must be explicitly associated with their verified primary dump.
+PRIMARY_CAPTURE = {Q2_PAIR: "q2_tile256"}
 
 
 def calibration():
@@ -88,7 +90,7 @@ def model(case):
     """Reuse the pinned grid solver for the selected five-cycle write window."""
     import closed
 
-    primary = "q2_tile256" if case == Q2_PAIR else TRACE
+    primary = PRIMARY_CAPTURE.get(case, TRACE)
     assert digest(BASE / case / "busy.vcd") == digest(BASE / primary / "busy.vcd")
     mesh, meta, report = supply.inputs(case)
     assert meta["vcd_sha256"] == digest(BASE / case / "busy.vcd")
@@ -101,7 +103,7 @@ def model(case):
             assert filename == "q8-step/busy.vcd"
             return BASE / primary / "busy.vcd"
 
-    closed.BASE = Capture() if case == Q2_PAIR else BASE
+    closed.BASE = Capture() if primary != TRACE else BASE
     closed.mesh = mesh
     closed.loads = lambda _, i, dt, grid: loads(case, i, dt, grid)
     closed.inspect_bus = inspect_bus
@@ -113,7 +115,7 @@ def quiet_data(case, events):
     silent = set(range(32)) - {i for _, i, _ in events}
     if not silent:
         return {}
-    assert case == Q2_PAIR
+    assert case in PRIMARY_CAPTURE
     trace = (
         (BASE / case / "high-activity.vcd").read_bytes().split(b"#0\n$dumpvars\n", 1)[1]
     )
@@ -436,7 +438,10 @@ def prepare(
         (10 + 40 * k, 32, "rise") in events and (33 + 40 * k, 32, "fall") in events
         for k in range(5)
     )
-    assert sum(e[1] < 32 for e in events) > 0 and all(0 <= e[1] <= 33 for e in events)
+    assert all(0 <= e[1] <= 33 for e in events)
+    # A stalled transfer can hold every bit stable. quiet_data verifies
+    # each held level against the captured bus for the whole window.
+    assert any(e[1] < 32 for e in events) or (case in PRIMARY_CAPTURE and case != Q2_PAIR)
     if lead:
         events = leading_cycle(case, a, events)
     lines = receiver_lines(
