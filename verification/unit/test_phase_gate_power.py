@@ -186,6 +186,14 @@ class PhaseGatePowerTests(unittest.TestCase):
         snapshot = pair + """
                      gf180mcu_as_sc_mcu7t3v3__and2_2 g4 (.A(u.engine.run_snapshot ), .B(net2), .Y(snapshot));"""
         self.assertEqual(power_activity.gate_enables(snapshot)["g4"], "A")
+        gated = snapshot + "".join(
+            f"\ngf180mcu_as_sc_mcu7t3v3__and2_2 a{i} (.A(net2), .B(u.engine.scale.run_acc[{i}] ), .Y(acc{i}));"
+            for i in range(8)
+        )
+        self.assertEqual(len(power_activity.gate_enables(gated)), 13)
+        self.assertIn("acc7", power_activity.gated_phases(gated))
+        with self.assertRaisesRegex(ValueError, "eight accumulator gates"):
+            power_activity.gate_enables(gated.replace("run_acc[7]", "other"))
         self.assertEqual(power_activity.gated_phases(snapshot), {"mac", "meta", "fp", "pair", "snapshot"})
         with self.assertRaisesRegex(ValueError, "Expected gate count"):
             power_activity.gate_enables(snapshot.replace("net2), .Y(snapshot)", "other), .Y(snapshot)"))

@@ -115,15 +115,18 @@ def run(args, work):
     flags = [*COMMON, "-j", str(args.jobs)]
     if args.mode == "exact":
         fast = "3164ee4b849e58c82f39cf6cdf1600d0f562c15946b0c9c3deb3a670bc0109a8"
+        guard = "e2c5b43303893fe29d393b15b8c416faa8a8d724489d8c836e2664d79b861b96"
         reference = hashlib.sha256(staged(args.sync, ENGINE).read_bytes()).hexdigest()
-        if reference not in (ENGINES["sync"], fast):
-            raise ValueError("Expected the staged sync or fast reference")
+        if reference not in (ENGINES["sync"], fast, guard):
+            raise ValueError("Expected the staged sync, fast or guard reference")
+        if reference == guard:
+            flags += ["--assert", "-DCHECK_ACC_GATES"]
         names = {ENGINE: "sync_engine", ARB: "sync_banks", ENDPOINT: "sync_endpoint"}
         for filename, top in names.items():
             text = staged(args.sync, filename).read_text()
             for old, new in names.items():
                 text = re.sub(r"\b" + Path(old).stem + r"\b", new, text)
-            if reference == fast:
+            if reference in (fast, guard):
                 for module in ("operand_fetch", "compute_array", "scale_accumulate"):
                     text = re.sub(r"\b" + module + r"\b", "ref_" + module, text)
             gold.append(work / (top + ".sv"))

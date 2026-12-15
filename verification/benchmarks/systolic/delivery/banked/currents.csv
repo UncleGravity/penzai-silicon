@@ -1,0 +1,14 @@
+case,burst,rail,feature,fraction85,max_m1,max_upper
+q2_tile256,coupled-short-high-routed-2-5ps,VDD,M1,0.55003,0.55003,0.32019
+q2_tile256_b0-read-mac,coupled-short-high-routed-2-5ps,VSS,tap_proxy,0.54893,0.54124,0.32114
+q4_tile256,coupled-short-high-routed-2-5ps,VDD,M1,0.5541,0.5541,0.32572
+q4_tile256_b0-read-mac,coupled-short-high-routed-2-5ps,VDD,M1,0.5541,0.5541,0.32572
+q8-step_b1-write-mac,coupled-short-high-routed-2-5ps,VSS,tap_proxy,0.54918,0.50984,0.27081
+q8-step,coupled-short-high-routed-2-5ps,VDD,M1,0.56542,0.56542,0.30116
+q8-step_b1-write-fp,coupled-short-high-routed-2-5ps,VDD,M1,0.58479,0.58479,0.30556
+q8-step_b1-write-fp,em-banked-control-low-hot-5ps,VDD,M1,0.59262,0.59262,0.31051
+q8-step_b1-write-fp,em-banked-control-high-base-5ps,VDD,M1,0.66436,0.66436,0.35251
+q8-step_b1-write-fp,em-banked-control-high-base-i0-5ps,VDD,M1,0.65646,0.65646,0.34957
+q8-step_b1-write-fp,em-banked-fill4-low-hot-5ps,VDD,M1,0.57966,0.57966,0.30627
+q8-step_b1-write-fp,em-banked-fill4-high-base-5ps,VDD,M1,0.64621,0.64621,0.33853
+q8-step_b1-write-fp,em-banked-fill4-high-base-i0-5ps,VDD,M1,0.63767,0.63767,0.33509

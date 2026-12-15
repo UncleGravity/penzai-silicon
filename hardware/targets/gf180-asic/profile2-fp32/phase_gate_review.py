@@ -77,7 +77,7 @@ def review(work: Path, expected_phases=PHASES) -> dict:
     phases, seen, endpoints = {}, set(), {}
     for line in (work / "coverage.txt").read_text().splitlines():
         net, q, gate, *sinks = line.split()
-        phase = net.split(".")[-1].removeprefix("run_")
+        phase = net.split(".")[-1].removeprefix("run_").replace("\\", "")
         if (phase not in expected_phases or phase in phases or not sinks
                 or len(set(sinks)) != len(sinks) or seen.intersection(sinks)
                 or any("scratchpad" in p for p in sinks)):
@@ -94,7 +94,11 @@ def review(work: Path, expected_phases=PHASES) -> dict:
 
     if "snapshot" in expected_phases:
         counts = {phase: row["sinks"] for phase, row in phases.items()}
-        if counts != {"mac": 920, "pair": 336, "meta": 384, "snapshot": 961, "fp": 1678}:
+        expected = {"mac": 920, "pair": 336, "meta": 384, "snapshot": 961, "fp": 1678}
+        if "acc[0]" in expected_phases:
+            expected["fp"] -= 1024
+            expected.update({f"acc[{i}]": 128 for i in range(8)})
+        if counts != expected:
             raise ValueError(f"Unexpected gated clock split in {work}: {counts}")
 
     # OpenRCX starts at the pad's core-facing output. The external port is
@@ -135,10 +139,15 @@ def main() -> None:
     parser.add_argument("--out", type=Path, help="Defaults to LAYOUT/phase-gates")
     parser.add_argument("--pair", action="store_true", help="Require the additional run_pair gate in the two-array experiment")
     parser.add_argument("--snapshot", action="store_true", help="Require the paired pipeline with a dedicated handoff clock")
+    parser.add_argument("--banked", action="store_true", help="Require snapshot and eight accumulator gates")
     args = parser.parse_args()
+    if args.banked:
+        args.snapshot = True
     expected_phases = PHASES | {"pair"} if args.pair or args.snapshot else PHASES
     if args.snapshot:
         expected_phases |= {"snapshot"}
+    if args.banked:
+        expected_phases |= {f"acc[{i}]" for i in range(8)}
     layout = (args.layout or routed_layout(args.build)).resolve()
     out = (args.out or layout / "phase-gates").resolve()
     (out / "phase-gates.json").unlink(missing_ok=True)

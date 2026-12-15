@@ -1,6 +1,10 @@
 # Shohin V2 pipeline
 
-**Guard is the preferred 32-lane prototype.** It uses a single SRAM read
+The [banked accumulator](../delivery/banked/README.md) keeps the Guard
+schedule and clocks up to four accumulator words at a time. See the routed
+comparison for the supply, layout and fallback results.
+
+**Guard is the reference 32-lane pipeline.** It uses a single SRAM read
 per clock and a dedicated snapshot clock gate. It cuts the average time for the offloaded
 speech projections by 26% and avoids 1.316 billion SRAM accesses across
 18 runs. It gives the 961 registers that hand results to the scaler

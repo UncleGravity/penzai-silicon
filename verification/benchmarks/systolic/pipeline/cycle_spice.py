@@ -22,7 +22,7 @@ ENDPOINTS = {
 }
 
 
-def run(name, report=False):
+def run(name, report=False, *, step_ps=12, minbreak_ps=0.5):
     dc, io, aligned, index = ENDPOINTS[name]
     wave = pulses(nonlinear.WRITE)
     mean_loads = nonlinear.loads
@@ -38,8 +38,8 @@ def run(name, report=False):
     # The extracted grid and its independent 1.25 ps replay must see the same loads.
     with patch.object(nonlinear, "loads", by_cycle):
         split_supply.trial(
-            name, nonlinear.WRITE, dc, io, upper=True, step=12, aligned=aligned,
-            rerun=report, index=index, minbreak=0.5, abstol_pa=10,
+            name, nonlinear.WRITE, dc, io, upper=True, step=step_ps, aligned=aligned,
+            rerun=report, index=index, minbreak=minbreak_ps, abstol_pa=10,
         )
     run_dir = nonlinear.W / "runs" / name
     args = read(run_dir / "params.json")

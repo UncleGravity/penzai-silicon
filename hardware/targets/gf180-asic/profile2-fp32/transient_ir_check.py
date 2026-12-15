@@ -158,8 +158,11 @@ class ExactPdnMesh:
                         idx = gid(parts[1])
                         self.sinks[sink] = idx
                         iterm_nodes.append((idx, ival))
-                        if sink in tree["cells"]:
-                            clock_nodes[tree["cells"][sink]].append((idx, ival))
+                        # The SPICE export escapes bus subscripts in CTS instance
+                        # names. Match the VCD and STA naming used for clock energy.
+                        clock_cell = sink.replace("\\", "")
+                        if clock_cell in tree["cells"]:
+                            clock_nodes[tree["cells"][clock_cell]].append((idx, ival))
                         else:
                             logic_nodes.append((idx, ival))
                     sink = None

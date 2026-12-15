@@ -1,5 +1,8 @@
 # Physical implementation of the pipeline
 
+The [banked route](../delivery/banked/reproduce.md) adds eight accumulator
+clock gates to Guard. The tables here compare the underlying schedules.
+
 ## Area and clock loading
 
 [Mapped results](mapped.csv) count standard cells before placement, excluding SRAM and pads. Each build has sixteen 1 KiB SRAM macros. The check follows each gated clock back to falling-edge enable registers and verifies that each SRAM takes the main clock.

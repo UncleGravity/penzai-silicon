@@ -17,6 +17,7 @@ def main():
     parser.add_argument(
         "--snapshot", action="store_true", help="Check a separate snapshot clock"
     )
+    parser.add_argument("--banked", action="store_true", help="Check snapshot and accumulator gates")
     args = parser.parse_args()
     if not PROFILE.is_dir() or not PHYSICAL.is_dir():
         parser.error("Start in the repository root")
@@ -24,7 +25,8 @@ def main():
 
     build = args.build.resolve()
     review(
-        build, (args.layout or build / "first").resolve(), pair=True, snapshot=args.snapshot
+        build, (args.layout or build / "first").resolve(), pair=True,
+        snapshot=args.snapshot, banked=args.banked,
     )
 
 

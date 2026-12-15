@@ -91,9 +91,10 @@ def census(folder, dual_reads=False, *, save=True):
             }
     labels = {}
     netlist = (LAYOUT / "chip_top.pnl.v").read_text()
-    for name, domain in re.findall(
-        r"__dfxt[pn]_2 (\w+) \([^;]*?\.CLK\([^)]*?\.engine\.clk_(\w+) ", netlist
+    for name, domain, group in re.findall(
+        r"__dfxt[pn]_2 (\w+) \([^;]*?\.CLK\([^)]*?\.engine\.(?:scale\.)?clk_(\w+)(?:\[(\d+)\])? ", netlist
     ):
+        domain += group
         gate = domains[leaves[name][0]]
         assert labels.setdefault(gate, domain) == domain
     expected = act.gated_phases(netlist)

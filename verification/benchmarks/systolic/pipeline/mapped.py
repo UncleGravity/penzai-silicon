@@ -47,9 +47,15 @@ def mapped(build):
     phases = ["mac", "pair", "meta", "fp"]
     if ENGINE + "run_snapshot" in design["netnames"]:
         phases.append("snapshot")
-    for phase in phases:
-        enable = net(ENGINE + "run_" + phase)
-        clk = net(ENGINE + "clk_" + phase)
+    pairs = [(net(ENGINE + "run_" + name), net(ENGINE + "clk_" + name)) for name in phases]
+    if ENGINE + "scale.run_acc[0]" in design["netnames"]:
+        for i in range(8):
+            clk = net(ENGINE + f"scale.clk_acc[{i}]")
+            if ff[clk] != 128:
+                raise ValueError(f"Expected four words on accumulator clock {i}")
+            phases.append(f"acc{i}")
+            pairs.append((net(ENGINE + f"scale.run_acc[{i}]"), clk))
+    for phase, (enable, clk) in zip(phases, pairs, strict=True):
         reg, gate = drivers[enable], drivers[clk]
         ports = gate["connections"]
         if (

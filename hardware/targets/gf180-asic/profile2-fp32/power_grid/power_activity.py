@@ -30,6 +30,11 @@ def gated_phases(netlist):
         if "pair" not in phases:
             raise ValueError("Snapshot gate requires paired MACs")
         phases.add("snapshot")
+    groups = set(re.findall(r"\.engine\.scale\.run_acc\[(\d+)\] ", netlist))
+    if groups:
+        if groups != set("01234567") or "snapshot" not in phases:
+            raise ValueError("Expected eight accumulator gates and a snapshot clock")
+        phases.update(f"acc{i}" for i in groups)
     return phases
 
 
@@ -294,7 +299,7 @@ WORKLOADS = ("q8", "q8-flip", "q8-step", "q8-readback", "q8-readback-high", "q8-
 
 
 def capture(build: Path, layout: Path, work: Path, first_cycle=None, force_clocks_on=False, workload="q8",
-            quiet_reset_metadata=False, *, dual_reads=False) -> Path:
+            quiet_reset_metadata=False, *, dual_reads=False, normalize=None) -> Path:
     """Produce an OpenSTA-ready VCD covering only the busy interval at 25 MHz."""
     from implement import routed_layout
     layout = layout or routed_layout(build)
@@ -339,6 +344,9 @@ def capture(build: Path, layout: Path, work: Path, first_cycle=None, force_clock
         elif duration < 1024 * PERIOD_PS:
             raise RuntimeError("Power capture is shorter than a 4 KiB word burst")
         trace = re.sub(rb"(?m)^#(\d+)$", lambda m: b"#%d" % (int(m[1]) - start), trace)
+        if normalize is not None:
+            run.update(physical_duration_ps=duration, physical_hash=hashlib.sha256(trace).hexdigest())
+            trace, duration, run["clock_edges"] = normalize(trace)
         run.update(duration_ps=duration, vcd_sha256=hashlib.sha256(trace).hexdigest(),
                    forced_gate_pins=forced, workload=workload, reset_metadata_pin=env.get("FP32_RESET_METADATA_PIN"))
         run["high_activity"] = high_activity(trace, work, duration // PERIOD_PS, first_cycle,

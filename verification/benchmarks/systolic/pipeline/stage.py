@@ -22,7 +22,7 @@ FAST = LOCAL + ("RECYCLE",)
 MODES = {
     "sync": (), "split": (), "stream": STREAM, "early": EARLY, "wide": EARLY,
     "buffer": BUFFER, "dual": BUFFER, "cache": LOCAL, "cache2": LOCAL,
-    "fast": FAST, "fast2": FAST, "guard": FAST,
+    "fast": FAST, "fast2": FAST, "guard": FAST, "banked": FAST,
 }
 PAIRED_READS = {"wide", "dual", "cache2", "fast2"}
 
@@ -57,8 +57,11 @@ def stage(mode, out, tree=False):
             raise ValueError(key)
         data = data.replace(param, f"parameter bit {key} = 1'b1")
     engine.write_text(data)
-    if mode == "guard":
+    if mode in ("guard", "banked"):
         subprocess.run(["patch", "-s", "-F", "0", engine, "-i", SRC / "snapshot-clock.patch"],
+                       check=True)
+    if mode == "banked":
+        subprocess.run(["patch", "-s", "-F", "0", engine, "-i", SRC / "accumulator-clock.patch"],
                        check=True)
     if mode in PAIRED_READS:
         subprocess.run(["patch", "-s", "-p0", "-F", "0", "-i", SRC / "paired-reads.patch"],
@@ -75,8 +78,10 @@ def stage(mode, out, tree=False):
         # Exact mapped register count is an independent equivalence check.
         eq = out / "verification/formal/profile2_equivalence.py"
         count = 6287 if "RESIDENT" in MODES[mode] else 5789 if "BUFFERED" in MODES[mode] else 4826
-        if mode == "guard":
+        if mode in ("guard", "banked"):
             count += 1  # Falling-edge enable for the snapshot.
+        if mode == "banked":
+            count += 8  # Four words per gated group, two rows of 16 words.
         old = '== 4813, "Unexpected V2 state count"'
         source = eq.read_text()
         if source.count(old) != 1:

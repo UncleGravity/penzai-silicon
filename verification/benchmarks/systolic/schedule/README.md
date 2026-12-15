@@ -1,9 +1,9 @@
 # Reducing voltage dips in the 32-lane pipeline
 
-**Keep the current Guard schedule. Try an earlier scaler clock on the next
-layout.** The clock change gave the biggest improvement on writes and
-requires no change to the instruction set or transfer schedule. The
-remaining constraint is a weight read during the readback test.
+**Keep the current Guard schedule.** Among the scheduling options,
+advancing the scaler clock helps writes most. A weight read still limits
+readback. The [power delivery study](../delivery/README.md) compares
+that shift with gating unused accumulator registers and changing fillers.
 
 This study uses the [routed Guard design](../pipeline/physical.md), its
 16 KiB scratchpad and the 25 MHz interface. We want the core to stay

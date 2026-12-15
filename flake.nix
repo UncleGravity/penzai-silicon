@@ -81,7 +81,7 @@
               yosys
               yosys-sby
               bitwuzla
-              (python3.withPackages (ps: with ps; [ cocotb pytest ]))
+              (python3.withPackages (ps: with ps; [ cocotb numpy pytest scipy ]))
             ];
           };
 
