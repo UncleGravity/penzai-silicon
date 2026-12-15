@@ -73,7 +73,7 @@ or malformed frame, reset both ends and discard the affected job. A failed
 | 3 | `RUN` descriptor length (words) | `8` (32 bytes, excluding CRC) |
 | 4 | Arithmetic / layout profile | `2` |
 | 5 | Maximum tile dimensions | `16 \| (64 << 8) \| (256 << 16)` = `0x01004010` |
-| 6 | Native arithmetic lanes | `16` |
+| 6 | Output lanes per row | `16` (panel width, independent of the number of active rows) |
 | 7 | Profile revision | `3` |
 
 ### `STATS` snapshot (5 × 32-bit words + CRC-32C)
@@ -208,7 +208,7 @@ $$w = \sum_{s=0}^{S-1} 4^s d_s, \qquad d_s = -2 b_{2s+1} + b_{2s} + b_{2s-1} \qu
 
 For a `Q4_0` unsigned nibble `q`, the signed two's-complement representation is `w4 = {~q[3], q[2:0]}`.
 Each slice produces 3 control bits per lane (`w_nz`, `w_neg`, `w_two`) plus a shared 2-bit slice index `w_shift = s`.
-The engine computes `{+x, -x, +2x, -2x} << (2*s)` once globally and feeds 16 multiplier-free 21-bit shift-add accumulators. For `Q4_0` and `Q8_0`, a zero input needs no additional slices. In V2 a pair advances in one cycle only when both inputs are zero. If either is nonzero, the engine completes all slices for each live row.
+For each active row the engine computes `{+x, -x, +2x, -2x} << (2*s)` and feeds 16 multiplier-free 21-bit shift-add accumulators. Two rows share one weight fetch when at least two rows remain, the panel has 16 columns and activation is disabled. Remaining rows, partial panels and fused activations use one row at a time. For `Q4_0` and `Q8_0`, a zero input needs no additional slices in single-row execution. A pair advances in one cycle only when both inputs are zero. If either is nonzero, the engine completes all slices for each live row.
 
 ---
 

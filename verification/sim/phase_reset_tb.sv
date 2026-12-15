@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Compare both phase-clock variants cycle by cycle, including the first job
-// after aborting each possible engine state with the minimum reset duration.
+// after aborting each possible engine state with the four-clock bridge reset.
 `timescale 1ns/1ps
 `default_nettype none
 module phase_reset_tb;
@@ -19,9 +19,21 @@ module phase_reset_tb;
 
     // Link waveform and a fixed-response mock SRAM with random stalls.
     always begin #17 clk = 1; #23 clk = 0; end
+    logic [3:0] request = 0, access = 0;
     always @(posedge clk) begin
-        mem_rsp_valid <= rst_n ? mem_ready & valid[0] : 4'd0;
-        mem_ready <= $urandom;
+        request <= rst_n ? mem_ready & valid[0] : 4'd0;
+        access <= rst_n ? request : 4'd0;
+        mem_rsp_valid <= rst_n ? access : 4'd0;
+    end
+    // Grant only one requested bank. Stalls and arbitration are independent
+    // of the gated copy so incorrect requests cannot change the stimulus.
+    always @(negedge clk) begin
+        int offset;
+        offset = $urandom_range(3);
+        mem_ready = 0;
+        if ($urandom_range(3) != 0)
+            for (int n=0; n<4; n++)
+                if (valid[0][(offset+n)%4]) mem_ready = 4'b1 << ((offset+n)%4);
     end
 
 `define ENGINE(NAME, INST, I) NAME INST ( \
@@ -30,21 +42,25 @@ module phase_reset_tb;
         .mem_valid(valid[I]), .mem_ready, .mem_write(wr[I]), .mem_addr(addr[I]), \
         .mem_wdata(wdata[I]), .mem_wstrb(strb[I]), .mem_rsp_valid, .mem_rdata, \
         .cycles_total(total[I]), .cycles_compute(compute[I]), .cycles_wait(waiting[I]))
-    `ENGINE(fp32_reference, reference, 0);
+    `ENGINE(fp32_matmul_engine_ref, reference, 0);
     `ENGINE(fp32_matmul_engine, gated, 1);
 `undef ENGINE
 
     integer comparisons = 0;
-    logic [2:0] suppressed = 0;
+    logic [12:0] suppressed = 0, active = 0;
+    wire [12:0] gated_clocks = {gated.clk_mac, gated.clk_meta, gated.clk_fp,
+                                gated.clk_pair, gated.clk_snapshot, gated.scale.clk_acc};
     always @(posedge clk) if (rst_n) begin
         // The valid bits advance on the link clock. The payload clock must
         // accompany every input and stay on until the last result drains.
-        if ((gated.sc_in_valid || |gated.scaler.valid) && gated.run_fp !== 1)
+        if ((gated.scale.fire || |gated.scale.scaler.valid) && gated.run_fp !== 1)
             $fatal(1, "Scaler payload clock stopped with live data");
         #1;
-        if ({reference.clk_mac, reference.clk_meta, reference.clk_fp} !== 3'b111)
+        if ({reference.clk_mac, reference.clk_meta, reference.clk_fp, reference.clk_pair,
+             reference.clk_snapshot, reference.scale.clk_acc} !== 13'h1fff)
             $fatal(1, "Reference clocks must run continuously");
-        suppressed = suppressed | ~{gated.clk_mac, gated.clk_meta, gated.clk_fp};
+        suppressed = suppressed | ~gated_clocks;
+        active = active | gated_clocks;
     end
 
     always @(negedge clk) if (rst_n) begin
@@ -60,10 +76,11 @@ module phase_reset_tb;
         begin
             rst_n = 0;
             job_valid = 0;
-            repeat (3) @(posedge clk);
+            repeat (4) @(posedge clk);
             #1;
-            if (gated.state !== 0 || gated.scaler.valid !== 0 ||
-                gated.unpacker.emitting !== 0 || gated.unpacker.hold_full !== 0)
+            if (gated.state !== 0 || gated.scale.scaler.valid !== 0 ||
+                gated.scale_busy !== 0 || gated.pending !== 0 ||
+                gated.array.unpacker.emitting !== 0 || gated.array.unpacker.hold_full !== 0)
                 $fatal(1, "Gated pipeline did not reset");
             if (gated.clk_fp !== 0)
                 $fatal(1, "FP payload clock still toggling in reset");
@@ -109,8 +126,18 @@ module phase_reset_tb;
                 restart();
             end
         end
-        if (suppressed !== 3'b111) $fatal(1, "Not all three phase gates were exercised");
-        $display("PASS: 15 reset states x 2 phases, %0d non-reset edges matched", comparisons);
+        // Paired, two-block command exercises the second row and all eight
+        // accumulator groups. Fused activation above takes the single-row path.
+        job_descriptor[16:15] = 0;
+        job_descriptor[17] = 0;
+        job_descriptor[39:32] = 1;  // launch switches this to two
+        job_descriptor[63:48] = 64;
+        launch();
+        while (done[0] !== 1) begin @(posedge clk); #1; end
+        if (status[0] !== 1 || status[1] !== 1) $fatal(1, "Paired job failed");
+        if (suppressed !== 13'h1fff || active !== 13'h1fff)
+            $fatal(1, "Missing gate coverage active=%b suppressed=%b", active, suppressed);
+        $display("PASS: 15 reset states x 2 phases, 13 gates exercised, %0d non-reset edges matched", comparisons);
         $finish;
     end
 

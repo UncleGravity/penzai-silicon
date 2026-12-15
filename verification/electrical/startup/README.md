@@ -1,5 +1,7 @@
 # Power sequencing and isolation
 
+The board and partial-power scripts exercise the single-supply simulation fixture. Rebuild the board checks and sweep each domain independently for a split-supply carrier. Include supply tracking, source ramp and loss of either rail. See [board requirements](../../../releases/gf180mcu/README.md).
+
 Run from the project root in the usual tool shell with Icarus Verilog and ngspice 47. The bridge test uses a sibling Penzai checkout. The DC test needs the three normalized, LVS-matched pads and their extraction manifest. Set `GDS_REVIEW` to the [physical verification](../../physical/README.md) output directory from `make verify-gds` for the same layout.
 
 ```sh
@@ -18,7 +20,7 @@ python3 verification/electrical/startup/partial.py --out "$out/partial" \
 
 ## Operating boundary
 
-Follow the [bring-up sequence](../../../hardware/boards/bringup.md). Keep SW2 in DISARM through startup, shutdown, module changes and host configuration. The FPGA cannot see SW2. Switching to ARM with a pending request can bypass the intended settle interval.
+For the [fixture](../../../hardware/boards/bringup.md), keep SW2 in DISARM through startup, shutdown, module changes and host configuration. The FPGA cannot see SW2. Switching to ARM with a pending request can bypass the intended settle interval.
 
 The [TPS25947 data sheet](https://www.ti.com/lit/ds/symlink/tps25947.pdf) gives U12's PG thresholds, leakage and deglitch. The [DMN26D0UT data sheet](https://www.diodes.com/datasheet/download/DMN26D0UT.pdf) gives the typical input capacitance under its own test conditions. Neither a PG indication nor an RC estimate guarantees the 3 V die floor or isolation on sudden supply loss. The [LVC245A](https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf) and [LVC541A](https://www.ti.com/lit/ds/symlink/sn74lvc541a.pdf) partial-power specifications apply at the stated supply conditions.
 

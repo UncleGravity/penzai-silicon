@@ -1,28 +1,50 @@
-# Portable functional verification for Profile-2 Rev 3; run from repository root.
+# Run from the repository root. Only the powered and physical suites use a PDK.
 .PHONY: test check formal formal-ingress formal-fp32-overlap formal-bank2-phase test-fp32 test-unit test-bench sim-chip sim-gate
 
-test: check formal ## Run all portable Profile-2 Rev 3 regressions and formal proofs
+test: check-design check test-phase-gates formal check-silu check-docs ## Run the complete portable suite
 
-check: test-unit test-fp32 test-stream test-bench ## Run unit, lint, Verilator RTL, and KR260 bench checks (no PDK)
+.PHONY: check-design check-release
+check-design: ## Match the RTL and physical inputs to the manufacturing record
+	python3 -B verification/physical/release.py
+
+RELEASE_ARCHIVE ?= artifacts/releases/shohin-v2-gated-2026-12-14
+check-release: ## Also verify the locally held submission file and evidence archives
+	python3 -B verification/physical/release.py --archive "$(RELEASE_ARCHIVE)"
+
+check: test-unit test-fp32 test-engine test-bench ## Run unit, lint, Verilator RTL, and KR260 bench checks (no PDK)
 
 PENZAI ?= ../penzai
 TEST_OUT ?= build/tests
 .PHONY: sim-bridge
-sim-bridge: ## Replay Rev 3 AXI vectors through the KR260 pin bridge and powered ASIC gates
+sim-bridge: ## Replay AXI vectors through the KR260 bridge and powered ASIC gates
 	python3 -B verification/sim/run_fp32_chip.py --bridge "$(PENZAI)" --netlist "$(GATE_NETLIST)" --output "$(TEST_OUT)"/rev3-bridge
 
+.PHONY: verify-bridge
+verify-bridge: sim-bridge ## Replay both clock rates, accumulation, interruptions and recovery
+	python3 -B verification/sim/bridge_accumulate.py "$(TEST_OUT)/rev3-bridge" 2
+	python3 -B verification/sim/run_fp32_chip.py --bridge "$(PENZAI)" --netlist "$(GATE_NETLIST)" --half-rate --output "$(TEST_OUT)/bridge-slow"
+	python3 -B verification/sim/bridge_accumulate.py "$(TEST_OUT)/bridge-slow" 1
+	python3 -B verification/sim/run_fp32_chip.py --bridge "$(PENZAI)" --netlist "$(GATE_NETLIST)" --half-rate --bridge-recovery --output "$(TEST_OUT)/bridge-slow-recovery"
+
 FORMAL_OUT := build/verification/formal
-formal: formal-ingress formal-fp32-overlap formal-bank2-phase formal-stream formal-return-release ## Prove ingress, bank arbitration, clock exclusion and return reset behavior
+formal: formal-ingress formal-fp32-overlap formal-bank2-phase formal-fetch formal-scale formal-return-release ## Prove ingress, bank ownership, operand order, gated scaling and return reset
 
 $(FORMAL_OUT):
 	mkdir -p $@
 
-.PHONY: formal-stream test-stream
-formal-stream: | $(FORMAL_OUT)
-	sby -f --prefix $(FORMAL_OUT)/fp32_stream verification/formal/fp32_stream.sby
+.PHONY: formal-fetch formal-scale test-engine stress
+formal-fetch: | $(FORMAL_OUT)
+	sby -f --prefix $(FORMAL_OUT)/fp32_fetch verification/formal/fp32_fetch.sby
 
-test-stream: ## Check paired scaling with SRAM stalls, faults and resets
-	python3 verification/sim/test_fp32_stream.py
+formal-scale: | $(FORMAL_OUT)
+	sby -f --prefix $(FORMAL_OUT)/fp32_scale verification/formal/fp32_scale.sby
+
+test-engine: ## Check paired scaling with SRAM stalls, faults and resets
+	python3 verification/sim/test_fp32_engine.py
+
+stress: ## Replay four SRAM stall seeds and 32 randomized boots in the core shell
+	python3 -B verification/sim/test_fp32_engine.py --seeds 803 131 29725 20261213
+	python3 -B verification/sim/fuzz_fp32_startup.py --output "$(TEST_OUT)/random"
 
 formal-ingress: | $(FORMAL_OUT)
 	sby -f --prefix $(FORMAL_OUT)/ingress verification/formal/ingress_equivalence.sby
@@ -52,8 +74,8 @@ test-unit: ## Run Python unit tests (Profile-2 math/wire, KR260, ECP5, and pad/I
 	python3 -m unittest discover -s verification/unit -p 'test_*.py'
 
 test-fp32: ## Lint and run bit-exact Verilator tests for Profile-2 Rev 3 (5 formats + epilogue + K<=256 + ping-pong)
-	verilator --lint-only --Wall -DBEHAVIORAL_SRAM -DSYNCHRONOUS_STATE_RESET -DFP32_PHASE_GATES -DMATMUL_SINGLE_LOAD_INGRESS --top-module fp32_matmul_endpoint $(FP32_ENDPOINT_RTL)
-	verilator --lint-only --Wall -Wno-PINCONNECTEMPTY -Wno-UNUSEDSIGNAL -DBEHAVIORAL_SRAM -DSYNCHRONOUS_STATE_RESET -DFP32_MATMUL_IMAGE --top-module ecp5_stream_top $(FP32_ENDPOINT_RTL) hardware/targets/gf180-asic/rtl/chip_core.sv hardware/targets/ecp5-accelerator/rtl/ecp5_stream_top.sv
+	verilator --lint-only --Wall -Wno-DECLFILENAME -DBEHAVIORAL_SRAM -DSYNCHRONOUS_STATE_RESET -DFP32_PHASE_GATES -DMATMUL_SINGLE_LOAD_INGRESS --top-module fp32_matmul_endpoint $(FP32_ENDPOINT_RTL)
+	verilator --lint-only --Wall -Wno-DECLFILENAME -Wno-PINCONNECTEMPTY -Wno-UNUSEDSIGNAL -DBEHAVIORAL_SRAM -DSYNCHRONOUS_STATE_RESET -DFP32_MATMUL_IMAGE --top-module ecp5_stream_top $(FP32_ENDPOINT_RTL) hardware/targets/gf180-asic/rtl/chip_core.sv hardware/targets/ecp5-accelerator/rtl/ecp5_stream_top.sv
 	verilator --lint-only --Wall --top-module stream_link_host verification/stream_link_host.vlt hardware/targets/kr260-host/rtl/stream_link_host.sv
 	verilator --lint-only --Wall --top-module link_test_engine hardware/targets/kr260-host/rtl/link_test_engine.sv
 	python3 verification/sim/test_fp32_endpoint.py --phase-gates
@@ -62,11 +84,10 @@ test-bench: ## Test KR260 return-phase bench controls and sampler sequencing
 	python3 verification/sim/run_phase_bench.py
 
 .PHONY: test-phase-gates
-test-phase-gates: test-fp32 sim-chip ## Compare with ungated RTL and test reset recovery and the shared link
+test-phase-gates: ## Compare gated and ungated RTL through resets in every engine state
 	python3 verification/sim/test_phase_reset.py
-	python3 verification/sim/test_fp32_endpoint.py
 
-sim-chip: ## Simulate powered Profile-2 Rev 3 RTL chip_top (1 & 2 chips, real OCD pads + SRAMs)
+sim-chip: ## Simulate single and dual chip RTL with powered pads and SRAMs
 	python3 verification/sim/run_fp32_chip.py --phase-gates --output "$(TEST_OUT)"/fp32-rev3-rtl-chip
 	python3 verification/sim/run_fp32_chip.py --phase-gates --array 2 --output "$(TEST_OUT)"/fp32-rev3-rtl-array2
 
@@ -108,17 +129,24 @@ check-silu-host: check-silu ## Check the same 8200 SiLU vectors in Penzai
 silicon-test: ## Rehearse the destructive scratchpad and compute diagnostic on CPU and RTL
 	cmake -S verification/silicon -B "$(SILICON_OUT)" -DPENZAI="$(abspath $(PENZAI))" -DPENZAI_WITH_VERILATOR=ON
 	cmake --build "$(SILICON_OUT)" --parallel 4 --target diagnose
-	"$(SILICON_OUT)/diagnose" --backend cpu --march --repeat 3
-	"$(SILICON_OUT)/diagnose" --backend rtl --march --repeat 3
+	"$(SILICON_OUT)/diagnose" --backend cpu --march --repeat 3 --paired
+	"$(SILICON_OUT)/diagnose" --backend rtl --march --repeat 3 --paired
 
 .PHONY: benchmark-bonsai
 benchmark-bonsai: ## Replay a captured 2B attention projection with and without overlap
 	PENZAI_MODELS="$(abspath $(PENZAI))/models" python3 -B verification/benchmarks/run_fp32_bonsai_rtl.py
 
-.PHONY: sim-array
+.PHONY: sim-array verify-array
+ARRAY_SIZES ?= 2 4 8
 sim-array: ## Run distinct jobs on every slot of 2-, 4- and 8-chip powered RTL arrays
-	@set -e; for n in 2 4 8; do \
+	@set -e; for n in $(ARRAY_SIZES); do \
 		python3 -B verification/sim/run_fp32_chip.py --phase-gates --array $$n --output "$(TEST_OUT)/array-$$n"; \
+	done
+
+verify-array: sim-array ## Compare paired and serial results and activity at RTL and routed gates
+	@set -e; for n in $(ARRAY_SIZES); do \
+		python3 -B verification/sim/run_fp32_chip.py --netlist "$(GATE_NETLIST)" --array $$n --output "$(TEST_OUT)/gate-array-$$n"; \
+		cmp "$(TEST_OUT)/array-$$n/array.json" "$(TEST_OUT)/gate-array-$$n/array.json"; \
 	done
 
 REVIEW_OUT ?= $(PROFILE2_BUILD)/qualification
@@ -126,12 +154,14 @@ REVIEW_OUT ?= $(PROFILE2_BUILD)/qualification
 candidate-check: ## Bind the selected physical, gate and channel reports and fail on open limits
 	python3 -B verification/system/candidate.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" --evidence "$(REVIEW_OUT)" --penzai "$(PENZAI)"
 
-electrical-power: ## Capture and replay the loaded socket and three-stage power network
-	POWER_BUILD="$(PROFILE2_BUILD)" POWER_LAYOUT="$(PROFILE2_LAYOUT)" sh verification/electrical/power/run.sh
+electrical-power: ## Recheck the saved rail sweep and test the power and package models
+	python3 -B verification/electrical/power/screen.py
+	python3 -B verification/electrical/power/test_power.py
+	python3 -B verification/electrical/package/test_study.py
 
 .PHONY: review-gates review-link
 review-gates: ## Run powered gates, bridge recovery and equivalence on the selected layout
-	$(MAKE) sim-gate sim-bridge verify-startup verify-equivalence verify-clock-stop \
+	$(MAKE) sim-gate verify-bridge verify-startup verify-equivalence verify-clock-stop \
 		TEST_OUT="$(REVIEW_OUT)/gates" PHASE1_OUT="$(REVIEW_OUT)/gates"
 
 LINK_TOOLS = hardware/boards/sim/link

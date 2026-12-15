@@ -13,7 +13,7 @@ from network import placements
 PINS = {"1": "clk_pad", "2": "rst_n_pad", "44": "bidir[31].pad"}
 
 
-def controls(netlist, legacy=False):
+def controls(netlist):
     """Check pin mapping and every DC pin assumed by the transistor models."""
     text = netlist.read_text().replace(chr(92), "")
     tied = {
@@ -44,13 +44,6 @@ def controls(netlist, legacy=False):
         if ports["PAD"] != pad:
             raise ValueError(f"Incorrect package pin {pin}")
         for k, want in expected.items():
-            if (
-                legacy
-                and k == "OE"
-                and not rx
-                and int(pin.split("[")[1].split("]")[0]) < 40
-            ):
-                continue
             if tied.get(ports[k]) != want:
                 raise ValueError(f"Check {pin}/{k} before reusing the fixed model")
         status[pin] = tied.get(ports.get("OE"))
@@ -106,11 +99,7 @@ def overlay(route, models, pdk, out, include_controls=False):
     layout = route / "chip_top.def"
     placements(layout)
     netlist = route / "chip_top.nl.v"
-    control = controls(
-        netlist,
-        sha(layout)
-        == "db22b67e9af7d1c4949a7639e60ee332a8bbd65a6654cb7fee8a480e9f502ada",
-    )
+    control = controls(netlist)
     files = {
         "read_db": route / "chip_top.odb",
         "read_spef": route / "signoff/spef/min.spef",

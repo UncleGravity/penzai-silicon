@@ -5,29 +5,29 @@ cover
 [options]
 multiclock on
 prove: mode prove
-prove: depth 12
+prove: aigsmt bitwuzla
 cover: mode cover
-cover: depth 64
+cover: vcd off
+cover: depth 160
+timeout 300
 
 [engines]
-smtbmc bitwuzla
+prove: abc pdr
+cover: smtbmc bitwuzla
 
 [script]
-# Arbitrary host commands, descriptors and datapath handshakes. Keep the
-# real job interlock, request counters, arbiter, SRAM pipeline and FP gate.
-read_verilog -sv -lib fp32_memory_controller.sv fp32_weight_unpack.sv fp32_block_scaler.sv fp32_epilogue.sv
-read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET -DMATMUL_SINGLE_LOAD_INGRESS -DFP32_PHASE_GATES -DBEHAVIORAL_SRAM link_frontend.sv fp32_matmul_engine.sv fp32_bank_arbiter.sv matmul_scratchpad.sv fp32_matmul_endpoint.sv
+# Arbitrary packet and arithmetic outputs. Preserve the real scheduler, FP
+# enable, SRAM select pipeline and controller for the one-bank safety proof.
+read_verilog -sv -lib fp32_memory_controller.sv fp32_weight_unpack.sv fp32_epilogue.sv
+read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET -DMATMUL_SINGLE_LOAD_INGRESS -DFP32_PHASE_GATES -DBEHAVIORAL_SRAM fp32_block_scaler.sv link_frontend.sv fp32_matmul_engine.sv fp32_bank_arbiter.sv matmul_scratchpad.sv fp32_matmul_endpoint.sv
 hierarchy -check -top fp32_matmul_endpoint
 proc
 flatten
 cutpoint -blackbox
 cd fp32_matmul_endpoint
-rename scratchpad.banks[2].macro_selected bank2_selected
-rename scratchpad.banks[2].macro_write bank2_write
-rename engine.run_fp fp_enable
-expose bank2_selected bank2_write fp_enable compute_busy
-expose engine.paired engine.state engine.mac_k engine.x_byte_sel engine.x_req_cnt engine.x_fcount engine.x_inflight engine.sx_req_sent engine.sw_issued engine.sw_received engine.sw_words
-expose scratchpad.banks[2].request_valid scratchpad.banks[2].access_valid scratchpad.banks[2].response_valid
+cutpoint engine.scale.out_fault
+expose engine.scale.y_valid engine.scale_busy engine.pending engine.job_fault engine.state engine.run_fp compute_busy mem_valid mem_ready comp_valid comp_write comp_ready
+expose scratchpad.banks[0].macro_selected scratchpad.banks[1].macro_selected scratchpad.banks[2].macro_selected scratchpad.banks[3].macro_selected scratchpad.banks[2].macro_write
 cd ..
 read_verilog -formal -sv fp32_bank2_phase.sv
 prep -top fp32_bank2_phase -flatten

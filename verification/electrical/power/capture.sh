@@ -5,7 +5,7 @@ set -eu
 layout="$POWER_BUILD/eco-final"
 if test -d "$POWER_BUILD/candidate"; then layout="$POWER_BUILD/candidate"; fi
 layout="${POWER_LAYOUT:-$layout}"
-work="build/verification/tapeout-dec7/power/$(basename "$POWER_BUILD")/captures"
+work="build/verification/electrical/power/$(basename "$POWER_BUILD")/captures"
 driver="verification/electrical/power/capture.py"
 if test -n "${POWER_OUT:-}"; then
     work="$POWER_OUT/captures"

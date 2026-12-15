@@ -1,6 +1,6 @@
 # Physical review
 
-Run in the pinned full development shell. Select one completed implementation with `PROFILE2_BUILD`. Select a fresh output directory with `GDS_REVIEW` or use its default under the build. The selected layout is `candidate` if present, otherwise `eco-final`.
+Run in the pinned full development shell. Select one completed implementation with `PROFILE2_BUILD`. Select a fresh output directory with `GDS_REVIEW` or use its default under the build. The default layout is `candidate` under that build. See the [manufacturing record](../../releases/gf180mcu/README.md) for the exact input hashes and accepted stock-pad report.
 
 1. `make backend-profile2` streams the layout, checks antenna rules and density, adds the seal ring and fill, and runs KLayout, Magic and the standard DEF-based LVS.
 2. `make verify-backend` checks all 19 completed steps, compares physical views and library polygons, and checks that the rule decks actually ran. A zero metric alone is insufficient.

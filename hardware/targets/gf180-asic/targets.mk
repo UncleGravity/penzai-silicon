@@ -1,10 +1,10 @@
 ASIC_TARGET := hardware/targets/gf180-asic
 PROFILE2_FLOW := $(ASIC_TARGET)/profile2-fp32
-PROFILE2_BUILD ?= build/asic/shohin-v2
+PROFILE2_BUILD ?= build/asic/shohin
 # A selected layout takes precedence over the initial route repairs.
-PROFILE2_LAYOUT ?= $(PROFILE2_BUILD)/$(if $(wildcard $(PROFILE2_BUILD)/candidate),candidate,eco-final)
+PROFILE2_LAYOUT ?= $(PROFILE2_BUILD)/candidate
 PROFILE2_WORKLOAD ?= q8
-PROFILE2_THREADS ?= 16
+PROFILE2_THREADS ?= 6
 PRECHECK_THREADS ?= 4
 PRECHECK_WORKERS ?= 1
 WS_ID ?= 00000001
@@ -14,23 +14,24 @@ WS_OUT ?= $(PROFILE2_BUILD)/precheck-1.8.3
 
 .PHONY: prepare-profile2 build-profile2 eco-profile2 signoff-profile2 ir-profile2 backend-profile2 precheck-profile2
 
-# Refuse stale V1 overrides before a tool can replace an existing signoff report.
-.PHONY: check-v2-output
+# The retained engineering layouts and the submission archive are read-only.
+.PHONY: check-build-paths
 prepare-profile2 build-profile2 eco-profile2 signoff-profile2 ir-profile2 backend-profile2 precheck-profile2 \
 verify-gds verify-backend review-gates review-link candidate-check electrical-power \
-verify-equivalence verify-startup verify-clock-stop verify-reset-release: | check-v2-output
-check-v2-output:
-	@python3 -c 'from pathlib import Path; import sys; frozen = Path("build/asic/profile2-lean-18519922-mask05").resolve(); any(Path(p).resolve().is_relative_to(frozen) for p in sys.argv[1:]) and sys.exit("Mask 05 is read-only. Choose a V2 output directory.")' \
+verify-equivalence verify-startup verify-clock-stop verify-reset-release: | check-build-paths
+check-build-paths:
+	@python3 -c 'import pathlib, sys; frozen = [pathlib.Path(f).resolve() for f in ("artifacts/releases", "build/asic/profile2-lean-18519922-mask05", "build/asic/shohin-v2-pipeline-banked")]; any(pathlib.Path(p).resolve().is_relative_to(root) for p in sys.argv[1:] for root in frozen) and sys.exit("Saved layout is read-only. Choose a fresh PROFILE2_BUILD.")' \
 		"$(PROFILE2_BUILD)" "$(PROFILE2_LAYOUT)" "$(REVIEW_OUT)" "$(PHASE1_OUT)" "$(WS_OUT)" "$(GDS_REVIEW)"
 
 prepare-profile2: ## Stage gated Profile-2 Rev 3 RTL and corrected GF180 models into PROFILE2_BUILD
 	python3 $(PROFILE2_FLOW)/implement.py --out "$(PROFILE2_BUILD)" --prepare-only
 
-build-profile2: ## Run gated 16T LibreLane PNR for Profile-2 Rev 3 (+-corridor, 3-feed padring)
+build-profile2: ## Run Shohin through the final global routing pass
 	python3 $(PROFILE2_FLOW)/implement.py --out "$(PROFILE2_BUILD)"
 
-eco-profile2: ## Run extracted-RC electrical + hold polish pass and 9-corner STA on Profile-2 Rev 3
-	python3 $(PROFILE2_FLOW)/eco_final.py --build "$(PROFILE2_BUILD)" --threads "$(PROFILE2_THREADS)"
+eco-profile2: ## Route and check each local repair before splitting the filler cells
+	python3 $(PROFILE2_FLOW)/route.py --build "$(PROFILE2_BUILD)"
+	python3 $(PROFILE2_FLOW)/refill.py --build "$(PROFILE2_BUILD)" --source "$(PROFILE2_BUILD)/fifth" --out "$(PROFILE2_BUILD)/candidate"
 
 signoff-profile2: ## Run 9-corner STA, pin and loaded pad checks, then require all electrical limits
 	python3 $(PROFILE2_FLOW)/signoff.py --build "$(PROFILE2_BUILD)" --out "$(PROFILE2_LAYOUT)/signoff" --odb "$(PROFILE2_LAYOUT)/chip_top.odb" --def-file "$(PROFILE2_LAYOUT)/chip_top.def" --sdc "$(PROFILE2_LAYOUT)/chip_top.sdc" --threads "$(PROFILE2_THREADS)" --internal-only
@@ -58,8 +59,17 @@ precheck-profile2: ## Run local wafer.space 1x0p5 CoB precheck (override WS_ID=<
 	python3 $(PROFILE2_FLOW)/precheck_guard.py results "$(WS_OUT)/run/runs/profile2-$(WS_ID)" "$(WS_OUT)/chip_top_$(WS_ID).gds" --id "$(WS_ID)" --source "$(PROFILE2_BUILD)/backend-final/final/gds/chip_top.gds"
 
 .PHONY: asic verify-gds
-asic: build-profile2 ## Build a fresh layout and apply the extracted timing and routing repairs
+asic: build-profile2 ## Build Shohin, apply the reviewed repairs and run extracted timing
 	$(MAKE) eco-profile2
+	$(MAKE) signoff-profile2
+
+.PHONY: check-half-rate reproduce-synth
+check-half-rate: | check-build-paths ## Recheck die timing at 12.5 MHz using extracted parasitics
+	python3 $(PROFILE2_FLOW)/slow_sta.py "$(PROFILE2_BUILD)" "$(PROFILE2_LAYOUT)" "$(PROFILE2_BUILD)/half-rate"
+
+reproduce-synth: check-design | check-build-paths ## Rebuild the mapped netlist and compare its SHA-256
+	python3 $(PROFILE2_FLOW)/implement.py --out "$(PROFILE2_BUILD)" --to Yosys.Synthesis
+	python3 -B verification/physical/release.py --build "$(PROFILE2_BUILD)"
 
 GDS_REVIEW ?= $(PROFILE2_BUILD)/qualification/physical
 verify-gds: verify-backend ## Cross-check filled GDS with independent pad LVS and physical rail connectivity

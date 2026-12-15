@@ -1,4 +1,6 @@
-# Shohin prototype boards
+# Prototype board fixtures
+
+**Do not power Shohin from this motherboard.** The socket connects both positive supplies together. The [CoB board requirements](../../releases/gf180mcu/README.md#requirements-for-the-new-motherboard) call for separate, closely tracking rails. Use these layouts for geometry, link simulation and reference only.
 
 The [motherboard](motherboard/kr260-motherboard.kicad_pro) connects a KR260 host to one accelerator at a time. Socket J1 accepts the wafer.space Run 2 chip-on-board module carrying Shohin or an [ECP5 FPGA module](ecp5-module/ecp5-module.kicad_pro) for testing the interface. The four-layer motherboard provides power and signals over the same 70 contacts. The ECP5 module has eight layers.
 

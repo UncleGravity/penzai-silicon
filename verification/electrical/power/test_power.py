@@ -11,6 +11,7 @@ from feedback import feed, make_grid, shift, terminals
 from network import Network
 from replay import current_events
 from report import check_window
+from screen import rails
 from source_window import screen
 from write_feedback import check_edges
 from write_grid import Grid
@@ -21,6 +22,14 @@ def pair(c=0, dt=1e-12):
 
 
 class Power(unittest.TestCase):
+    def test_saved_rail_limits(self):
+        rails("nominal", [3.03, 3.60], [3.0, 3.63], 3.1)
+        for sample in (3.029, 3.601, float("nan")):
+            with self.assertRaises(ValueError):
+                rails("edge", [3.05, 3.59], [3.2, 3.61], sample)
+        with self.assertRaises(ValueError):
+            rails("write", [3.05, 3.59], [3.1, 3.631])
+
     def test_complete_clock_pulses(self):
         window = {"window_offset_ps": 8000}
         rise = [1, 1, 1, 1, 0]

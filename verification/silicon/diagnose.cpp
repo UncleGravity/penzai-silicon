@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Destructive scratchpad checks. Uses exactly the same wire client for RTL and silicon.
 #include "penzai/device.hpp"
+#include "paired.hpp"
 
 #include <algorithm>
 #include <array>
@@ -18,6 +19,8 @@ static_assert(std::endian::native == std::endian::little);
 
 struct Test {
     AsicClient dev;
+    bool has_rtl_counters;
+    uint32_t serial_ops = 0, paired_ops = 0;
     const char* phase = "open";
     uint32_t address = 0;
     unsigned format = 0, iteration = 0, expected = 0, observed = 0;
@@ -143,39 +146,48 @@ struct Test {
         return true;
     }
 
-    bool continuation() {
+    bool two_groups(bool paired) {
         phase = "two-groups";
         format = static_cast<unsigned>(WeightFormat::Q8_0);
-        // Two 32-element groups. Sx = 1/8 and 1/4, Sw = 1/16 and 1/8.
-        // The first contribution is (j+1)/4, the second is -(j+1).
-        Bytes input(64, 1), scales;
-        const Bytes sx{0, 0x30, 0, 0x34};
-        std::array<int8_t, 64 * 16> weights{};
-        for (unsigned i = 0; i < 64; ++i) {
-            for (int j = 0; j < 16; ++j) {
-                const int sign = i < 32 ? 1 : -1;
-                weights[16 * i + static_cast<unsigned>(j)] = static_cast<int8_t>(sign * (j + 1));
-            }
-        }
-        for (uint8_t scale : std::array<uint8_t,2>{0x2c, 0x30})
-            for (unsigned j = 0; j < 16; ++j) scales.insert(scales.end(), {0,scale});
-        auto packed = pack_weights_tile(weights, 16, 64, WeightFormat::Q8_0);
-        if (!ok(packed) || !write(kBank0Base, *packed) || !write(kXBase, input)
-            || !write(kSxBase, sx) || !write(kSwBase, scales)) return false;
-        TileDesc desc{1,16,64,true,WeightFormat::Q8_0,ScaleGroup::K32,0,ActMode::None,false};
-        for (unsigned pass = 1; pass <= 2; ++pass) {
+        auto packed = pack_weights_tile(tile::weights, 16, 64, WeightFormat::Q8_0);
+        if (!ok(packed) || !write(kBank0Base, *packed) || !write(kSwBase, tile::sw)) return false;
+
+        auto execute = [&](unsigned row, uint8_t count, bool first) {
+            const TileDesc desc{count,16,64,first,WeightFormat::Q8_0,ScaleGroup::K32,0,ActMode::None,false};
+            if (first && (!write(kXBase, std::span(tile::input).subspan(64*row, 64*count))
+                       || !write(kSxBase, std::span(tile::sx).subspan(4*row, 4*count))
+                       || !write(kYBase, Bytes(64*count, 0)))) return false;
             if (!ok(dev.launch_tile(desc)) || !ok(dev.wait_done())) return false;
-            for (unsigned j = 0; j < 16; ++j) {
-                const float y = -0.75F * static_cast<float>(pass * (j + 1));
-                if (!check(kYBase + 4*j, std::bit_cast<std::array<uint8_t,4>>(y))) return false;
+            auto result = std::span(tile::expected).subspan(64*row, 64*count);
+            if (!check(kYBase, first ? result : std::span<const uint8_t>(tile::doubled))) return false;
+            if (paired && first && has_rtl_counters) {
+                auto stats = dev.stats();
+                if (!ok(stats)) return false;
+                if (count == 1) serial_ops += stats->sram_ops;
+                else paired_ops = stats->sram_ops;
             }
-            desc.first = false;
-            phase = "continuation";
-        }
-        return true;
+            return true;
+        };
+
+        serial_ops = paired_ops = 0;
+        if (!execute(0, 1, true)) return false;
+        phase = "continuation";
+        if (!execute(0, 1, false)) return false;
+        if (!paired) return true;
+        phase = "single-rows";
+        if (!execute(1, 1, true) || !execute(2, 1, true)) return false;
+        phase = "pair-and-tail";
+        if (!execute(0, 3, true)) return false;
+        // STATS counts word grants. Sharing removes one Q8 panel and its two
+        // weight scale groups. CPU counters are estimates, so only check RTL and silicon.
+        phase = "panel-reuse";
+        constexpr unsigned panel_words = 256 + 16; // weights + Sw
+        constexpr unsigned row_words = 16 + 1 + 16; // input + Sx + output
+        return !has_rtl_counters || (serial_ops == 3 * (panel_words + row_words)
+                                  && paired_ops == 2 * panel_words + 3 * row_words);
     }
 
-    bool run(unsigned dwell, unsigned repeat, bool march) {
+    bool run(unsigned dwell, unsigned repeat, bool march, bool paired) {
         // One explicit startup, no automatic attempts to re-arm a failed link.
         if (!reset() || !memory(dwell, march)) return false;
         for (; iteration < repeat; ++iteration) {
@@ -183,7 +195,7 @@ struct Test {
                              WeightFormat::Q4_0, WeightFormat::Q8_0})
                 if (!arithmetic(fmt, ActMode::None)) return false;
             if (!arithmetic(WeightFormat::Q2_0, ActMode::Relu)
-                || !arithmetic(WeightFormat::Q2_0, ActMode::Silu) || !continuation()) return false;
+                || !arithmetic(WeightFormat::Q2_0, ActMode::Silu) || !two_groups(paired)) return false;
         }
         phase = "final-info";
         if (!identity()) return false;
@@ -205,10 +217,11 @@ int main(int argc, char** argv) {
     using namespace penzai;
     std::string_view backend = "cpu";
     unsigned dwell = 0, repeat = 1;
-    bool march = false;
+    bool march = false, paired = false;
     for (int i=1; i<argc; ++i) {
         std::string_view arg = argv[i];
         if (arg == "--march") march = true;
+        else if (arg == "--paired") paired = true;
         else if (arg == "--backend" && i+1<argc) backend = argv[++i];
         else if (arg == "--dwell-ms" && i+1<argc && number(argv[++i], dwell)) continue;
         else if (arg == "--repeat" && i+1<argc && number(argv[++i], repeat) && repeat) continue;
@@ -225,11 +238,13 @@ int main(int argc, char** argv) {
         }
         t = std::move(*r);
     } else return 2;
-    Test test{AsicClient(std::move(t))};
-    const bool pass = test.run(dwell,repeat,march);
+    Test test{AsicClient(std::move(t)), backend != "cpu"};
+    const bool pass = test.run(dwell,repeat,march,paired);
     std::printf("{\"backend\":\"%s\",\"pass\":%s,\"phase\":\"%s\",\"dwell_ms\":%u,"
+                "\"paired\":%s,\"serial_sram_ops\":%u,\"paired_sram_ops\":%u,"
                 "\"march\":%s,\"iteration\":%u,\"format\":%u,\"address\":%u,"
                 "\"expected\":%u,\"observed\":%u}\n",backend.data(),pass?"true":"false",test.phase,
-                dwell,march?"true":"false",test.iteration,test.format,test.address,test.expected,test.observed);
+                dwell,paired?"true":"false",test.serial_ops,test.paired_ops,
+                march?"true":"false",test.iteration,test.format,test.address,test.expected,test.observed);
     return pass ? 0 : 1;
 }

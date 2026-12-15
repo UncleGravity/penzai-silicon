@@ -38,9 +38,8 @@ class PadTransitions(unittest.TestCase):
             self.assertEqual(set(pins), {signal for signal, _, _ in RETURNS})
             self.assertTrue(all(math.isfinite(pf) and pf > 0 for pf in pins.values()))
         fixture = json.loads(LOADS.read_text())
-        manifest = json.loads((ROOT / "releases/sherry-2026-11-27/inputs.json").read_text())
-        source = Path(fixture["source"]).relative_to("artifacts/releases/sherry-2026-11-27")
-        self.assertEqual(fixture["source_sha256"], manifest[source.as_posix()])
+        manifest = json.loads((ROOT / "releases/gf180mcu/manifest.json").read_text())
+        self.assertEqual(fixture["source_sha256"], manifest["pad_load_source_sha256"])
 
     def test_unreviewed_loads_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

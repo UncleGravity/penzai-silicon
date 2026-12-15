@@ -12,7 +12,6 @@ sys.path.insert(0, str(ROOT))
 from model import fp32_matmul as chip
 from model.example import example
 
-REVIEW = ROOT / "releases/profile2-rev3-lean-2026-12-11"
 FLOW = ROOT / "hardware/targets/gf180-asic/profile2-fp32"
 
 
@@ -21,7 +20,6 @@ def read(path):
 
 
 def data():
-    review = read(REVIEW / "manifest.json")
     config = read(FLOW / "config.json")
     macros = config["MACROS"]["gf180mcu_ocd_ip_sram__sram1024x8m8wm1"]["instances"]
     locations = [[macros[f"i_chip_core.matrix_fp32.scratchpad.banks[{b}].lanes[{i}].mem"]["location"]
@@ -51,7 +49,7 @@ def data():
         (chip.OP_RUN, 0, len(descriptor) * 4), (chip.OP_WAIT, 0, 0), (chip.OP_READ, chip.Y_BASE, 4 * len(outputs))]
     return {
         "die": config["DIE_AREA"][2:], "macro": size, "locations": locations,
-        "clockMHz": 1000 / review["clock_ns"]["period"],
+        "clockMHz": 1000 / config["CLOCK_PERIOD"],
         "inputs": inputs, "lanes": lanes,
         "headers": [chip.proto_request(*cmd) for cmd in commands], "descriptor": descriptor,
     }

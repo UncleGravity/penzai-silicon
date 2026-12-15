@@ -1,99 +1,49 @@
 # Verifying Shohin
 
-To check one matrix multiply, run these commands from the repository root.
-You can do this without a board, a trained model or a chip layout.
+Run `nix develop .#core --command make test` from the repository root. This is the portable CI suite. It needs no PDK, board, model weights or Penzai checkout.
 
-```sh
-nix develop .#core
-python3 -m model.example
-make test-fp32
-```
+## Choose a test
 
-The [Python example](../model/example.py) computes 16 outputs.
-The [endpoint test](sim/test_fp32_endpoint.py) sends the same job over the
-simulated link and compares all 16 results. It also covers the other weight
-formats, overlapping transfers and the optional output operations.
+| What changed? | Start here | What a pass means |
+| --- | --- | --- |
+| Arithmetic, packing or commands | `make test-fp32` | The Verilated endpoint returns the expected bytes for all five formats, epilogue, CRC and fault cases |
+| SRAM timing or backpressure | `make test-engine` | Seeded jobs with stalls, resets, faults, paired rows and odd tails match the Python reference |
+| Control logic | `make formal` | The [proof harnesses](formal) satisfy their assertions under the stated assumptions |
+| Clock enables | `make test-phase-gates` | Gated and ungated simulations agree through reset at both phases in all 15 states |
+| Model or documentation | `make check-docs` | The example, guide data, diagram and local links agree |
+| Penzai or bench software | `make check-silu-host silicon-test` | The [diagnostic](silicon/README.md) runs on CPU and RTL, including March C− and the second compute row |
+| New board | [Electrical checks](electrical/README.md) and [channel simulation](../hardware/boards/sim/README.md) | Evidence applies only to the specified geometry, sources and load assumptions |
 
-## Two-row engine checks
+Use `make check` for the digital regression subset during development. The full `make test` adds the [design fingerprint](physical/release.py), gate comparisons, proofs, SiLU sweep and documentation checks. A fingerprint failure means the sources differ from the manufacturing record. Investigate it separately from a functional failure. Never regenerate expected hashes just to pass CI.
 
-`make test-stream` exercises scaling through SRAM stalls, errors and resets.
-`make formal-stream` checks ordering from a clean scaling boundary with
-three-clock memory responses. Gated simulation checks the clock controls.
-`make formal-fp32-overlap` proves bank exclusion and checks ownership,
-response tags and in-flight requests through 20 clocks, including three
-simultaneous outstanding requests on Bank 3.
+Run `make stress` before a release or after changes to memory scheduling. It expands the stall suite to four seeds and exercises 32 randomized boots. The manual GitHub workflow includes this step.
 
-## Choose the smallest check that covers your change
+## Replaying a failure
 
-| Change | What to run |
-| --- | --- |
-| Documentation or worked example | `make check-docs` |
-| Accelerator logic or model | `make test check-silu check-docs` in the core shell. `make test` combines `make check` and `make formal`. |
-| Host runtime | Pair the checkout with [Penzai](../docs/workspace.md#pair-the-hardware-and-runtime). Run `make check-silu-host silicon-test` on the CPU and simulated hardware. |
-| Routed logic or bridge | Choose a [GF180 layout](../hardware/targets/gf180-asic/README.md#choose-a-layout) and run `make review-gates` with the matching Penzai checkout. |
-| Physical design | Follow the [GF180 guide](../hardware/targets/gf180-asic/README.md). Run the [electrical studies](electrical/README.md) and [board simulations](../hardware/boards/sim/README.md) against the same layout. |
+Start with [one tile](../model/example.py). The [endpoint driver](sim/test_fp32_endpoint.py) exercises the same example over the wire. For an engine failure, isolate a seed with `python3 verification/sim/test_fp32_engine.py --seeds 803`. Reduce the failure to the first mismatching word, record its inputs and expected bytes, and keep that case in the cheapest test that catches it.
 
-## Commands
+The [bench executable](silicon/diagnose.cpp) sends identical jobs to the CPU, RTL and eventually silicon. Its three-row tile compares all 48 results and checks that sharing weights actually reduces SRAM accesses. Model accuracy, false triggers and throughput belong in [benchmarks](benchmarks). They answer different questions from bit-exact correctness.
 
-### Design and host tests
+## What the proofs cover
+
+- [Ingress](formal/ingress_equivalence.sv) and [return release](formal/return_release.sv) check the queue and reset behavior.
+- [Bank ownership](formal/fp32_bank_overlap.sv) checks outstanding requests and response accounting. [Bank 2](formal/fp32_bank2_phase.sv) permits compute reads during scaling while restricting other accesses.
+- [Operand fetch](formal/fp32_fetch.sv) and [scaling](formal/fp32_scale.sv) check ordering and retirement. Simulation separately exercises loads, faults and reset recovery. Cover traces show that the interesting cases are reachable.
+
+## Powered and routed tests
+
+Use the [physical shell](../nix/README.md), the pinned PDK and a matching [Penzai](../docs/workspace.md#pair-the-hardware-and-runtime) checkout for bridge tests. Select the [build and layout](../hardware/targets/gf180-asic/README.md#choose-a-layout) explicitly. Use separate output paths for simultaneous runs.
 
 | Command | Coverage |
 | --- | --- |
-| `make check` | Unit tests, lint, the clock-gated endpoint against the numerical reference and KR260 phase controls |
-| `make formal` | Prove input queue equivalence, at most one bank access per clock, no Bank 2 reads on floating-point clock edges and zero return data and `VALID` during controlled reset release |
-| `make check-silu` | Bound the error in the SiLU activation and test the lookup table in hardware simulation |
-| `make check-silu-host` | Check the matching Penzai C++ implementation against the same 8,200 vectors |
-| `make silicon-test` | Rehearse the [first-silicon diagnostic](silicon/README.md) with the CPU reference and simulated accelerator |
-| `make benchmark-bonsai` | Replay a captured workload with clock gating enabled. Requires the external GGUF model and reference capture. |
+| `make sim-chip` | Real pad and SRAM models on one and two chips |
+| `make sim-array` | Distinct jobs on 2, 4 and 8 chips sharing the link, read back in reverse order |
+| `make verify-array` | Compare these RTL runs with the powered gates, including output hashes, cycles and second-row clock edges. Use `ARRAY_SIZES=2` for a quick run |
+| `make verify-equivalence` | RTL versus mapped and routed logic at state boundaries, plus supply connectivity |
+| `make verify-bridge` | Penzai AXI replay at 25 and 12.5 MHz, five-format accumulation and startup interruptions |
+| `make verify-startup` | Random boots, powered RTL and gate resets, plus full-rate transaction interruptions |
+| `make review-gates` | Gate simulation, both bridge suites, equivalence and stopped-clock checks |
+| `make review-link` | Combine routed FPGA and chip timing with matching board and reset data |
+| `make candidate-check` | Check the engineering reports for a particular routed board and chip combination |
 
-### Chip, link and physical checks
-
-Powered simulations model the chip's power pins, pads and memory. They require
-the pinned [process design kit](../nix/README.md). Gate simulations also need
-the list of connected cells from a routed layout.
-
-| Command | Coverage |
-| --- | --- |
-| `make test-phase-gates` | Both clock modes, reset during compute and powered simulations of one and two chips |
-| `make sim-array` | Distinct concurrent jobs on 2, 4 and 8 simulated chips, with results read in reverse order |
-| `make sim-gate sim-bridge` | Powered simulation of the routed chip and the Penzai AXI bridge |
-| `make verify-equivalence` | Compare the gated RTL lowered by Yosys, synthesis and routed logic at every state boundary, then check the powered export |
-| `make verify-startup` | Randomized RTL boots, four-state package resets at RTL and gates, then powered bridge interruptions by software reset, power-good or lock loss |
-| `make verify-reset-release` | Check the external reset exception and derive a reset-channel delay budget across nine corners. Supply `RESET_REPLAY` and `RESET_CHANNEL` for the routed host and board |
-| `make verify-clock-stop` | Check the last pulse and restart at all four host phases, during startup, with staggered AXI writes and with response stalls |
-| `make signoff-profile2` | Static timing at nine corners, routing, antenna rules, gate enables, clock pulses, pin loads and strict electrical checks |
-| `make ir-profile2 PROFILE2_WORKLOAD=q8` | Routed power screen with simultaneous compute and a 4 KiB transfer |
-| `make candidate-check` | Check that the netlists, layout, polling link and reset evidence belong together. A failed pad transition fails the overall check. |
-| `make verify-gds` | Supplemental flat pad and full-chip transistor comparison plus physical rail continuity |
-
-## Picking a test
-
-Select a compatible Penzai checkout with `PENZAI` for bridge and diagnostic
-tests. Use the [workspace guide](../docs/workspace.md) to select one physical
-build before testing gates. Give independent runs distinct `TEST_OUT` and
-`PHASE1_OUT` directories. The [release results](../docs/project-status.md)
-describe what passed and which electrical assumptions still need a bench check.
-
-- [unit](unit) and [formal](formal) check contracts and state transitions. The bank 2 proof excludes a specific activity overlap. It cannot establish voltage.
-- [sim](sim) contains endpoint, package, array, startup, power capture and bridge drivers. Clock and power fault injection covers the specified digital inputs.
-- [system](system) checks agreement across implementations. [benchmarks](benchmarks) replay optional captured workloads. Store model weights and audio outside Git.
-- [Arithmetic and weight reuse](benchmarks/systolic) compares arithmetic, SRAM reads, latency, routed area and current for five experimental controllers.
-- [physical](physical) checks the actual filled layout. [electrical](electrical) contains transistor and distributed-network studies. Domain assumptions belong with each test.
-- [silicon](silicon) uses the same client for simulation and eventual bench work.
-
-## Recheck a relocated layout
-
-Use revision `d52d410` for this V1 replay. The checker compares the live RTL with the stored hashes. The saved reports name the original checkout. For a local copy of the Mask 05 engineering run, keep the directory structure under `build/` and `artifacts/`. Use the matching archived Penzai sources so the FPGA build script hashes agree. In the physical shell, run the following from the repository root.
-
-```sh
-base=artifacts/releases/lean-dec9
-(cd "$base" && shasum -a 256 -c SHA256SUMS)
-host=$(mktemp -d)
-tar -xzf "$base/penzai.tar.gz" -C "$host"
-chip=build/asic/profile2-lean-18519922-mask05
-python3 -B verification/system/candidate.py --replay --build "$chip" \
-  --layout "$chip/candidate" --penzai "$host" \
-  --evidence build/verification/lean-18519922-mask05
-```
-
-Replay reads the original location from the timing report, maps the two source roots in memory, checks file hashes and compares the result with the saved `candidate.json`. If the review contains `link/native.json`, replay verifies that saved PCB extraction against the recorded digest. This lets `make pcb-sim` refresh the live geometry independently. Replay leaves the report untouched. A new route or FPGA image needs its own review.
+The [physical review](physical/README.md) addresses layout integrity. `make electrical-power` checks the saved rail sweep and tests the modeling code. A new carrier requires its own [power study](electrical/power/README.md). Neither a portal pass nor a powered digital simulation establishes the hardware operating envelope.

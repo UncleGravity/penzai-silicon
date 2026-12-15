@@ -1,5 +1,7 @@
-"""Estimate two feed-forward pairs per Conformer layer on Shohin.
+"""Estimate traffic for two feed-forward pairs per Conformer layer.
 
+Cycle counts assume a single row of 16 lanes at a time. They omit
+Shohin’s second row and serve only as a serial scheduling baseline.
 Serial RUN/WAIT at 25 MHz, INT8 inputs, K64 weight scales, FP32 readback.
 No ping-pong, host stalls, Q4 zero skipping, nonlinearities or other ops.
 This estimates the projection portion only, not WAV-to-decision latency.
@@ -9,7 +11,7 @@ from collections import Counter
 
 
 def _tile_cycles(m, n, k, bits, first):
-    """Dense engine STATS, fitted to the gated endpoint with no competing traffic.
+    """Dense engine STATS fitted to the one-row schedule without competing traffic.
 
     For each of 1..4 panels and 1..16 rows, K64 reloads scales once per
     panel. K128 reloads them twice per row. Accumulation reads 16 prior
@@ -110,7 +112,7 @@ if __name__ == "__main__":
         p.error(str(error))
     print(
         json.dumps(
-            {"scope": "Shohin feed-forward projections only, dense serial 25 MHz", **vars(args), **cost},
+            {"scope": "FFN projections only, single-row baseline at 25 MHz, no paired execution", **vars(args), **cost},
             indent=2,
         )
     )

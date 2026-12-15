@@ -1,0 +1,22 @@
+[tasks]
+prove
+cover
+
+[options]
+timeout 180
+prove: mode prove
+prove: aigsmt bitwuzla
+cover: mode cover
+cover: depth 20
+
+[engines]
+prove: abc pdr
+cover: smtbmc bitwuzla
+
+[script]
+read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET fp32_matmul_engine.sv fp32_fetch.sv
+prep -top fetch_proof -flatten
+
+[files]
+verification/formal/fp32_fetch.sv
+hardware/ip/accelerator/core/fp32_matmul_engine.sv

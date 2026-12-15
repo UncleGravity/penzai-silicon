@@ -1,23 +1,5 @@
 #!/usr/bin/env python3
-"""Bit-exact Verilator RTL test suite for the unified 16-lane Profile-2 Rev 3 endpoint.
-
-Builds Vfp32_matmul_endpoint into build/tests/fp32-profile2/ and verifies:
-  1. V3 INFO discovery (capacity=16384, max_transfer=4096, caps=0xFF8, profile=2, lanes=16, rev=3)
-  2. Full-bank 4 KiB single-burst WRITE and READ across all 4 banks
-  3. All 5 weight formats (Q1_0, Q2_0, SHERRY34, Q4_0, Q8_0) across odd/even N,
-     K in {32,64,96,128}, K32/K64/K128 scale groups, WBANK=0/1, extreme INT8/INT4/INT8 values,
-     max Q4_0 16x64x128 (4 KiB W + 4 KiB Y), max Q8_0 16x32x128 & 16x64x64, with random stalls
-  4. True concurrent ping-pong overlap:
-       - Non-blocking RUN returns DONE immediately on launch
-       - Live STATS snapshot reports busy=1, active_wbank=0
-       - BUSY (0x85) rejection on active banks (Bank 0/2/3) and double-RUN
-       - Concurrent 4 KiB burst WRITE + READ on idle bank (!active_wbank) while compute runs
-       - Strict MAX_ACTIVE_BANKS <= 1 enforced on every single clock edge
-       - WAIT barrier + post-run STATS verification (cycles_total == compute + wait, sram_ops > 0)
-  5. BAD_HEADER & BAD_ARGUMENT recovery (including V1/V2 rejection and Q8_0 > 4 KiB bank check)
-  6. COMPUTE_FAULT delivery via WAIT + lockout + reset recovery
-  7. Exact 8x32x128 cycle benchmarks across all 5 formats (Q1_0, SHERRY34, Q2_0, Q4_0, Q8_0)
-"""
+"""Bit-exact Shohin wire tests for all formats, bank handoffs, faults and resets."""
 
 from __future__ import annotations
 
@@ -142,11 +124,13 @@ def build_sim(build_dir: Path, *, phase_gates: bool = False) -> Path:
         "verilator", "--cc", "--exe", "--build", "-j", "0", "-O3",
         "-Wall", "-Wno-DECLFILENAME",
         "-DBEHAVIORAL_SRAM", "-DSYNCHRONOUS_STATE_RESET",
-        *(["-DFP32_PHASE_GATES", "-DMATMUL_SINGLE_LOAD_INGRESS"] if phase_gates else []),
+        *(["-DFP32_PHASE_GATES", "-DMATMUL_SINGLE_LOAD_INGRESS", "--assert", "-DCHECK_ACC_GATES"]
+          if phase_gates else []),
         "--Mdir", str(build_dir),
         "--top-module", "fp32_matmul_endpoint",
         "-o", str(exe),
         *[str(ROOT / s) for s in RTL_SOURCES],
+        str(ROOT / "verification/sim/endpoint_checks.sv"),
         str(ROOT / "verification/sim/fp32_endpoint_tb.cpp"),
     ]
     print("Building Verilator simulation...")
@@ -517,15 +501,45 @@ def main() -> None:
         desc = m.FP32Descriptor(M, N, K, first=True, wformat=wfmt, wscale_group=m.WSCALE_K32, wbank=0)
         queue_tile_check(sc, sram_ref, x, w, sx, sw, desc, measure=True, stats_label=f"bench_{label}")
 
+    # Interrupt live reads and writes, then verify recovery with an exact result.
+    job = m.FP32Descriptor(8, 32, 128, True, m.WFORMAT_Q8_0)
+    # Both compute and an unrelated host transfer are in flight across reset.
+    sc.write_mem(m.BANK0_BASE, b"\x01" * 4096)
+    sc.write_mem(m.X_BASE, b"\x01" * 1024)
+    sc.write_mem(m.SX_BASE, b"\x00\x3c" * 32)
+    sc.write_mem(m.SW_BASE, b"\x00\x3c" * 64)
+    stops = (1, 13, 29, 51, 85, 145, 173, 255, 343, 511, 827)
+    for stop in stops:
+        sc.launch_tile(job)
+        sc.stats(f"busy{stop}")
+        sc.send_words(m.proto_request(m.OP_WRITE, m.BANK1_BASE, 4096))
+        sc.expect_rx(status_frame(m.STATUS_ACCEPT))
+        sc.send_words([0x55AA1234] * stop)
+        sc.reset()
+        sc.v3_info()
+        sc.stats(f"reset{stop}")
+    sc.run_tile(job)
+    sc.read_mem(m.Y_BASE, struct.pack("<f", 128.0) * 256)
+    # A small operation retires while the host is still writing the inactive bank.
+    sc.launch_tile(m.FP32Descriptor(2, 16, 32, True, m.WFORMAT_Q8_0))
+    sc.write_mem(m.BANK1_BASE, bytes(4096))
+    sc.wait_done()
+
     cmd_path = build_dir / "cmd.bin"
     rx_path = build_dir / "rx.bin"
     cmd_path.write_bytes(bytes(sc.buf))
-    res = subprocess.run([str(exe), str(cmd_path), str(rx_path)], check=True, text=True, capture_output=True)
+    res = subprocess.run([exe, cmd_path, rx_path], text=True, stdout=subprocess.PIPE)
     print(res.stdout.strip())
+    res.check_returncode()
 
     captured = verify_output(sc, rx_path.read_bytes())
 
-    # Validate captured STATS telemetry frames!
+    for stop in stops:
+        assert m.decode_stats(captured[f"busy{stop}"])["busy"]
+        stats = m.decode_stats(captured[f"reset{stop}"])
+        assert not stats["busy"] and not stats["last_valid"] and stats["sram_ops"] == 0
+    assert "SIMULTANEOUS_RESET=1" in res.stdout, "No reset with pending host and compute requests"
+
     st_init = m.decode_stats(captured["init"])
     assert not st_init["busy"] and not st_init["last_valid"] and st_init["last_done_status"] == m.STATUS_DONE
     st_mid = m.decode_stats(captured["mid_pingpong"])

@@ -1,10 +1,12 @@
-# Shohin on the ECP5 module
+# ECP5 interface prototype
+
+**Simulation fixture.** The current two-row engine requires a new FPGA fit and timing review before using any hardware image.
 
 Use this module to try the [Shohin command interface](../../ip/accelerator/README.md)
 on an FPGA. The module plugs into the same 70-contact socket as the
 chip-on-board carrier. Install one at a time.
 
-The [pin wrapper](rtl/ecp5_stream_top.sv) connects the same 16-lane accelerator
+The [pin wrapper](rtl/ecp5_stream_top.sv) connects the accelerator RTL
 to a Lattice LFE5U-25F-7BG256I. Eight FPGA memory blocks provide 16 KiB of
 local storage. Each input data pin feeds one register. Memory requests launch
 on falling edges, and reset is synchronous. All registers share the link clock

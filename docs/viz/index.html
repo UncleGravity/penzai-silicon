@@ -53,7 +53,7 @@
     <section id="compute" aria-labelledby="compute-title" hidden>
       <div class="intro">
         <h1 id="compute-title">One tile, 16 outputs</h1>
-        <p>Each of 16 parallel circuits, called lanes, reads the same 64 inputs with its own weights. Choose an output to see what its lane adds, skips or subtracts.</p>
+        <p>This example uses one of Shohin’s two rows of 16 lanes. Choose an output to see which of the 64 inputs its lane adds, skips or subtracts.</p>
       </div>
       <div class="spread">
         <figure>
@@ -70,6 +70,17 @@
           <div id="calculation" aria-live="polite"></div>
           <p>Every 32 inputs produce an integer sum. The scaler multiplies by the input and weight scales, then adds the two contributions.</p>
           <a class="next" href="#link">Trace the transfers <span>→</span></a>
+        </div>
+      </div>
+      <div class="schedule">
+        <div>
+          <h2>When do all 32 lanes work?</h2>
+          <p>Keep the 16 weight columns and vary the number of input rows. A pair uses the same weights for both rows.</p>
+          <div id="rows" role="group" aria-label="Number of input rows"></div>
+        </div>
+        <div aria-live="polite">
+          <div id="passes"></div>
+          <p id="reuse"></p>
         </div>
       </div>
     </section>
@@ -89,7 +100,7 @@
           <figcaption><span>Successful transfer</span><span>Body sizes exclude framing</span></figcaption>
         </figure>
         <div class="side">
-          <div class="eyebrow">V3 command<span id="step"></span></div>
+          <div class="eyebrow">Command<span id="step"></span></div>
           <div id="packet" aria-live="polite"></div>
           <a class="next" href="#die">Back to the die <span>↗</span></a>
         </div>

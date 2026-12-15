@@ -1,3 +1,0 @@
-mode,work,ns,sram_ops,peak_first,peak_fixture_V,peak_core_only_min_V,logic_nJ,total_min_nJ,total_max_nJ,average_max_mW
-guard,q2_tile256,233000,4928,5057,3.294495,2.915073,24879.4,29405.572,29435.074,126.331
-guard,q4_tile256,320360,6976,6753,3.294495,2.915257,33795.418,40038.2,40090.857,125.143

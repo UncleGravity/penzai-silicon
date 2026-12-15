@@ -101,7 +101,7 @@ def step_settings(saved, viewer):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("viewer", choices=VIEWS)
-    parser.add_argument("--build", type=Path, default=ROOT / "build/asic/shohin-v2",
+    parser.add_argument("--build", type=Path, default=ROOT / "build/asic/shohin",
                         help="ASIC run containing the resolved configuration and final layout")
     parser.add_argument("--layout", type=Path, help="Override the selected physical layout directory")
     parser.add_argument("--run-tag", help="Select this run instead of the newest saved layout")
@@ -115,7 +115,7 @@ def main():
         else:
             view = VIEWS[args.viewer][0]
             final = args.layout.resolve() if args.layout else next(
-                (physical / d for d in ("candidate", "eco-final", "final") if (physical / d).is_dir()),
+                (physical / d for d in ("candidate", "refill", "eco-final", "final") if (physical / d).is_dir()),
                 physical / "eco-final")
             layout = final / ("chip_top." + view)
             if not layout.is_file():

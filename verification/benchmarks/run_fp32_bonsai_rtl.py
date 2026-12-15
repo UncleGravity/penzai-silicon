@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Replay a full K=2048 real Bonsai-2 2B Q2_0 projection (16 chained K=128 tiles)
-through the compiled 16-lane Profile-2 Rev 3 Verilator RTL over CRC-32C V3 wire
-commands, comparing sequential vs true ping-pong overlapped execution (4 KiB bursts
-+ non-blocking RUN + concurrent Bank 0/1 streaming) and verifying bit-exactness vs
-model/fp32_matmul.py and L2 vs Penzai's captured 104-bit expected.f32le!
+"""Replay one Bonsai-2 attention-key row through Shohin in Verilator.
+
+For the first 64 columns, split K=2048 into 16 K=128 tiles. Compare
+sequential transfers with overlapping the next weight write and compute.
+Check both against the numerical model and report error relative to Penzai.
+This single-row workload exercises one group of 16 lanes.
 """
 
 from __future__ import annotations
@@ -94,7 +95,7 @@ def main() -> None:
 
     final_ref_bytes = bytes(sram_ref[m.Y_BASE : m.Y_BASE + 4 * N])
 
-    # Run BOTH sequential and ping-pong-overlapped schedules on the exact same RTL!
+    # Issue both schedules to the same endpoint.
     sc = WireScript()
 
     # Mode A: Sequential (write W, write Bank2, RUN, WAIT)
@@ -108,7 +109,7 @@ def main() -> None:
     sc.read_mem(m.Y_BASE, final_ref_bytes)
     sc.mark_cycles()
 
-    # Mode B: Ping-pong overlapped (stream next chunk's 2 KiB weights into !WBANK DURING compute!)
+    # While computing, stream the next 2 KiB of weights into the idle bank.
     sc.mark_cycles()
     # Preload chunk 0 weights into Bank 0
     sc.write_mem(chunks[0][1], chunks[0][2])
@@ -137,9 +138,9 @@ def main() -> None:
     rtl_f32 = list(struct.unpack(f"<{N}f", final_ref_bytes))
     l2, max_abs = rel_l2(rtl_f32, exp_f32)
     print(
-        f"PASS: Real Bonsai-2 2B blk.3.attn_k [1×{N}×{k_total}] (16 chained Rev-3 tiles) bit-exact!\n"
+        f"PASS: Real Bonsai-2 2B blk.3.attn_k [1×{N}×{k_total}] (16 chained tiles) bit-exact\n"
         f"  L2 vs Penzai 104b = {l2*100:.6f}% (max={max_abs:.2e})\n"
-        f"  Sequential (4 KiB bursts): {seq_cyc:,} clocks | Ping-pong overlapped: {ovl_cyc:,} clocks "
+        f"  Sequential (2 KiB weight writes): {seq_cyc:,} clocks | Ping-pong overlapped: {ovl_cyc:,} clocks "
         f"(saved {saved:,} clocks = {100.0*saved/seq_cyc:.1f}% fewer cycles)"
     )
 

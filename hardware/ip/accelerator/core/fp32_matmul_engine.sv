@@ -1,24 +1,422 @@
 // SPDX-License-Identifier: Apache-2.0
 `default_nettype none
 
-// Unified 16-lane FP32 block-scaled matrix engine (Profile 2 Rev 3, Op = 4).
-// Implements docs/spec/fp32-block-matmul.md bit-exact to model/fp32_matmul.py:
-//   - Single operation BLOCK_SCALE_FP32 (Op = 4), M in 1..16, N in 1..64, K in 32..256 (step 32)
-//   - 5 weight formats on one multiplier-free Radix-4 Modified Booth 16-lane datapath:
-//       0=Q1_0 (1b), 1=Q2_0 (2b), 2=SHERRY34 (5b/quartet), 3=Q4_0 (4b), 4=Q8_0 (8b)
-//   - Zero-activation Booth slice skip + per-lane accumulator gating
-//   - Scale groups: K64 (0), K128 (1), K32 (2) from Bank 2 (Sw @ 0x2800, Sx @ 0x2A00)
-//   - 16 multiplier-free 21-bit shift-add accumulators + 1 shared 7-stage FP32 scaler
-//   - Optional streaming epilogue: desc[16:15]=act_mode (0=none, 1=ReLU, 2=SiLU),
-//     desc[17]=requant_to_bank2 (K32 INT8 X + FP16 Sx written directly from Bank 3 -> Bank 2)
-//   - In-place FP32 accumulators & final outputs in Bank 3 (0x3000..0x3FFF, up to 1024 outputs)
-//   - Credit-reserved 4-entry X/W FIFOs: 100% lossless under 1-bank/clk arbiter stalls
-//   - Payload registers omit reset to keep cold-start switching minimal.
-// Experimental revision. Alternate two input rows on the same Booth digits.
-// OVERLAP=1 keeps the existing FP registers and streams the other row via Bank 3.
-// OVERLAP=0 is the matched control with a second resident 16-word vector.
+// A grant reserves a slot until the compute stage consumes the word.
+// The X queue stores alternating A/B words, consumed together for a pair.
+module operand_fetch #(parameter bit RECYCLE = 0) (
+    input wire clk, clk_mac, rst_n, clear, paired,
+    input wire fetch_w, fetch_x,
+    input wire [7:0] w_words_per_block,
+    input wire [9:0] w_base,
+    input wire [8:0] x_base, x_stride,
+
+    output wire w_valid, x_valid,
+    output wire [9:0] w_addr, x_addr,
+    input wire w_ready, x_ready,
+    input wire w_reply, bank2_reply,
+    input wire [31:0] w_data, x_data,
+    output wire x_reply,
+
+    output wire word_valid, pair_valid,
+    output wire [31:0] word_data, x_word_a, x_word_b,
+    input wire word_ready, pair_ready
+);
+    // Credit-reserved 4-entry FIFOs for W words (Bank 0/1) and X words (Bank 2)
+    logic [31:0] w_fifo [0:3];
+    logic [1:0]  w_fhead, w_ftail;
+    logic [2:0]  w_fcount, w_inflight;
+    logic [7:0]  w_req_cnt;
+
+    logic [31:0] x_fifo [0:3];
+    logic [1:0]  x_fhead, x_ftail;
+    logic [2:0]  x_fcount, x_inflight;
+    logic [4:0]  x_req_cnt;
+
+    // A simultaneous pop frees a slot for a future reply, even when
+    // four words have already been reserved. No SRAM ready feedback.
+    wire w_fifo_pop = word_valid && word_ready;
+    assign w_valid = fetch_w && w_req_cnt < w_words_per_block &&
+                     ({1'b0,w_fcount} + {1'b0,w_inflight} < 4'd4 || (RECYCLE && w_fifo_pop));
+    assign x_valid = fetch_x && x_req_cnt < (paired ? 5'd16 : 5'd8) &&
+                     {1'b0,x_fcount} + {1'b0,x_inflight} < 4'd4;
+    assign w_addr = w_base + {2'd0,w_req_cnt};
+    assign x_addr = {1'b0,x_base} +
+        (paired ? {7'd0,x_req_cnt[3:1]} : {7'd0,x_req_cnt[2:0]}) +
+        ((paired && x_req_cnt[0]) ? {1'b0,x_stride} : 10'd0);
+
+    assign word_valid = w_fcount != 0;
+    assign pair_valid = x_fcount >= (paired ? 2 : 1);
+    assign word_data = w_fifo[w_fhead];
+    assign x_word_a = x_fifo[x_fhead];
+    assign x_word_b = x_fifo[x_fhead+2'd1];
+
+    wire w_bank_acc = w_valid && w_ready;
+    wire x_bank_acc = x_valid && x_ready;
+    wire x_fifo_pop = pair_valid && pair_ready;
+    // Any prefetched X responses precede SX/SW responses on bank 2.
+    assign x_reply = bank2_reply && x_inflight != 0;
+    always_ff @(posedge clk_mac) begin
+        if (w_reply) w_fifo[w_ftail] <= w_data;
+        if (x_reply) x_fifo[x_ftail] <= x_data;
+    end
+
+`ifdef SYNCHRONOUS_STATE_RESET
+    always_ff @(posedge clk) begin
+`else
+    always_ff @(posedge clk or negedge rst_n) begin
+`endif
+        if (!rst_n) begin
+            w_fhead <= 2'd0; w_ftail <= 2'd0; w_fcount <= 3'd0; w_inflight <= 3'd0; w_req_cnt <= 8'd0;
+            x_fhead <= 2'd0; x_ftail <= 2'd0; x_fcount <= 3'd0; x_inflight <= 3'd0; x_req_cnt <= 5'd0;
+        end else if (clear) begin
+            w_fhead <= 2'd0; w_ftail <= 2'd0; w_fcount <= 3'd0; w_inflight <= 3'd0; w_req_cnt <= 8'd0;
+            x_fhead <= 2'd0; x_ftail <= 2'd0; x_fcount <= 3'd0; x_inflight <= 3'd0; x_req_cnt <= 5'd0;
+        end else begin
+            // W request/response/FIFO bookkeeping
+            if (w_bank_acc) w_req_cnt <= w_req_cnt + 8'd1;
+            case ({w_bank_acc, w_reply})
+                2'b10: w_inflight <= w_inflight + 3'd1;
+                2'b01: w_inflight <= w_inflight - 3'd1;
+                default: begin end
+            endcase
+            if (w_reply) w_ftail <= w_ftail + 2'd1;
+            if (w_fifo_pop) w_fhead <= w_fhead + 2'd1;
+            case ({w_reply, w_fifo_pop})
+                2'b10: w_fcount <= w_fcount + 3'd1;
+                2'b01: w_fcount <= w_fcount - 3'd1;
+                default: begin end
+            endcase
+
+            // X request/response/FIFO bookkeeping
+            if (x_bank_acc) x_req_cnt <= x_req_cnt + 5'd1;
+            case ({x_bank_acc, x_reply})
+                2'b10: x_inflight <= x_inflight + 3'd1;
+                2'b01: x_inflight <= x_inflight - 3'd1;
+                default: begin end
+            endcase
+            if (x_reply) x_ftail <= x_ftail + 2'd1;
+            if (x_fifo_pop) x_fhead <= x_fhead + (paired ? 2'd2 : 2'd1);
+            x_fcount <= x_fcount + {2'b0,x_reply} -
+                        (x_fifo_pop ? (paired ? 3'd2 : 3'd1) : 3'd0);
+        end
+    end
+endmodule
+
+`default_nettype wire
+
+// SPDX-License-Identifier: Apache-2.0
+`default_nettype none
+
+// One unpacker supplies a shared Booth digit to two rows of sixteen.
+// Only the last slice consumes an activation. A complete word lasts four K.
+module compute_array (
+    input wire clk, clk_mac, clk_pair, rst_n, clear, run, paired,
+    input wire [2:0] d_wformat,
+    input wire word_valid, pair_valid,
+    input wire [31:0] word_data, x_word_a, x_word_b,
+    output wire word_ready, pair_ready,
+    output wire mac_fire, complete,
+    output wire [335:0] dots_a, dots_b
+);
+    logic signed [20:0] dot_acc [0:15], dot_other [0:15];
+    logic [1:0]  x_byte_sel;
+
+    logic [4:0]  mac_k;
+    wire [7:0] x_a = x_word_a[8*x_byte_sel +: 8];
+    wire [7:0] x_b = x_word_b[8*x_byte_sel +: 8];
+    // Skip high Booth slices only when neither row needs them.
+    wire x_zero = !(|x_a) && (!paired || !(|x_b));
+    wire        unpack_clear = clear;
+    wire        unpack_w_valid = run && word_valid;
+    wire        unpack_w_ready;
+    wire        unpack_row_valid;
+    wire [15:0] unpack_w_nz, unpack_w_neg, unpack_w_two;
+    wire [1:0]  unpack_w_shift;
+    wire        unpack_last_slice;
+
+    assign mac_fire = run && pair_valid && unpack_row_valid;
+    assign word_ready = run && unpack_w_ready;
+    assign pair_ready = run && unpack_row_valid && unpack_last_slice && x_byte_sel == 3;
+    assign complete = mac_fire && unpack_last_slice && mac_k == 31;
+    always_ff @(posedge clk) begin
+        if (clear) begin
+            x_byte_sel <= 0;
+            mac_k <= 0;
+        end else if (mac_fire && unpack_last_slice) begin
+            x_byte_sel <= x_byte_sel + 2'd1;
+            mac_k <= mac_k + 5'd1;
+        end
+    end
+    for (genvar i = 0; i < 16; i++) begin : results
+        assign dots_a[i*21+:21] = dot_acc[i];
+        assign dots_b[i*21+:21] = dot_other[i];
+    end
+
+    fp32_weight_unpack unpacker (
+        .clk(clk_mac), .rst_n(rst_n), .clear(unpack_clear), .wformat(d_wformat),
+        .skip_slices(x_zero),
+        .word_valid(unpack_w_valid), .word_ready(unpack_w_ready), .word_data(word_data),
+        .row_valid(unpack_row_valid), .row_ready(mac_fire),
+        .w_nz(unpack_w_nz), .w_neg(unpack_w_neg), .w_two(unpack_w_two),
+        .w_shift(unpack_w_shift), .w_last_slice(unpack_last_slice)
+    );
+
+    function automatic signed [14:0] shifted(input [7:0] x, input [1:0] shift);
+        shifted = $signed({{7{x[7]}}, x}) <<< {shift, 1'b0};
+    endfunction
+    wire signed [14:0] a_base = shifted(x_a, unpack_w_shift);
+    wire signed [14:0] b_base = shifted(x_b, unpack_w_shift);
+
+    function automatic signed [20:0] accumulate(
+        input signed [20:0] prior,
+        input signed [14:0] base,
+        input signed [15:0] minus,
+        input logic twice,
+        input logic negate
+    );
+        logic signed [15:0] term;
+        case ({twice, negate})
+            2'b00: term = {base[14], base};
+            2'b01: term = minus;
+            2'b10: term = {base, 1'b0};
+            default: term = {minus[14:0], 1'b0};
+        endcase
+        accumulate = prior + {{5{term[15]}}, term};
+    endfunction
+
+    wire signed [15:0] a_minus = -{a_base[14], a_base};
+    wire signed [15:0] b_minus = -{b_base[14], b_base};
+
+    always_ff @(posedge clk_mac) begin
+        for (integer l = 0; l < 16; l = l + 1) begin
+            if (clear)
+                dot_acc[l] <= 21'sd0;
+            else if (mac_fire && (|x_a) && unpack_w_nz[l])
+                dot_acc[l] <= accumulate(dot_acc[l], a_base, a_minus,
+                                         unpack_w_two[l], unpack_w_neg[l]);
+        end
+    end
+
+    always_ff @(posedge clk_pair) begin
+        for (integer l = 0; l < 16; l = l + 1) begin
+            if (clear && paired)
+                dot_other[l] <= 21'sd0;
+            else if (mac_fire && paired && (|x_b) && unpack_w_nz[l])
+                dot_other[l] <= accumulate(dot_other[l], b_base, b_minus,
+                                           unpack_w_two[l], unpack_w_neg[l]);
+        end
+    end
+endmodule
+
+`default_nettype wire
+
+// SPDX-License-Identifier: Apache-2.0
+`default_nettype none
+
+// Consume exactly one K32 group. The active row streams to bank 3;
+// its partner stays resident and becomes the first row next time.
+// With BUFFERED, the producer can reuse its registers after a single push.
+module scale_accumulate #(
+    parameter bit CONTINUOUS = 1,
+    parameter bit BUFFERED = 1,
+    parameter bit RESIDENT = 0
+) (
+    input wire clk, clk_fp, clk_snapshot, rst_n, start,
+    input wire paired, second_io, reverse, clear_prior,
+    input wire [4:0] panel_cols,
+    input wire [9:0] y_base, y_stride,
+    input wire [335:0] dots_a, dots_b,
+    input wire [15:0] sx_a, sx_b,
+    input wire [255:0] weights,
+    output logic busy,
+    output wire fire, done, fault,
+
+    output wire y_valid, y_write,
+    output wire [9:0] y_addr,
+    output wire [31:0] y_wdata,
+    input wire y_ready, y_reply,
+    input wire [31:0] y_data,
+
+    // Tile-level load, store and epilogue have exclusive use when idle.
+    input wire load, load_window,
+    input wire [1:0] load_group,
+    input wire [3:0] load_lane, read_lane,
+    input wire [31:0] load_data,
+    output wire [31:0] read_data
+);
+    logic [31:0] prior [0:15];
+    logic [31:0] partner [0:15];
+    assign read_data = second_io ? partner[read_lane] : prior[read_lane];
+
+    wire [335:0] a, b;
+    wire [15:0] sa, sb;
+    wire [255:0] sw;
+    wire flip, zero_prior;
+    if (BUFFERED) begin : handoff
+        logic [335:0] ha, hb;
+        logic [15:0] hsa, hsb;
+        logic [255:0] hsw;
+        logic hflip, hzero;
+        always_ff @(posedge clk_snapshot) begin
+            if (start) begin
+                ha <= dots_a;
+                if (paired) hb <= dots_b;
+                hsa <= sx_a;
+                hsb <= sx_b;
+                hsw <= weights;
+                hflip <= reverse;
+                hzero <= clear_prior;
+            end
+        end
+        assign {a,b,sa,sb,sw,flip,zero_prior} = {ha,hb,hsa,hsb,hsw,hflip,hzero};
+    end else begin : direct
+        wire _unused_clk_snapshot = clk_snapshot;
+        assign {a,b,sa,sb,sw,flip,zero_prior} =
+            {dots_a,dots_b,sx_a,sx_b,weights,reverse,clear_prior};
+    end
+
+    logic second_in, second_out, failed;
+    logic [4:0] sent, retired, requested, buffered;
+    logic [2:0] reads;
+    wire out_valid, in_ready, out_fault;
+    wire [3:0] out_lane;
+    wire [31:0] result;
+    wire spilling = !RESIDENT && busy && paired && !second_out;
+    wire fetching = !RESIDENT && busy && paired && !zero_prior;
+    wire row = paired && (second_in ^ flip);
+    wire [3:0] lane = sent[3:0];
+
+    // The scratchpad returns both reads and writes after three clocks.
+    // Reuse lanes already consumed by row A for the prefix of row B.
+    // A blocked write holds the entire scaler. Streaming reads only start
+    // after the last write, when the scaler can no longer stall.
+    wire prefix = !second_out && (CONTINUOUS ? !out_valid : sent < 3);
+    wire read_req = fetching && (prefix || second_out) && requested < panel_cols;
+    wire reply = y_reply && reads[2];
+    wire stream = fetching && second_in && sent >= buffered;
+    wire valid = busy && sent < panel_cols && (!stream || reply);
+    wire [31:0] old = zero_prior ? 32'd0 : stream ? y_data :
+                      RESIDENT && second_in ? partner[lane] : prior[lane];
+    wire ready = !spilling || y_ready;
+    wire take = out_valid && ready;
+    wire row_done = take && retired + 5'd1 == panel_cols;
+    assign fire = valid && in_ready;
+    assign done = row_done && (!paired || second_out);
+    assign fault = done && (failed || out_fault);
+    assign y_write = spilling && out_valid;
+    assign y_valid = y_write || read_req;
+    assign y_addr = y_write ? y_base + (flip ? y_stride : 10'd0) + {6'd0,out_lane}
+                            : y_base + (flip ? 10'd0 : y_stride) + {5'd0,requested};
+    assign y_wdata = result;
+
+    fp32_block_scaler scaler (
+        .clk(clk), .payload_clk(clk_fp), .rst_n(rst_n),
+        .in_valid(valid), .in_ready(in_ready), .in_lane(lane),
+        .in_dot(row ? b[21*lane+:21] : a[21*lane+:21]),
+        .in_sx(row ? sb : sa), .in_sw(sw[16*lane+:16]), .in_acc(old),
+        .out_valid(out_valid), .out_ready(ready), .out_lane(out_lane),
+        .out_acc(result), .out_fault(out_fault)
+    );
+
+`ifdef SYNCHRONOUS_STATE_RESET
+    always_ff @(posedge clk) begin
+`else
+    always_ff @(posedge clk or negedge rst_n) begin
+`endif
+        if (!rst_n) begin
+            busy <= 0;
+            second_in <= 0;
+            second_out <= 0;
+            sent <= 0;
+            retired <= 0;
+            requested <= 0;
+            buffered <= 0;
+            reads <= 0;
+            failed <= 0;
+        end else if (start) begin
+            busy <= 1;
+            second_in <= 0;
+            second_out <= 0;
+            sent <= 0;
+            retired <= 0;
+            requested <= 0;
+            buffered <= 0;
+            reads <= 0;
+            failed <= 0;
+        end else if (busy) begin
+            reads <= {reads[1:0], read_req && y_ready};
+            if (read_req && y_ready) requested <= requested + 5'd1;
+            if (spilling && reply) buffered <= buffered + 5'd1;
+            if (fire) sent <= sent + 5'd1;
+            if (paired && !second_in &&
+                (CONTINUOUS ? (fire && sent + 5'd1 == panel_cols) : row_done)) begin
+                sent <= 0;
+                second_in <= 1;
+            end
+            if (take) begin
+                if (out_fault) failed <= 1;
+                if (row_done) begin
+                    retired <= 0;
+                    second_out <= 1;
+                    if (done) busy <= 0;
+                end else retired <= retired + 5'd1;
+            end
+        end
+    end
+
+    // Resident rows retire in order. Open one four-word group before the
+    // write edge, including while waiting for data. Keep the original word
+    // enable so bubbles leave the registers alone. Only registered state
+    // drives the gates, independent of scratchpad grants and external reset.
+    (* keep *) wire [7:0] clk_acc;
+`ifdef FP32_PHASE_GATES
+    wire [2:0] group_index = load_window ? {second_io,load_group} : {second_out,retired[3:2]};
+    logic [7:0] run_acc;
+    always_ff @(negedge clk)
+        run_acc <= (load_window || busy) ? (8'b1 << group_index) : 8'b0;
+    assign clk_acc = {8{clk}} & run_acc;
+`else
+    wire _unused_acc = ^{load_window,load_group};
+    assign clk_acc = {8{clk}};
+`endif
+
+    wire acc_write = load || (busy && take);
+    wire [4:0] write_index = load ? {second_io,load_lane} : {second_out,out_lane};
+    wire [31:0] write_data = load ? load_data : result;
+    for (genvar i = 0; i < 16; i++) begin : words
+        logic [31:0] a_word, b_word;
+        assign prior[i] = a_word;
+        assign partner[i] = b_word;
+        always_ff @(posedge clk_acc[i/4])
+            if (acc_write && write_index == i) a_word <= write_data;
+        always_ff @(posedge clk_acc[4+i/4])
+            if (acc_write && write_index == 16+i) b_word <= write_data;
+    end
+`ifdef CHECK_ACC_GATES
+    always @(posedge clk) if (rst_n) begin
+        assert (RESIDENT && $onehot0(run_acc));
+        if (acc_write) assert (run_acc[write_index[4:2]]);
+        if (load) assert (!busy);
+        if (busy && take) assert (out_lane == retired[3:0]);
+    end
+`endif
+endmodule
+
+`default_nettype wire
+
+// SPDX-License-Identifier: Apache-2.0
+`default_nettype none
+
+// V2 two-row engine. The job sequencer owns tile geometry and metadata.
+// Fetch, compute and scale own their respective queues and payloads.
+// The experiment parameters are constants at elaboration, never runtime modes.
 module fp32_matmul_engine #(
-    parameter bit OVERLAP = 1'b1
+    parameter bit OVERLAP = 1'b1,
+    parameter bit RECYCLE = 1'b1,
+    parameter bit RESIDENT = 1'b1,
+    parameter bit CONTINUOUS = 1'b1,
+    parameter bit PREFETCH = 1'b1,
+    parameter bit BUFFERED = 1'b1
 ) (
     input  wire         clk,
     input  wire         rst_n,
@@ -126,12 +524,11 @@ module fp32_matmul_engine #(
     wire [4:0] next_row = row_idx + (paired ? 5'd2 : 5'd1);
     wire [9:0] y_stride = {3'd0, n_count};
     wire [8:0] x_stride = {2'd0, num_blocks, 3'd0};
-    logic mac_second, scale_second, io_second, sx_second;
-    wire spill = OVERLAP && paired;
-    wire local_pair = !OVERLAP && paired;
-    wire scale_row = paired && (scale_second ^ (OVERLAP && block_idx[0]));
-    wire zero_prior = d_first && block_idx == 0;
 
+    logic io_second, sx_second;
+    wire both_local = RESIDENT && paired;
+    wire more = {1'b0, block_idx} + 4'd1 < num_blocks;
+    wire [9:0] y_base = row_y_base + {3'd0,panel_base};
     // Bank 3 load/store counters
     logic [4:0] acc_req_idx, acc_rsp_idx;
     // Scale fetch state
@@ -140,27 +537,6 @@ module fp32_matmul_engine #(
     logic [31:0] sx_pair, sx_other;
     logic [15:0] sw_f16 [0:15];
 
-    // 16-lane resident FP32 accumulators & 21-bit signed K32 dot registers (no reset on payload)
-    logic [31:0]        acc_fp32 [0:15];
-    logic [31:0]        other_fp32 [0:15];
-    logic signed [20:0] dot_acc [0:15], dot_other [0:15];
-
-    // Credit-reserved 4-entry FIFOs for W words (Bank 0/1) and X words (Bank 2)
-    logic [31:0] w_fifo [0:3];
-    logic [1:0]  w_fhead, w_ftail;
-    logic [2:0]  w_fcount, w_inflight;
-    logic [7:0]  w_req_cnt;
-
-    logic [31:0] x_fifo [0:3];
-    logic [1:0]  x_fhead, x_ftail;
-    logic [2:0]  x_fcount, x_inflight;
-    logic [4:0]  x_req_cnt;
-    logic [1:0]  x_byte_sel;
-
-    logic [4:0]  mac_k;
-
-    // Scaler & Epilogue control counters
-    logic [4:0]  sc_in_lane, sc_out_cnt;
     logic        job_fault;
     logic [4:0]  ep_in_lane, ep_out_cnt;
 
@@ -180,101 +556,101 @@ module fp32_matmul_engine #(
 
     wire [5:0] rq_total_blocks = (n_count == 7'd64) ? {m_count, 1'b0} : {1'b0, m_count};
 
-    // Only registered phase/reset signals select clocks. The falling edge
-    // gives the enable a full low phase to settle. Preserve all write enables.
+    wire scale_busy, scale_fire, scale_done, scale_fault;
+    logic pending;
+    wire lookahead;
     // Only the unpacker needs a clock during reset. Its sampled reset opens
     // the MAC branch by the second rising edge. Keep raw reset off the gates.
 `ifdef FP32_PHASE_GATES
-    logic run_mac, run_meta, run_fp, reset_sample;
+    logic run_mac, run_meta, run_fp, run_snapshot, reset_sample;
     always_ff @(posedge clk) reset_sample <= !rst_n;
     always_ff @(negedge clk) begin
-        run_mac  <= reset_sample || state == BLOCK_SETUP || state == MAC_RUN;
+        run_mac  <= reset_sample || state == BLOCK_SETUP || state == MAC_RUN ||
+                    (PREFETCH && (state == FETCH_SX || state == FETCH_SW || lookahead));
+        // Each handoff is already qualified by pending. Keep its payload
+        // off the clock used to fetch the next group of scale factors.
+        run_snapshot <= pending;
         run_meta <= state == IDLE || state == FETCH_SX || state == FETCH_SW;
         run_fp   <= state == VALIDATE || state == ACC_LOAD ||
-                    state == SCALE_RUN || state == ACT_RUN || state == ACC_STORE;
+                    scale_busy || state == SCALE_RUN || state == ACT_RUN || state == ACC_STORE;
     end
     (* keep *) wire clk_mac;
     (* keep *) wire clk_meta;
+    (* keep *) wire clk_snapshot;
     (* keep *) wire clk_fp;
     assign clk_mac  = clk & run_mac;
     assign clk_meta = clk & run_meta;
+    assign clk_snapshot = clk & run_snapshot;
     assign clk_fp   = clk & run_fp;
 `else
-    wire clk_mac = clk, clk_meta = clk, clk_fp = clk;
+    wire clk_mac = clk, clk_meta = clk, clk_fp = clk, clk_snapshot = clk;
 `endif
 
-    // Unpacker instance (5 formats + Radix-4 Modified Booth recoder + zero-X skip)
-    wire [31:0] x_word_a = x_fifo[x_fhead];
-    wire [31:0] x_word_b = x_fifo[x_fhead+2'd1];
-    wire [7:0] x_a = x_word_a[8*x_byte_sel +: 8];
-    wire [7:0] x_b = x_word_b[8*x_byte_sel +: 8];
-    // An all-zero pair needs just one step. If only one row is nonzero
-    // its slices can use consecutive clocks, including Q4 and Q8.
-    wire both_live = paired && |x_a && |x_b;
-    wire mac_row = paired && (mac_second || !(|x_a));
-    wire [7:0] x_cur_byte = mac_row ? x_b : x_a;
-    wire x_zero = !(|x_cur_byte);
-    wire        unpack_clear = (state == BLOCK_SETUP);
-    wire        unpack_w_valid = (state == MAC_RUN) && (w_fcount != 3'd0);
-    wire        unpack_w_ready;
-    wire        unpack_row_valid;
-    wire [15:0] unpack_w_nz, unpack_w_neg, unpack_w_two;
-    wire [1:0]  unpack_w_shift;
-    wire        unpack_last_slice;
-    wire mac_fire = state == MAC_RUN && (x_fcount >= (paired ? 2 : 1)) && unpack_row_valid;
-    wire slice_done = mac_fire && (!both_live || mac_second);
+    wire pair_active = paired && (state == BLOCK_SETUP || state == MAC_RUN);
+`ifdef FP32_PHASE_GATES
+    logic run_pair;
+    always_ff @(negedge clk) run_pair <= pair_active;
+    (* keep *) wire clk_pair;
+    assign clk_pair = clk & run_pair;
+`else
+    wire clk_pair = clk;
+`endif
 
-    fp32_weight_unpack unpacker (
-        .clk(clk_mac), .rst_n(rst_n), .clear(unpack_clear), .wformat(d_wformat),
-        .skip_slices(x_zero),
-        .word_valid(unpack_w_valid), .word_ready(unpack_w_ready), .word_data(w_fifo[w_fhead]),
-        .row_valid(unpack_row_valid), .row_ready(slice_done),
-        .w_nz(unpack_w_nz), .w_neg(unpack_w_neg), .w_two(unpack_w_two),
-        .w_shift(unpack_w_shift), .w_last_slice(unpack_last_slice)
+    // The next K32 group can borrow the empty operand queues while this
+    // group scales. No speculative reads across a row or command boundary.
+    wire mac_fire, mac_done;
+    wire scale_start = BUFFERED ? (pending && !scale_busy && !job_fault) : mac_done;
+    assign lookahead = PREFETCH && !BUFFERED && state == SCALE_RUN && more;
+
+    wire [2:0] fetch_block = block_idx + {2'd0, lookahead};
+    wire [9:0] w_base = panel_w_base + ({2'd0,w_words_per_block} * {7'd0,fetch_block});
+    wire [8:0] x_base = row_x_base + {3'd0,fetch_block,3'd0};
+    wire clear_fifo = PREFETCH && !BUFFERED ?
+        (mac_done || (state == BLOCK_SETUP && block_idx == 0)) : state == BLOCK_SETUP;
+
+    wire w_valid, x_valid, x_reply;
+    wire [9:0] w_addr, x_addr;
+    wire word_valid, word_ready, pair_valid, pair_ready;
+    wire [31:0] word_data, x_word_a, x_word_b;
+    wire [335:0] dots_a, dots_b;
+    wire bank2_meta = mem_rsp_valid[2] && !x_reply;
+    operand_fetch #(.RECYCLE(RECYCLE)) fetch (
+        .clk(clk), .clk_mac(clk_mac), .rst_n(rst_n), .clear(clear_fifo),
+        .paired(paired), .w_words_per_block(w_words_per_block),
+        .w_base(w_base), .x_base(x_base), .x_stride(x_stride),
+        .fetch_w(state == MAC_RUN || lookahead ||
+                 (PREFETCH && (state == FETCH_SX || state == FETCH_SW))),
+        .fetch_x(state == MAC_RUN || lookahead),
+        .w_valid(w_valid), .x_valid(x_valid), .w_addr(w_addr), .x_addr(x_addr),
+        .w_ready(d_wbank ? mem_ready[1] : mem_ready[0]), .x_ready(mem_ready[2]),
+        .w_reply(d_wbank ? mem_rsp_valid[1] : mem_rsp_valid[0]),
+        .bank2_reply(mem_rsp_valid[2]), .x_reply(x_reply),
+        .w_data(d_wbank ? mem_rdata[63:32] : mem_rdata[31:0]), .x_data(mem_rdata[95:64]),
+        .word_valid(word_valid), .word_ready(word_ready), .word_data(word_data),
+        .pair_valid(pair_valid), .pair_ready(pair_ready), .x_word_a(x_word_a), .x_word_b(x_word_b)
+    );
+
+    compute_array array (
+        .clk(clk), .clk_mac(clk_mac), .clk_pair(clk_pair), .rst_n(rst_n),
+        .clear(state == BLOCK_SETUP), .run(state == MAC_RUN),
+        .paired(paired), .d_wformat(d_wformat),
+        .word_valid(word_valid), .word_ready(word_ready), .word_data(word_data),
+        .pair_valid(pair_valid), .pair_ready(pair_ready), .x_word_a(x_word_a), .x_word_b(x_word_b),
+        .mac_fire(mac_fire), .complete(mac_done), .dots_a(dots_a), .dots_b(dots_b)
     );
 
     wire sx_high = (row_idx[0] && num_blocks[0]) ^ block_idx[0];
     wire sx_other_high = sx_high ^ num_blocks[0];
     wire [15:0] sx_a = sx_high ? sx_pair[31:16] : sx_pair[15:0];
     wire [15:0] sx_b = sx_other_high ? sx_other[31:16] : sx_other[15:0];
-    wire [15:0] sx_f16 = scale_row ? sx_b : sx_a;
 
-    // Process the resident row first and write results directly to Bank 3.
-    // The other row ends up resident, so reverse order at every K32 boundary.
-    // Use the first three free port slots to prefetch up to three old words.
-    // The scratchpad always returns an accepted grant three clocks later.
-    // Any missed grants just shorten the prefix, leaving bubbles in row two.
-    wire spilling = state == SCALE_RUN && spill && !scale_second;
-    wire fetching = state == SCALE_RUN && spill && !zero_prior;
-    wire prefix = fetching && !scale_second && sc_in_lane < 3;
-    wire stream_read = fetching && scale_second && acc_req_idx < panel_cols;
-    logic [2:0] read_pipe;
-    wire scale_reply = mem_rsp_valid[3] && read_pipe[2];
-    wire from_mem = fetching && scale_second && sc_in_lane >= acc_rsp_idx;
-    wire [31:0] resident = local_pair && scale_second ?
-                            other_fp32[sc_in_lane[3:0]] : acc_fp32[sc_in_lane[3:0]];
-    wire [31:0] sc_prior = zero_prior ? 32'd0 : from_mem ? mem_rdata[127:96] : resident;
-    wire sc_in_valid = state == SCALE_RUN && sc_in_lane < panel_cols &&
-                       (!from_mem || scale_reply);
-    wire sc_ready = !spilling || mem_ready[3];
-    wire        sc_in_ready;
-    wire        sc_out_valid;
-    wire [3:0]  sc_out_lane;
-    wire [31:0] sc_out_acc;
-    wire        sc_out_fault;
-
-    fp32_block_scaler scaler (
-        .clk(clk), .payload_clk(clk_fp), .rst_n(rst_n),
-        .in_valid(sc_in_valid), .in_ready(sc_in_ready),
-        .in_lane(sc_in_lane[3:0]),
-        .in_dot(scale_row ? dot_other[sc_in_lane[3:0]] : dot_acc[sc_in_lane[3:0]]),
-        .in_sx(sx_f16),
-        .in_sw(sw_f16[sc_in_lane[3:0]]),
-        .in_acc(sc_prior),
-        .out_valid(sc_out_valid), .out_ready(sc_ready),
-        .out_lane(sc_out_lane), .out_acc(sc_out_acc), .out_fault(sc_out_fault)
-    );
-
+    wire [255:0] weights;
+    for (genvar j = 0; j < 16; j++) begin : pack_weights
+        assign weights[j*16+:16] = sw_f16[j];
+    end
+    wire y_valid, y_write;
+    wire [9:0] y_addr;
+    wire [31:0] y_wdata, acc_data;
     // Profile-2 Rev 3 Streaming Epilogue (ReLU / PWL SiLU + K32 INT8 Requant)
     wire        ep_act_in_valid = (state == ACT_RUN) && (ep_in_lane < panel_cols);
     wire        ep_act_out_valid;
@@ -286,10 +662,27 @@ module fp32_matmul_engine #(
     wire [10:0] ep_rq_recip_eff;
     wire [7:0]  ep_rq_q8_out;
 
+
+    scale_accumulate #(.CONTINUOUS(CONTINUOUS), .BUFFERED(BUFFERED), .RESIDENT(RESIDENT)) scale (
+        .clk(clk), .clk_fp(clk_fp), .clk_snapshot(clk_snapshot), .rst_n(rst_n), .start(scale_start),
+        .paired(paired), .second_io(both_local && io_second), .reverse(!RESIDENT && block_idx[0]), .clear_prior(d_first && block_idx == 0),
+        .panel_cols(panel_cols), .y_base(y_base), .y_stride(y_stride),
+        .dots_a(dots_a), .dots_b(dots_b), .sx_a(sx_a), .sx_b(sx_b), .weights(weights),
+        .busy(scale_busy), .fire(scale_fire), .done(scale_done), .fault(scale_fault),
+        .y_valid(y_valid), .y_write(y_write), .y_addr(y_addr), .y_wdata(y_wdata),
+        .y_ready(mem_ready[3]), .y_reply(mem_rsp_valid[3]), .y_data(mem_rdata[127:96]),
+        .load_window(state == ACC_LOAD || state == ACT_RUN),
+        .load_group(state == ACT_RUN ? ep_out_cnt[3:2] : acc_rsp_idx[3:2]),
+        .load((state == ACC_LOAD && mem_rsp_valid[3]) || (state == ACT_RUN && ep_act_out_valid)),
+        .load_lane(state == ACT_RUN ? ep_act_out_lane : acc_rsp_idx[3:0]),
+        .load_data(state == ACT_RUN ? ep_act_out_data : mem_rdata[127:96]),
+        .read_lane(state == ACT_RUN ? ep_in_lane[3:0] : acc_req_idx[3:0]), .read_data(acc_data)
+    );
+
     fp32_epilogue epilogue (
         .clk(clk), .rst_n(rst_n),
         .act_in_valid(ep_act_in_valid), .act_mode(d_act),
-        .act_in_lane(ep_in_lane[3:0]), .act_in_data(acc_fp32[ep_in_lane[3:0]]),
+        .act_in_lane(ep_in_lane[3:0]), .act_in_data(acc_data),
         .act_out_valid(ep_act_out_valid), .act_out_lane(ep_act_out_lane), .act_out_data(ep_act_out_data),
         .rq_max_abs(rq_max_abs),
         .rq_sx_f16(ep_rq_sx_f16), .rq_is_zero(ep_rq_is_zero),
@@ -321,30 +714,7 @@ module fp32_matmul_engine #(
                     ((d_wscale == WSC_K64) && block_idx[0]) ||
                     ((d_wscale == WSC_K128) && (|block_idx[1:0]));
 
-    // Shared Radix-4 Booth shift-add partial terms computed ONCE for all 16 lanes:
-    //   x_base15 = sign_extend(x) << (2 * unpack_w_shift)  in [-8192, +8128]
-    //   x_pos1 / x_neg1 / x_pos2 / x_neg2                  in [-16384, +16384]
-    wire signed [14:0] x_base15 = $signed({{7{x_cur_byte[7]}}, x_cur_byte}) <<< {unpack_w_shift, 1'b0};
-    wire signed [15:0] x_pos1   = {x_base15[14], x_base15};
-    wire signed [15:0] x_neg1   = -x_pos1;
-    wire signed [15:0] x_pos2   = {x_base15, 1'b0};
-    wire signed [15:0] x_neg2   = -x_pos2;
-
-    // Memory request generation
-    wire w_can_req = (state == MAC_RUN) && (w_req_cnt < w_words_per_block) &&
-                     (({1'b0, w_fcount} + {1'b0, w_inflight}) < 4'd4);
-    wire x_can_req = (state == MAC_RUN) && (x_req_cnt < (paired ? 5'd16 : 5'd8)) &&
-                     (({1'b0, x_fcount} + {1'b0, x_inflight}) < 4'd4);
-
-    wire [9:0] w_req_addr = panel_w_base + ({2'd0, w_words_per_block} * {7'd0, block_idx}) + {2'd0, w_req_cnt};
-    wire [9:0] x_req_addr = {1'b0, row_x_base} + {4'd0, block_idx, 3'd0} +
-        (paired ? {7'd0,x_req_cnt[3:1]} : {7'd0,x_req_cnt[2:0]}) +
-        ((paired && x_req_cnt[0]) ? {1'b0,x_stride} : 10'd0);
-    wire [9:0] y_base = row_y_base + {3'd0,panel_base};
     wire [9:0] y_req_addr = y_base + (io_second ? y_stride : 10'd0) + {5'd0,acc_req_idx};
-    wire [9:0] y_stream_addr = y_base + (block_idx[0] ? 10'd0 : y_stride) + {5'd0,acc_req_idx};
-    wire [9:0] y_spill_addr = y_base + (block_idx[0] ? y_stride : 10'd0) + {6'd0,sc_out_lane};
-
     assign job_ready  = rst_n && (state == IDLE);
     assign done_valid = rst_n && (state == RESULT);
 
@@ -355,6 +725,23 @@ module fp32_matmul_engine #(
         mem_wdata = 128'd0;
         mem_wstrb = 16'd0;
 
+
+        if (w_valid) begin
+            mem_valid[{1'b0,d_wbank}] = 1'b1;
+            if (d_wbank) mem_addr[19:10] = w_addr;
+            else mem_addr[9:0] = w_addr;
+        end
+        if (x_valid) begin
+            mem_valid[2] = 1'b1;
+            mem_addr[29:20] = x_addr;
+        end
+        if (y_valid) begin
+            mem_valid[3] = 1'b1;
+            mem_write[3] = y_write;
+            mem_addr[39:30] = y_addr;
+            mem_wdata[127:96] = y_wdata;
+            mem_wstrb[15:12] = y_write ? 4'hf : 4'h0;
+        end
         case (state)
             ACC_LOAD: begin
                 if (acc_req_idx < panel_cols) begin
@@ -374,39 +761,12 @@ module fp32_matmul_engine #(
                     mem_addr[29:20] = 10'h200 + {3'd0, sw_base[7:1]} + {6'd0, sw_issued};
                 end
             end
-            MAC_RUN: begin
-                if (w_can_req) begin
-                    if (d_wbank) begin
-                        mem_valid[1] = 1'b1;
-                        mem_addr[19:10] = w_req_addr;
-                    end else begin
-                        mem_valid[0] = 1'b1;
-                        mem_addr[9:0] = w_req_addr;
-                    end
-                end
-                if (x_can_req) begin
-                    mem_valid[2] = 1'b1;
-                    mem_addr[29:20] = x_req_addr;
-                end
-            end
-            SCALE_RUN: begin
-                if (spilling && sc_out_valid) begin
-                    mem_valid[3] = 1'b1;
-                    mem_write[3] = 1'b1;
-                    mem_addr[39:30] = y_spill_addr;
-                    mem_wdata[127:96] = sc_out_acc;
-                    mem_wstrb[15:12] = 4'hf;
-                end else if (prefix || stream_read) begin
-                    mem_valid[3] = 1'b1;
-                    mem_addr[39:30] = y_stream_addr;
-                end
-            end
             ACC_STORE: begin
                 if (acc_req_idx < panel_cols) begin
                     mem_valid[3] = 1'b1;
                     mem_write[3] = 1'b1;
                     mem_addr[39:30] = y_req_addr;
-                    mem_wdata[127:96] = local_pair && io_second ? other_fp32[acc_req_idx[3:0]] : acc_fp32[acc_req_idx[3:0]];
+                    mem_wdata[127:96] = acc_data;
                     mem_wstrb[15:12] = 4'hf;
                 end
             end
@@ -444,15 +804,7 @@ module fp32_matmul_engine #(
         endcase
     end
 
-    wire w_bank_acc = d_wbank ? (mem_valid[1] && mem_ready[1]) : (mem_valid[0] && mem_ready[0]);
-    wire w_bank_rsp = d_wbank ? mem_rsp_valid[1] : mem_rsp_valid[0];
-    wire [31:0] w_bank_rdata = d_wbank ? mem_rdata[63:32] : mem_rdata[31:0];
-    wire x_bank_acc = (state == MAC_RUN) && mem_valid[2] && mem_ready[2];
-    wire x_bank_rsp = (state == MAC_RUN) && mem_rsp_valid[2];
-    wire x_fifo_pop = slice_done && unpack_last_slice && (x_byte_sel == 2'd3);
-    wire w_fifo_pop = unpack_w_valid && unpack_w_ready;
-
-    wire _unused_engine = &{1'b0, sx_address[0], d_n_m1[7:6], d_n_m1[3:0], panel_idx, w_words_per_panel[10], ACT_RELU, ACT_SILU};
+    wire _unused_engine = &{1'b0, OVERLAP, sx_address[0], d_n_m1[7:6], d_n_m1[3:0], panel_idx, w_words_per_panel[10], ACT_RELU, ACT_SILU};
 
     // Control FSM (synchronous/async reset on control FFs only)
 `ifdef SYNCHRONOUS_STATE_RESET
@@ -462,8 +814,9 @@ module fp32_matmul_engine #(
 `endif
         if (!rst_n) begin
             state <= IDLE;
-            scale_second <= 0; mac_second <= 0;
-            sx_second <= 0; io_second <= 0; read_pipe <= 0;
+            pending <= 0;
+            sx_second <= 0;
+            io_second <= 0;
             done_status <= STATUS_DONE;
             m_count <= 5'd0;
             n_count <= 7'd0;
@@ -481,12 +834,6 @@ module fp32_matmul_engine #(
             sx_req_sent <= 1'b0;
             sw_issued <= 4'd0;
             sw_received <= 4'd0;
-            w_fhead <= 2'd0; w_ftail <= 2'd0; w_fcount <= 3'd0; w_inflight <= 3'd0; w_req_cnt <= 8'd0;
-            x_fhead <= 2'd0; x_ftail <= 2'd0; x_fcount <= 3'd0; x_inflight <= 3'd0; x_req_cnt <= 5'd0;
-            x_byte_sel <= 2'd0;
-            mac_k <= 5'd0;
-            sc_in_lane <= 5'd0;
-            sc_out_cnt <= 5'd0;
             ep_in_lane <= 5'd0;
             ep_out_cnt <= 5'd0;
             rq_sx_idx <= 6'd0;
@@ -504,10 +851,12 @@ module fp32_matmul_engine #(
             cycles_compute <= 32'd0;
             cycles_wait <= 32'd0;
         end else begin
-            read_pipe <= {read_pipe[1:0], state == SCALE_RUN && mem_valid[3] && mem_ready[3] && !mem_write[3]};
+            if (scale_fault) job_fault <= 1;
+            if (BUFFERED && mac_done) pending <= 1;
+            if (scale_start || state == RESULT) pending <= 0;
             if (state != IDLE && state != RESULT) begin
                 cycles_total <= cycles_total + 32'd1;
-                if (mac_fire || (sc_in_valid && sc_in_ready) || ep_act_in_valid) cycles_compute <= cycles_compute + 32'd1;
+                if (mac_fire || scale_fire || ep_act_in_valid) cycles_compute <= cycles_compute + 32'd1;
                 else cycles_wait <= cycles_wait + 32'd1;
             end
 
@@ -554,8 +903,8 @@ module fp32_matmul_engine #(
                             acc_rsp_idx <= 5'd0;
                             block_idx <= 3'd0;
                             acc_req_idx <= 0;
-                            io_second <= local_pair && !io_second;
-                            if (!local_pair || io_second) state <= BLOCK_SETUP;
+                            io_second <= both_local && !io_second;
+                            if (!both_local || io_second) state <= BLOCK_SETUP;
                         end else begin
                             acc_rsp_idx <= acc_rsp_idx + 5'd1;
                         end
@@ -566,16 +915,8 @@ module fp32_matmul_engine #(
                     sx_req_sent <= 1'b0;
                     sw_issued <= 4'd0;
                     sw_received <= 4'd0;
-                    w_fhead <= 2'd0; w_ftail <= 2'd0; w_fcount <= 3'd0; w_inflight <= 3'd0; w_req_cnt <= 8'd0;
-                    x_fhead <= 2'd0; x_ftail <= 2'd0; x_fcount <= 3'd0; x_inflight <= 3'd0; x_req_cnt <= 5'd0;
-                    x_byte_sel <= 2'd0;
-                    mac_k <= 5'd0;
-                    sc_in_lane <= 5'd0;
-                    sc_out_cnt <= 5'd0;
                     acc_req_idx <= 0;
                     acc_rsp_idx <= 0;
-                    mac_second <= 0;
-                    scale_second <= 0;
                     sx_second <= paired && sx_high;
                     if (!sx_high || (paired && !sx_other_high)) state <= FETCH_SX;
                     else if (reuse_sw) state <= MAC_RUN;
@@ -584,7 +925,7 @@ module fp32_matmul_engine #(
 
                 FETCH_SX: begin
                     if (mem_valid[2] && mem_ready[2]) sx_req_sent <= 1'b1;
-                    if (mem_rsp_valid[2]) begin
+                    if (bank2_meta) begin
                         sx_req_sent <= 1'b0;
                         if (paired && !sx_second && (block_idx == 0 || !sx_other_high))
                             sx_second <= 1;
@@ -596,83 +937,35 @@ module fp32_matmul_engine #(
                 FETCH_SW: begin
                     // Bank 2 replies in order. Retire the entire burst before X fetches.
                     if (mem_valid[2] && mem_ready[2]) sw_issued <= sw_issued + 4'd1;
-                    if (mem_rsp_valid[2]) begin
+                    if (bank2_meta) begin
                         sw_received <= sw_received + 4'd1;
                         if (sw_received + 4'd1 == sw_words) state <= MAC_RUN;
                     end
                 end
 
-                MAC_RUN: begin
-                    // W request/response/FIFO bookkeeping
-                    if (w_bank_acc) w_req_cnt <= w_req_cnt + 8'd1;
-                    case ({w_bank_acc, w_bank_rsp})
-                        2'b10: w_inflight <= w_inflight + 3'd1;
-                        2'b01: w_inflight <= w_inflight - 3'd1;
-                        default: begin end
-                    endcase
-                    if (w_bank_rsp) w_ftail <= w_ftail + 2'd1;
-                    if (w_fifo_pop) w_fhead <= w_fhead + 2'd1;
-                    case ({w_bank_rsp, w_fifo_pop})
-                        2'b10: w_fcount <= w_fcount + 3'd1;
-                        2'b01: w_fcount <= w_fcount - 3'd1;
-                        default: begin end
-                    endcase
 
-                    // X request/response/FIFO bookkeeping
-                    if (x_bank_acc) x_req_cnt <= x_req_cnt + 5'd1;
-                    case ({x_bank_acc, x_bank_rsp})
-                        2'b10: x_inflight <= x_inflight + 3'd1;
-                        2'b01: x_inflight <= x_inflight - 3'd1;
-                        default: begin end
-                    endcase
-                    if (x_bank_rsp) x_ftail <= x_ftail + 2'd1;
-                    if (x_fifo_pop) x_fhead <= x_fhead + (paired ? 2'd2 : 2'd1);
-                    x_fcount <= x_fcount + {2'b0,x_bank_rsp} -
-                                (x_fifo_pop ? (paired ? 3'd2 : 3'd1) : 3'd0);
-                    if (mac_fire) mac_second <= !slice_done;
-                    if (slice_done && unpack_last_slice) begin
-                        x_byte_sel <= x_byte_sel + 2'd1;
-                        if (mac_k == 5'd31) begin
-                            sc_in_lane <= 5'd0;
-                            sc_out_cnt <= 5'd0;
-                            state <= SCALE_RUN;
-                        end else begin
-                            mac_k <= mac_k + 5'd1;
-                        end
-                    end
-                end
+                MAC_RUN: if (mac_done) state <= SCALE_RUN;
 
                 SCALE_RUN: begin
-                    if (sc_in_valid && sc_in_ready)
-                        sc_in_lane <= sc_in_lane + 5'd1;
-                    if (mem_valid[3] && mem_ready[3] && !mem_write[3])
-                        acc_req_idx <= acc_req_idx + 5'd1;
-                    if (!scale_second && scale_reply) acc_rsp_idx <= acc_rsp_idx + 5'd1;
-                    if (sc_out_valid && sc_ready) begin
-                        if (sc_out_fault) job_fault <= 1'b1;
-                        if (sc_out_cnt + 5'd1 == panel_cols) begin
-                            if (paired && !scale_second) begin
-                                scale_second <= 1;
-                                sc_in_lane <= 0;
-                                sc_out_cnt <= 0;
-                            end else if (job_fault || sc_out_fault) begin
-                                done_status <= STATUS_FAULT;
-                                state <= RESULT;
-                            end else if ({1'b0, block_idx} + 4'd1 < num_blocks) begin
-                                block_idx <= block_idx + 3'd1;
-                                state <= BLOCK_SETUP;
-                            end else if (d_act != ACT_NONE) begin
-                                ep_in_lane <= 5'd0;
-                                ep_out_cnt <= 5'd0;
-                                state <= ACT_RUN;
-                            end else begin
-                                io_second <= spill && !block_idx[0];
-                                acc_req_idx <= 5'd0;
-                                acc_rsp_idx <= 5'd0;
-                                state <= ACC_STORE;
-                            end
+                    // With buffering, wait only for an empty handoff slot.
+                    // Keep the current dots stable until accepted. On a late
+                    // fault finish outstanding fetches, discarding that group.
+                    if (job_fault || scale_fault) begin
+                        done_status <= STATUS_FAULT;
+                        state <= RESULT;
+                    end else if (more && (BUFFERED ? scale_start : scale_done)) begin
+                        block_idx <= block_idx + 3'd1;
+                        state <= BLOCK_SETUP;
+                    end else if (scale_done && !pending) begin
+                        if (d_act != ACT_NONE) begin
+                            ep_in_lane <= 0;
+                            ep_out_cnt <= 0;
+                            state <= ACT_RUN;
                         end else begin
-                            sc_out_cnt <= sc_out_cnt + 5'd1;
+                            io_second <= !RESIDENT && paired && !block_idx[0];
+                            acc_req_idx <= 0;
+                            acc_rsp_idx <= 0;
+                            state <= ACC_STORE;
                         end
                     end
                 end
@@ -698,10 +991,9 @@ module fp32_matmul_engine #(
                         if (acc_rsp_idx + 5'd1 == panel_cols) begin
                             acc_req_idx <= 5'd0;
                             acc_rsp_idx <= 5'd0;
-                            io_second <= local_pair && !io_second;
-                            if (local_pair && !io_second) begin
-                                state <= ACC_STORE;
-                            end else if (next_row < m_count) begin
+                            io_second <= both_local && !io_second;
+                            if (both_local && !io_second) state <= ACC_STORE;
+                            else if (next_row < m_count) begin
                                 row_idx <= next_row;
                                 row_y_base <= row_y_base + (paired ? y_stride << 1 : y_stride);
                                 row_x_base <= row_x_base + (paired ? x_stride << 1 : x_stride);
@@ -815,64 +1107,22 @@ module fp32_matmul_engine #(
         if (state == IDLE && job_valid && job_ready)
             desc <= job_descriptor;
 
-        if (state == FETCH_SX && mem_rsp_valid[2]) begin
+        if (state == FETCH_SX && bank2_meta) begin
             if (sx_second) sx_other <= mem_rdata[95:64];
             else sx_pair <= mem_rdata[95:64];
         end
 
-        if (state == FETCH_SW && mem_rsp_valid[2]) begin
+        if (state == FETCH_SW && bank2_meta) begin
             sw_f16[sw_lane[3:0]] <= sw_high ? mem_rdata[95:80] : mem_rdata[79:64];
             if (!sw_high && (sw_lane + 5'd1 < panel_cols))
                 sw_f16[sw_lane[3:0] + 4'd1] <= mem_rdata[95:80];
         end
     end
 
-    always_ff @(posedge clk_fp) begin
-        if (state == ACC_LOAD && mem_rsp_valid[3]) begin
-            if (local_pair && io_second) other_fp32[acc_rsp_idx[3:0]] <= mem_rdata[127:96];
-            else acc_fp32[acc_rsp_idx[3:0]] <= mem_rdata[127:96];
-        end else if (spilling && scale_reply) begin
-            acc_fp32[acc_rsp_idx[3:0]] <= mem_rdata[127:96];
-        end else if (state == SCALE_RUN && sc_out_valid && !spilling) begin
-            if (local_pair && scale_second) other_fp32[sc_out_lane] <= sc_out_acc;
-            else acc_fp32[sc_out_lane] <= sc_out_acc;
-        end else if (state == ACT_RUN && ep_act_out_valid) begin
-            acc_fp32[ep_act_out_lane] <= ep_act_out_data;
-        end
-    end
-
-    always_ff @(posedge clk_mac) begin
-        if (state == BLOCK_SETUP) begin
-            for (integer l = 0; l < 16; l = l + 1) begin
-                dot_acc[l] <= 21'sd0;
-                dot_other[l] <= 21'sd0;
-            end
-        end else if (mac_fire && !x_zero) begin
-            for (integer l = 0; l < 16; l = l + 1) begin
-                if (unpack_w_nz[l]) begin
-                    logic signed [15:0] lane_term;
-                    logic signed [20:0] next_dot;
-                    case ({unpack_w_two[l], unpack_w_neg[l]})
-                        2'b00: lane_term = x_pos1;
-                        2'b01: lane_term = x_neg1;
-                        2'b10: lane_term = x_pos2;
-                        default: lane_term = x_neg2;
-                    endcase
-                    next_dot = (mac_row ? dot_other[l] : dot_acc[l]) + {{5{lane_term[15]}}, lane_term};
-                    if (mac_row) dot_other[l] <= next_dot;
-                    else dot_acc[l] <= next_dot;
-                end
-            end
-        end
-
-        if (state == MAC_RUN && w_bank_rsp) w_fifo[w_ftail] <= w_bank_rdata;
-        if (state == MAC_RUN && x_bank_rsp) x_fifo[x_ftail] <= mem_rdata[95:64];
-    end
-
     always_ff @(posedge clk) begin
         // Requant payload registers
         if ((state == ACC_STORE && mem_rsp_valid[3] && (acc_rsp_idx + 5'd1 == panel_cols) &&
-             !(local_pair && !io_second) && !(next_row < m_count) && !(panel_base + 7'd16 < n_count) && d_requant) ||
+             !(both_local && !io_second) && !(next_row < m_count) && !(panel_base + 7'd16 < n_count) && d_requant) ||
             (state == RQ_X_WRITE && mem_rsp_valid[2] && (rq_word_idx == 3'd7) &&
              (rq_sx_idx + 6'd1 < rq_total_blocks))) begin
             rq_max_abs <= 31'd0;

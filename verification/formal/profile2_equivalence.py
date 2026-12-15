@@ -126,7 +126,7 @@ def registers(m, reference=None):
     remaining = sorted((reference or set()) - set(matched.values()))
     require(len(unknown) == len(remaining), "Incomplete register match")
     matched.update(zip(unknown, remaining))
-    require(len(matched) == len(set(matched.values())) == 4813, "Unexpected V2 state count")
+    require(len(matched) == len(set(matched.values())) == 6296, "Unexpected pipeline state count")
     return matched, remaining
 
 

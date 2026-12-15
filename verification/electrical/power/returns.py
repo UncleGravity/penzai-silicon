@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from core import IO, LAYOUT, MODELS, OUT, digest, read, write
+from core import LAYOUT, MODELS, OUT, digest, read, write
 from network import Network, inject, local
 
 
@@ -147,7 +147,4 @@ if __name__ == "__main__":
     ap.add_argument("deck")
     ap.add_argument("times_ns", type=float, nargs="+")
     a = ap.parse_args()
-    path = Path(a.deck)
-    replay(
-        path if path.is_dir() else IO / "package" / path, a.case, a.index, a.times_ns
-    )
+    replay(Path(a.deck), a.case, a.index, a.times_ns)

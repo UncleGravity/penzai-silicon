@@ -19,6 +19,7 @@ from implement import routed_layout
 from signoff import PVT_CORNERS, RC_CORNERS, corner_libs, run_openroad, timing_inputs
 
 PHASES = {"mac", "meta", "fp"}
+SHOHIN_PHASES = PHASES | {"pair", "snapshot"} | {f"acc[{i}]" for i in range(8)}
 
 AUDIT = r"""
 set clk [get_clocks link]
@@ -137,17 +138,8 @@ def main() -> None:
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--layout", type=Path, help="Defaults to the selected candidate or BUILD/eco-final")
     parser.add_argument("--out", type=Path, help="Defaults to LAYOUT/phase-gates")
-    parser.add_argument("--pair", action="store_true", help="Require the additional run_pair gate in the two-array experiment")
-    parser.add_argument("--snapshot", action="store_true", help="Require the paired pipeline with a dedicated handoff clock")
-    parser.add_argument("--banked", action="store_true", help="Require snapshot and eight accumulator gates")
     args = parser.parse_args()
-    if args.banked:
-        args.snapshot = True
-    expected_phases = PHASES | {"pair"} if args.pair or args.snapshot else PHASES
-    if args.snapshot:
-        expected_phases |= {"snapshot"}
-    if args.banked:
-        expected_phases |= {f"acc[{i}]" for i in range(8)}
+    expected_phases = SHOHIN_PHASES
     layout = (args.layout or routed_layout(args.build)).resolve()
     out = (args.out or layout / "phase-gates").resolve()
     (out / "phase-gates.json").unlink(missing_ok=True)

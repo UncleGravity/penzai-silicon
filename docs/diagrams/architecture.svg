@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 418" width="1080" height="418" role="img" aria-labelledby="title desc">
   <title id="title">How a tile moves between Penzai and Shohin</title>
-  <desc id="desc">Penzai on a Kria KR260 sends weights, inputs and scales through the FPGA bridge. In Shohin, four banks of SRAM feed sixteen lanes and a shared scaler. Results can be reused on chip or returned to Penzai.</desc>
+  <desc id="desc">Penzai on a Kria KR260 sends weights, inputs and scales through the FPGA bridge. In Shohin, four banks of SRAM feed two rows of sixteen lanes and a shared scaler. Results can be reused on chip or returned to Penzai.</desc>
   <defs>
     <style>
       text { font: 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #f6f5ef }
@@ -12,14 +12,14 @@
     </style>
     <marker id="in" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#72e1c4"/></marker>
     <marker id="out" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#ffba77"/></marker>
-    <rect id="lane" width="10" height="26" rx="2" fill="#72e1c4"/>
+    <rect id="lane" width="10" height="18" rx="2" fill="#72e1c4"/>
     <g id="four"><use href="#lane"/><use href="#lane" x="15"/><use href="#lane" x="30"/><use href="#lane" x="45"/></g>
   </defs>
   <rect width="1080" height="418" rx="14" fill="#102126"/>
   <rect x="350" y="22" width="706" height="373" rx="12" fill="#192e33" stroke="#426065"/>
   <text x="27" y="64" class="title">Kria KR260</text>
   <text x="379" y="64" class="title">Shohin</text>
-  <text x="1027" y="63" class="small" text-anchor="end">16 KiB SRAM · 16 lanes</text>
+  <text x="1027" y="63" class="small" text-anchor="end">16 KiB SRAM · 32 lanes</text>
   <rect x="27" y="91" width="181" height="231" rx="9" fill="#20363c"/>
   <g text-anchor="middle">
     <text x="118" y="141" class="title">Penzai</text>
@@ -28,7 +28,7 @@
     <text x="118" y="251">FPGA bridge</text>
     <text x="118" y="277" class="small">Moves tiles</text>
     <text x="287" y="104" class="in">32 bits in</text>
-    <text x="287" y="213" class="small">25 MHz</text>
+    <text x="287" y="213" class="small">25 MHz target</text>
     <text x="287" y="278" class="out">8 bits out</text>
   </g>
   <path d="M208 116H375" stroke="#72e1c4" marker-end="url(#in)"/>
@@ -50,10 +50,11 @@
   </g>
   <path d="M724 296H613" stroke="#ffba77" marker-end="url(#out)"/>
   <rect x="724" y="91" width="303" height="101" rx="8" fill="#20463f"/>
-  <g transform="translate(758 114)"><use href="#four"/><use href="#four" x="60"/><use href="#four" x="120"/><use href="#four" x="180"/></g>
+  <g id="row" transform="translate(758 106)"><use href="#four"/><use href="#four" x="60"/><use href="#four" x="120"/><use href="#four" x="180"/></g>
+  <use href="#row" y="23"/>
   <rect x="724" y="226" width="303" height="96" rx="8" fill="#4d392c"/>
   <g text-anchor="middle">
-    <text x="875" y="171">16 integer dot products</text>
+    <text x="875" y="176">2 rows × 16 integer lanes</text>
     <text x="875" y="263" class="title">Shared scaler</text>
     <text x="875" y="294">Accumulate in FP32</text>
     <text x="494" y="363" class="small">4 KiB per bank</text>

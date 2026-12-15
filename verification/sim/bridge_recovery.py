@@ -71,3 +71,26 @@ def run(output, smoke):
         print(f"{failure} during {', '.join(scenarios)}. {complete}")
         cases += [f"{failure}/{stage}" for stage in scenarios]
     return cases
+
+
+def half_rate(source, output):
+    """Run the 100 MHz bridge at divider 2 and check its 43/37 ns clock."""
+    fixture = source.read_text()
+    for old, new in [
+        ("kr260_asic_bridge_top dut (", "kr260_asic_bridge_top #(.QUARTER_CYCLES(2)) dut ("),
+        ("!= 17000", "!= 37000"),
+        ("!= 23000", "!= 43000"),
+        ("!= 111000", "!= 121000"),
+        ("!= 139000", "!= 279000"),
+        ("!= 299000", "!= 599000"),
+        ("#500000000;", "#1000000000;"),  # Same 12,500-cycle watchdog at half rate.
+        ("17 ns low", "37 ns low"),
+        ("23 ns high", "43 ns high"),
+        ("111 ns", "121 ns"),
+    ]:
+        if old not in fixture:
+            raise ValueError(f"Unexpected Penzai clock fixture, missing {old!r}")
+        fixture = fixture.replace(old, new)
+    target = output / ("slow_" + source.name)
+    target.write_text(fixture)
+    return target

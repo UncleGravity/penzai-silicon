@@ -1,7 +1,8 @@
-# 25 MHz prototype acceptance
+# Single-supply board fixture
 
-Use the **J1 / 3V3** motherboard, a Run 2 CoB and the matching **polling Penzai
-bridge**. This procedure is for a supervised bench. Start at room temperature.
+**Do not connect Shohin to this fixture.** The J1 / 3V3 prototype ties core and I/O supplies together. For chip bring-up follow the [CoB requirements](../../releases/gf180mcu/README.md#requirements-for-the-new-motherboard) and the [diagnostic](../../verification/silicon/README.md).
+
+These reference checks describe the polling bridge and single-supply prototype. Start at room temperature.
 Only claim the range actually tested. The proposed ambient range is 15–35 °C.
 Record board revision, cable, power source, image and source hashes, instrument
 uncertainty, temperature and waveforms. Never apply 5 V to J1.
@@ -53,23 +54,22 @@ Measure the switch drop with a rated differential probe or subtract two
 ground-referenced channels. Never clip a grounded scope return to either
 side of U12's positive supply path.
 
-Use the [Lean supply assumptions](../../verification/electrical/power/lean.md#what-the-inputs-represent) to plan the test. Confirm the bond material, wire length and actual source transient before deriving an acceptance limit. Measure both quantities simultaneously.
+Use the [supply review](../../verification/electrical/power/README.md) to plan the test. Confirm the bond material, wire length and actual source transient before deriving an acceptance limit. Measure both quantities simultaneously.
 
 - F = V(R200.1) − V(R201.2) across the feedback divider
 - D = V(U12.5) − V(U12.6) across the switch
 
 Compare the minimum of F − D, less measurement uncertainty, with the recalculated
-limit. Include ripple and sag once. The [historical 3.278 V threshold](../../releases/profile2-rev3-power-2026-12-08/supply-refinement.md#what-to-verify-before-release)
-assumed 0.300 Ω per bond and cannot qualify the current assembly. Check the
+limit. Include ripple and sag once. Check the
 complete path through copper, contacts, package and die when estimating the
 **3.000 V local core** floor. A single socket pin cannot establish this.
 Power-good can stay asserted below 3 V. Stop on undervoltage even if the LED stays on.
 
-## First-silicon V3 matrix image
+## Full-rate link fixture
 
 Use the matching guarded Penzai f100 build and the
 [polling pin configuration](../targets/kr260-host/README.md). Leave archived
-1 MHz, VIO, COPY and IRQ-input builds off this board. The ASIC requires a
+1 MHz, VIO, COPY and IRQ-input builds off this board. The full-rate fixture uses a
 25 MHz forwarded clock, 23 ns high / 17 ns low and +7.5 ns return sampling.
 The Penzai bridge adjusts phase automatically. Do not apply a second +56 step.
 

@@ -20,8 +20,9 @@ and the ECP5 prototype use this interface.
    alone. Load any values the next job will read.
 
 The [GF180 chip](../../../targets/gf180-asic/rtl/chip_top.sv) uses sixteen
-SRAM blocks and can pause the clocks to three register groups to save power.
-They hold integer lane data, job descriptions and scales, and floating-point data.
+SRAM blocks. Clock gates let idle circuits hold their state. For example,
+single-row work leaves the second row of integer lanes idle. The floating-point
+accumulators are clocked in groups of four words.
 The [ECP5 prototype](../../../targets/ecp5-accelerator/rtl/ecp5_stream_top.sv)
 uses inferred FPGA memory and one shared clock.
 The [KR260 host bridge](../../../targets/kr260-host/rtl/stream_link_host.sv)

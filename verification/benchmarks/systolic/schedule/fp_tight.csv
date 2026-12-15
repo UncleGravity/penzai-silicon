@@ -1,5 +1,0 @@
-case,shift_ps,wire,core_V,io_V,launch,index,rise_min_V,fall_min_V,min_V,max_V,min_sram_V,worst_ns
-q8-readback,-350,Au,3.437385,3.2835,return-ff-data,0,3.032746,3.103649,3.032746,3.506529,3.047499,52.0
-q8-readback,-350,Cu,3.454615,3.3165,return-ff-data,0,3.075279,3.118476,3.075279,3.566875,3.090644,51.94
-q8-step_b1-write-fp,-350,Cu,3.437385,3.3165,aligned,2,3.116556,3.067385,3.067385,3.563765,3.139761,113.495
-q8-step_b1-write-fp,-350,Cu,3.454615,3.3165,aligned,2,3.132181,3.08276,3.08276,3.581627,3.155552,113.495

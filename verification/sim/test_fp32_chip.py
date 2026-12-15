@@ -19,6 +19,7 @@ from model.memory_transfer import (
     bytes_to_words, crc32c, decode_data, encode_write_data, request, words_to_bytes,
 )
 from verification.sim.memory_host import MemoryHost
+from verification.silicon import paired
 
 EXPECTED_V3_INFO = tuple(v3_info_words())
 
@@ -72,6 +73,8 @@ def pack_u16_mat(mat: list[list[int]]) -> bytes:
 
 
 class Profile2PinHost(PinHost):
+    high_ns, low_ns = 23, 17
+
     async def status(self, expected=None, stall=0, rng=None):
         raw = await self.receive_bytes(5, stall=stall, rng=rng)
         code = raw[0]
@@ -245,3 +248,17 @@ async def powered_profile2_all_formats_and_accumulate(dut):
     await host.wait_fp32()
     got5 = await host.read_burst(Y_BASE, M * N * 4)
     assert got5 == bytes(sram[Y_BASE:Y_BASE + M * N * 4]), "SHERRY34 final accumulate mismatch on powered chip_top"
+
+    # Replay the bench's pair + tail after the accumulation chain. A first
+    # job must ignore the old Y contents. Check both the math and weight reuse.
+    await write_sram(X_BASE, pack_i8_mat(paired.X))
+    await write_sram(SX_BASE, pack_u16_mat([[f16_bits(v) for v in row] for row in paired.SX]))
+    await write_sram(BANK0_BASE, pack_weights(paired.W, WFORMAT_Q8_0))
+    await write_sram(SW_BASE, pack_u16_mat([[f16_bits(v) for v in row] for row in paired.SW]))
+    job = FP32Descriptor(3, 16, 64, wformat=WFORMAT_Q8_0, wscale_group=WSCALE_K32)
+    execute_tile(sram, job)
+    assert sram[Y_BASE:Y_BASE + len(paired.EXPECTED)] == paired.EXPECTED
+    await host.launch_fp32(job)
+    await host.wait_fp32()
+    assert (await host.stats())["sram_ops"] == 643
+    assert await host.read_burst(Y_BASE, len(paired.EXPECTED)) == paired.EXPECTED

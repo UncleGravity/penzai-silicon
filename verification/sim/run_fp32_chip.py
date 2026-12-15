@@ -52,14 +52,15 @@ def main() -> None:
     parser.add_argument("--startup", action="store_true", help="Run single-chip startup and recovery checks")
     parser.add_argument("--bridge", type=Path, help="Penzai checkout for the full AXI to powered package replay")
     parser.add_argument("--host-rtl", type=Path, help="Override KR260 RTL for a bridge comparison")
+    parser.add_argument("--half-rate", action="store_true", help="Run the bridge fixture at 12.5 MHz")
     parser.add_argument("--bridge-recovery", action="store_true",
                         help="Interrupt live AXI/package transactions and verify rearm after each fault")
     parser.add_argument("--output", type=Path, default=ROOT / "build/tests/fp32-chip")
     args = parser.parse_args()
     if args.startup and (args.bridge or args.array or args.power_activity):
         parser.error("--startup requires a single package without bridge or power activity")
-    if (args.bridge_recovery or args.host_rtl) and not args.bridge:
-        parser.error("--bridge-recovery and --host-rtl require --bridge")
+    if (args.bridge_recovery or args.host_rtl or args.half_rate) and not args.bridge:
+        parser.error("--bridge-recovery, --half-rate and --host-rtl require --bridge")
     if args.bridge and (not args.netlist or args.array or args.waves or args.power_activity):
         parser.error("--bridge requires one powered gate netlist without waveform capture")
     if args.power_activity and (not args.netlist or args.array or args.waves):
@@ -112,8 +113,10 @@ def main() -> None:
 
         defines.update(POWERED_BRIDGE=1, HOST_PHASE_SWEEP=1, HOST_DELAYED_CLOCK=1, HOST_DUTY_CLOCK=1)
         fixture = penzai / f"tests/{top}.sv"
+        import bridge_recovery
+        if args.half_rate:
+            fixture = bridge_recovery.half_rate(fixture, output)
         if args.bridge_recovery:
-            import bridge_recovery
             fixture = bridge_recovery.extend_fixture(fixture, output)
         host_rtl = (args.host_rtl or host / "rtl").resolve()
         bridge_sources = [
@@ -164,6 +167,7 @@ def main() -> None:
             timescale=("1ns", "1ps"),
         )
         if args.bridge:
+            report["link_mhz"] = 12.5 if args.half_rate else 25
             entries = vectors()
             report["netlist_sha256"] = hashlib.sha256(args.netlist.read_bytes()).hexdigest()
             report["bridge_sha256"] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in bridge_sources}

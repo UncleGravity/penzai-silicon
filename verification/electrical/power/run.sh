@@ -1,6 +1,7 @@
 #!/bin/sh
 # One independent evidence directory per routed layout. Run from the checkout root.
 set -eu
+echo "Single-supply simulation fixture only. Use screen.py for the split-rail record." >&2
 : "${POWER_BUILD:?Set POWER_BUILD to the routed build directory}"
 : "${POWER_OUT:=build/verification/electrical/power/$(basename "$POWER_BUILD")}"
 export POWER_BUILD POWER_OUT

@@ -1,9 +1,7 @@
 // Bit-exact Verilator wire driver for fp32_matmul_endpoint (Profile 2).
 // Reads a simple binary command script on argv[1], drives h2c/c2h streams with
-// optional stall patterns, enforces the 1-bank-per-clock SRAM invariant on every
-// clock edge, and writes observed c2h bytes + cycle metrics to argv[2] / stdout.
+// optional stalls, and writes observed c2h bytes + cycle metrics to argv[2] / stdout.
 #include "Vfp32_matmul_endpoint.h"
-#include "Vfp32_matmul_endpoint___024root.h"
 #include "verilated.h"
 
 #include <cstdint>
@@ -17,8 +15,6 @@
 struct Harness {
     Vfp32_matmul_endpoint dut;
     uint64_t cycles = 0;
-    uint64_t max_active_banks = 0;
-    uint64_t bank_cycles[5] = {0, 0, 0, 0, 0};
     uint32_t lfsr = 0x12345678u;
     bool random_stalls = false;
 
@@ -35,18 +31,6 @@ struct Harness {
         // Rising edge
         dut.clk = 1;
         dut.eval();
-        // Check 1-bank-per-clock invariant on scratchpad mem_valid (active banks at posedge)
-        uint8_t mv = dut.rootp->fp32_matmul_endpoint__DOT__mem_valid;
-        uint8_t mr = dut.rootp->fp32_matmul_endpoint__DOT__mem_ready;
-        uint8_t accepted = mv & mr;
-        int pop = __builtin_popcount(accepted);
-        if (pop <= 4) bank_cycles[pop]++;
-        if (static_cast<uint64_t>(pop) > max_active_banks) max_active_banks = pop;
-        if (pop > 1) {
-            std::fprintf(stderr, "FATAL: %d SRAM banks accepted on cycle %llu (mask=0x%x)\n",
-                         pop, static_cast<unsigned long long>(cycles), accepted);
-            std::exit(2);
-        }
 
         // Falling edge
         dut.clk = 0;
@@ -187,8 +171,7 @@ int main(int argc, char** argv) {
             return 1;
         }
     }
-    std::printf("TOTAL_CYCLES=%llu MAX_ACTIVE_BANKS=%llu\n",
-                static_cast<unsigned long long>(h.cycles),
-                static_cast<unsigned long long>(h.max_active_banks));
+    h.dut.final();
+    std::printf("TOTAL_CYCLES=%llu\n", static_cast<unsigned long long>(h.cycles));
     return 0;
 }

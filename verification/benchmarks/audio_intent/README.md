@@ -1,6 +1,6 @@
 # Audio intent quickstart
 
-**Requires separate model packages and audio.** See [required inputs](#models-and-collaborator-handoff) or [estimate encoder cost](#estimate-the-encoder-cost) for hardware projections. The decisions here use 14 actions and a rejection policy. Scores from classifiers with different label sets are not directly comparable.
+Inference requires [model packages and audio](#models-and-collaborator-handoff). You can [estimate traffic](#estimate-the-encoder-cost) without either. The decisions here use 14 actions and a rejection policy. Scores from classifiers with different label sets are not directly comparable.
 
 Run a WAV through the car classifier on a laptop. Both baselines return one of 14 named intents or **no action**. The teacher uses its original confidence threshold. The ternary model uses the original encoder architecture with 44 ternary-weight, 8-bit-activation feed-forward projections and a learned rejection gate. This comparison measures the behavior of both complete model packages, including their different rejection policies.
 
@@ -53,10 +53,12 @@ To rebuild the kit from a full checkout, run `uv run --no-project --python 3.11 
 
 ## Estimate the encoder cost
 
-The [Shohin estimator](lean.py) takes the frame count **after** audio subsampling. It needs only Python. This example uses 76 frames and 11 encoder layers.
+The [estimator](lean.py) counts tiles, padding and bytes in both directions for two feed-forward pairs per layer. It needs only Python. This example uses 76 frames **after** subsampling and 11 encoder layers.
 
 ```sh
 python3 verification/benchmarks/audio_intent/lean.py --frames 76 --width 176 --layers 11 --bits 2
 ```
 
-Use `--bits 4` for dense INT4 or `--hidden` to override the default expansion of four times the width. The estimate covers two feed-forward pairs per selected layer with INT8 activations, K64 weight scales and FP32 readback. It counts padding, tiles and bytes in both directions. Engine time covers compute. Serial time includes the V3 transactions at 25 MHz with no overlap or host stalls. Real inference also includes preprocessing, convolutions, attention, activation functions, other host work and the classifier. [Calibration tests](../../unit/test_audio_lean.py)
+Use `--bits 4` for dense INT4 or `--hidden` to override the default expansion of four times the width. The inputs are INT8 with K64 weight scales and FP32 readback.
+
+**Treat the times as a single-row baseline.** The [cycle model](../../unit/test_audio_lean.py) assumes one row of 16 lanes at a time. Shohin can process two rows together, so these times do not predict its latency. Engine time covers compute. Serial time adds transfers at 25 MHz with no overlap or host stalls. Both exclude preprocessing, convolutions, attention, nonlinearities and the classifier.

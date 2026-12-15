@@ -1,73 +1,69 @@
 // SPDX-License-Identifier: Apache-2.0
+// Allow metadata and X reads during the previous tile group's FP work.
+// Keep the single-bank current envelope and prove which accesses can overlap.
 `default_nettype none
-
 module fp32_bank2_phase(input wire rst_n);
-    // One formal step per half-cycle. Both the SRAM controls and run_fp
-    // are launched on falling edges, then used on the next rising edge.
-    logic clk = 0;
+    logic clk=0;
     always @($global_clock) clk <= !clk;
-
-    wire bank2_selected, bank2_write, fp_enable, compute_busy;
-    wire [3:0] state;
-    wire [4:0] requested;
-    wire paired;
-    wire [4:0] k;
-    wire [1:0] byte_sel;
-    wire [2:0] buffered, inflight;
-    wire [3:0] sw_issued, sw_received, sw_words;
-    wire sx_sent, request, access, response;
-    fp32_matmul_endpoint dut (
+    wire core_rst_n, fp_enable, b2_write;
+    wire [3:0] selected, state, mem_valid, mem_ready, comp_valid, comp_ready, comp_write;
+    wire compute_busy, scaling, pending, job_fault, y_stream;
+    fp32_matmul_endpoint dut(
         .clk(clk), .rst_n(rst_n),
         .h2c_data(32'd0), .h2c_valid(1'b0), .c2h_ready(1'b1),
-        .bank2_selected(bank2_selected), .bank2_write(bank2_write),
-        .fp_enable(fp_enable), .compute_busy(compute_busy),
-        .\engine.paired (paired), .\engine.state (state), .\engine.mac_k (k),
-        .\engine.x_byte_sel (byte_sel), .\engine.x_req_cnt (requested),
-        .\engine.x_fcount (buffered), .\engine.x_inflight (inflight),
-        .\engine.sx_req_sent (sx_sent), .\engine.sw_issued (sw_issued),
-        .\engine.sw_received (sw_received), .\engine.sw_words (sw_words),
-        .\scratchpad.banks[2].request_valid (request),
-        .\scratchpad.banks[2].access_valid (access),
-        .\scratchpad.banks[2].response_valid (response)
+        .core_rst_n(core_rst_n),
+        .compute_busy(compute_busy),
+        .mem_valid(mem_valid), .mem_ready(mem_ready),
+        .comp_valid(comp_valid), .comp_ready(comp_ready), .comp_write(comp_write),
+        .\engine.state (state),
+        .\engine.scale.y_valid (y_stream),
+        .\engine.scale_busy (scaling),
+        .\engine.pending (pending),
+        .\engine.job_fault (job_fault),
+        .\engine.run_fp (fp_enable),
+        .\scratchpad.banks[0].macro_selected (selected[0]),
+        .\scratchpad.banks[1].macro_selected (selected[1]),
+        .\scratchpad.banks[2].macro_selected (selected[2]),
+        .\scratchpad.banks[3].macro_selected (selected[3]),
+        .\scratchpad.banks[2].macro_write (b2_write)
     );
-
-    // Every byte lane has CEN low and GWEN high on a selected read.
-    wire bank2_read = bank2_selected && !bank2_write;
-    // Auxiliary assertions for induction, using fp32_matmul_engine.state_t.
-    localparam IDLE = 0, FETCH_SX = 4, FETCH_SW = 5, MAC_RUN = 6;
-    wire [2:0] pending = 3'd0 + request + access + response;
-    logic started = 0;
+    // State encodings match fp32_matmul_engine.
+    localparam IDLE=0, BLOCK_SETUP=3, FETCH_SX=4, FETCH_SW=5,
+               MAC_RUN=6, SCALE_RUN=7, RESULT=14;
+    wire launch = compute_busy && comp_valid[2] && comp_ready[2] && !comp_write[2];
+    reg started=0;
+    reg [3:0] prev_request;
+    reg prev_mac, prev_meta, last_fall_rst_n;
+    always @(negedge clk) last_fall_rst_n<=core_rst_n;
     always @(posedge clk) begin
         if (!started) assume(!rst_n);
-        started <= 1;
-        assert(!(bank2_read && fp_enable));
-        if (started) begin
-            assert(compute_busy == (state != IDLE));
-            if (state == FETCH_SX) assert(pending == sx_sent);
-            if (state == FETCH_SX) assert({sw_received,sw_issued} == 0);
-            if (state == FETCH_SW) begin
-                assert(sw_issued <= sw_words);
-                assert(sw_received <= sw_issued);
-                assert({1'b0, pending} == sw_issued - sw_received);
+        started<=1;
+        prev_request<=mem_valid & mem_ready;
+        prev_mac<=launch && state==MAC_RUN;
+        prev_meta<=launch && (state==FETCH_SX || state==FETCH_SW);
+        assert($onehot0(selected));
+        if(started) begin
+            assert(selected==(core_rst_n && last_fall_rst_n ? prev_request:4'b0));
+            assert(compute_busy==(state!=IDLE));
+            // Scaler can serve the previous block only in its active window.
+            // Both rows stay in the accumulators during the scaling phase.
+            assert(!y_stream);
+            if (scaling || state==SCALE_RUN) begin
+                assert(!selected[3]);
+                assert(!comp_valid[3]);
             end
-            if (state == FETCH_SX || state == FETCH_SW)
-                assert({k, byte_sel, buffered, inflight, requested} == 0);
-            if (state == MAC_RUN) begin
-                assert(inflight == pending);
-                assert(byte_sel == k[1:0]);
-                assert(4'd0 + buffered + inflight <= 4);
-                assert(requested <= (paired ? 16 : 8));
-                // Paired jobs consume two complete X words on every fourth term.
-                assert(requested == (paired ? {k[4:2],1'b0} : {1'b0,k[4:2]}) +
-                       5'd0 + buffered + inflight);
+            if (scaling) assert(state>=BLOCK_SETUP && state<=SCALE_RUN && !job_fault);
+            if (pending) assert(state==SCALE_RUN || (state==RESULT && job_fault));
+            if (selected[2] && fp_enable) begin
+                assert(!b2_write);
+                assert(compute_busy);
+                assert(prev_mac || prev_meta);
             end
         end
-        cover(started && state == FETCH_SW && pending == 3);
-        cover(bank2_read && compute_busy);
-        cover(bank2_read && !compute_busy);
-        cover(started && rst_n && fp_enable && compute_busy);
-        cover(started && state == MAC_RUN && paired && bank2_read);
+        cover(started && selected[2] && fp_enable && prev_meta);
+        cover(started && selected[2] && fp_enable && prev_mac);
+        cover(started && selected[2] && b2_write);
+        cover(started && selected[2] && !compute_busy && !b2_write);
     end
 endmodule
-
 `default_nettype wire

@@ -94,6 +94,21 @@ choices("lanes", tile.lanes, (btn, {result}, i) => {
 }, selectLane);
 selectLane(5);
 
+// For the same 16 columns with no fused activation, each pair shares one weight read.
+choices("rows", [1, 2, 3], (btn, n) => {
+  btn.textContent = n === 1 ? "1 row" : n + " rows";
+}, selectRows);
+function selectRows(i) {
+  highlight("rows", i);
+  const count = i + 1;
+  const passes = Math.ceil(count / 2);
+  const row = r => `<span class="${r < count ? "active" : ""}">${r < count ? "Row " + r : "Idle"}</span>`;
+  $("passes").innerHTML = Array.from({length: passes}, (_, p) =>
+    `<div>Pass ${p + 1}${row(2*p)}${row(2*p+1)}</div>`).join("");
+  $("reuse").textContent = `${16 * count} outputs · ${tile.headers[0][2] / 4 * passes} weight words read from SRAM`;
+}
+selectRows(1);
+
 const commands = [
   ["Weights", "Send 64 packed words. Each holds a ternary weight for every lane. The chip checks the payload checksum before reporting success."],
   ["Inputs", "Write one signed byte per input. Each of the 16 lanes uses this same row."],

@@ -1,5 +1,0 @@
-case,sram,cycles,time_us,guard_uJ,banked_uJ,change_pct
-q2_tile256,bank1b3,5825,233.0,29.405572,27.762359,-5.588
-q2_tile256,bank3b1-highc,5825,233.0,29.435074,27.791861,-5.583
-q4_tile256,bank1b3,8009,320.36,40.090857,38.684747,-3.507
-q4_tile256,bank3b1-highc,8009,320.36,40.0382,38.632089,-3.512

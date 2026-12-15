@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Clean from-scratch LibreLane/OpenROAD build for the Profile-2 16-lane FP32 ASIC.
-
-Zero legacy ECO scripts or manual patches. Uses the clean +-corridor SRAM floorplan,
-validated 3-feed CoB padring (West + North + SE core VDD/VSS), and single-load ingress.
-
-Run inside the full physical Nix shell (`nix develop`):
-  python3 hardware/targets/gf180-asic/profile2-fp32/implement.py --out build/asic/profile2-fp32
-"""
+"""Stage Shohin and run LibreLane through the final global route."""
 
 from __future__ import annotations
 
@@ -20,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TARGET = HERE.parent
 ROOT = TARGET.parents[2]
-DEFAULT_BUILD = ROOT / "build/asic/shohin-v2"
+DEFAULT_BUILD = ROOT / "build/asic/shohin"
 DEFAULT_PDK_ROOT = ROOT / "artifacts/pdk-18519922"
 SCL = "gf180mcu_as_sc_mcu7t3v3"
 SRAM = "gf180mcu_ocd_ip_sram"
@@ -47,7 +40,7 @@ def correct_model(source: Path, output: Path, before: str, after: str, original_
 
 def routed_layout(build: Path) -> Path:
     """Prefer the selected post-ECO layout over any earlier repair checkpoint."""
-    return build / ("candidate" if (build / "candidate").is_dir() else "eco-final")
+    return next((build / name for name in ("candidate", "refill") if (build / name).is_dir()), build / "eco-final")
 
 
 def prepare(out: Path, pdk: Path, *, phase_gates: bool = True) -> None:
@@ -171,15 +164,15 @@ def configure(out: Path, pdk: Path):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_BUILD)
-    parser.add_argument("--to", default="OpenROAD.STAPostPNR",
-                        help="LibreLane stop step (default: OpenROAD.STAPostPNR for full detailed route + RCX + 9-corner STA)")
+    parser.add_argument("--to", default="OpenROAD.GlobalRouting-1",
+                        help="LibreLane stop step before the dedicated detailed routing flow")
     stages = parser.add_mutually_exclusive_group()
     stages.add_argument("--prepare-only", action="store_true")
     stages.add_argument("--configure-only", action="store_true",
                         help="Resolve fresh views for checks on a copy of an existing layout")
     stages.add_argument("--synth-only", action="store_true")
     parser.add_argument("--phase-gates", action=argparse.BooleanOptionalAction, default=True,
-                        help="Gate the three ASIC datapath clocks (default on). Disable only for comparisons.")
+                        help="Gate the ASIC datapath clocks (default on). Disable only for comparisons.")
     args = parser.parse_args()
 
     out = args.out.resolve()
@@ -197,6 +190,9 @@ def main() -> None:
         print(f"Prepared clean Profile-2 config in {out}")
         return
 
+    from concurrent.futures import ThreadPoolExecutor
+    from librelane.common import set_tpe
+    set_tpe(ThreadPoolExecutor(4))
     flow = configure(out, pdk)
     if args.configure_only:
         return

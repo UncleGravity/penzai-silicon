@@ -16,27 +16,16 @@ sys.path.insert(0, str(FLOW))
 import transient_ir_check as ir
 from power_grid import power_activity, power_registers
 
-REFERENCE = ROOT / "build/asic/profile2-fanout/candidate"
-FRESH = os.environ.get("POWER_BUILD", "")
-LAYOUT = ir.routed_layout(ROOT / FRESH) if FRESH else REFERENCE
-if os.environ.get("POWER_LAYOUT"):
-    LAYOUT = ROOT / os.environ["POWER_LAYOUT"]
+BUILD = ROOT / os.environ.get("POWER_BUILD", "build/asic/shohin")
+LAYOUT = ROOT / (os.environ.get("POWER_LAYOUT") or ir.routed_layout(BUILD))
 GDS = LAYOUT.parent / "backend-final/final/gds/chip_top.gds"
-PRIOR = ROOT / "build/verification/closure-dec5/power"
-IO = ROOT / "build/verification/io-dec7"
-WORK = ROOT / "build/verification/tapeout-dec7/power"
-MODELS = WORK.parent / "io/models"
-OUT = WORK / LAYOUT.parent.name if FRESH else WORK
-if os.environ.get("POWER_OUT"):
-    WORK = OUT = (ROOT / os.environ["POWER_OUT"]).resolve()
-    MODELS = WORK / "models"
-if FRESH:
-    # Reuse the production equations with the checked portable waveform inputs.
-    ir.SRAM_PROFILES = WORK / "profiles"
-    ir.power_caps.ARCHIVE = ir.SRAM_PROFILES / "replay.tar.gz"
-    if not WORK.is_relative_to(ROOT):
-        ir.power_caps.ROOT = WORK
-BASE = OUT / "captures" if FRESH else PRIOR
+WORK = OUT = (ROOT / (os.environ.get("POWER_OUT") or f"build/verification/electrical/power/{BUILD.name}")).resolve()
+MODELS = WORK / "models"
+BASE = OUT / "captures"
+ir.SRAM_PROFILES = WORK / "profiles"
+ir.power_caps.ARCHIVE = ir.SRAM_PROFILES / "replay.tar.gz"
+if not WORK.is_relative_to(ROOT):
+    ir.power_caps.ROOT = WORK
 PDK = ROOT / "artifacts/pdk-18519922/gf180mcuD"
 # The register and SRAM templates place the median rising edge 10 ns
 # inside each 40 ns window. The digital event list starts at that rise.
@@ -140,12 +129,7 @@ def prepare(case, dest):
         and r["step_ps"] == 5
         and r["core_current_scale"] == 1.1
     )
-    if FRESH:
-        assert ir.board_model()["matrix_sha256"] == r["board_matrix_sha256"]
-    else:
-        pre = BASE / "run-input-board.json"
-        assert digest(pre) == r["board_matrix_sha256"]
-        assert read(pre)["meshes"] == ir.board_model()["meshes"]
+    assert ir.board_model()["matrix_sha256"] == r["board_matrix_sha256"]
 
     def pads(layout):
         # PLACED vs FIXED has no electrical effect. Verify the exact geometry,

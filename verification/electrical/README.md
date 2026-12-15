@@ -1,15 +1,26 @@
-# Electrical review
+# Electrical verification
 
-Use one selected build and the corresponding PCB, models and FPGA image. Keep outputs from different layouts separate. The [physical checks](../physical/README.md) establish which masks and netlists the studies use.
+Start with the [released layout and board requirements](../../releases/gf180mcu/README.md). Shohin needs separate core and I/O supplies. The checked-in single-supply motherboard is a **simulation fixture only**. Its routes, loads and power network cannot qualify a replacement board.
 
-| Question | Starting point | Interpretation |
-| --- | --- | --- |
-| Will the core and SRAM stay above 3.0 V during real transfers? | [Power](power/README.md), `make electrical-power` | Check the worst local VDD minus VSS at both clock edges, the current paths and workload coverage. |
-| Can the SRAM still read, write and retain data? | [SRAM](sram/README.md) | Replay selected rail waveforms through the transistor schematic. State which rows, patterns and corners were exercised. |
-| What happens when the host or module powers up or loses power? | [Startup](startup/README.md) | Distinguish commanded reset and disarm from an asynchronous supply fault. |
-| Can simultaneous output changes disturb a quiet input? | [Package](package/README.md), [receiver measurements](pads/receivers.py) | Report voltage relative to local ground and logic crossings separately. Package parameters and transient limits need independent qualification. |
-| Does the routed host link meet its clock budget? | [Channel timing](../../hardware/boards/sim/README.md), `make review-link` | Combine extracted pad and wire timing with the matching routed FPGA and the reviewed cable. Include reset assertion, release and clock stop. |
+## Quick checks
 
-The strict output transition check stays enabled even if a simulation receives every bit. A conservative excursion screen and a library transition rule answer different questions. Report both. No study here defines a new device rating.
+Run from the repository root. The first command reads saved simulation summaries using Python alone. The second adds short solver and waveform tests, including a small ngspice circuit.
 
-See the [current findings](../../docs/project-status.md) and [bench procedure](../../hardware/boards/bringup.md). The optional models and local solver inputs stay outside Git.
+```sh
+python3 -B verification/electrical/power/screen.py
+nix develop .#memory-link --command make electrical-power
+```
+
+Neither command reruns layout extraction or the full chip and package transient.
+
+## When a board or model changes
+
+| Question | Method |
+| --- | --- |
+| Are the right signals and supply domains connected? | Check the CoB bond map, [startup and isolation](startup/README.md), then simulate reset and clock stop. |
+| Can the regulators and package handle real transfers? | [Power](power/README.md) covers split-rail tolerances, activity, local voltage, numerical checks and current paths. |
+| Can the SRAM tolerate the lowest local supply? | [SRAM](sram/README.md) compares transistor-level reads and writes at the slow corner with a replay of the worst captured supply. |
+| Do simultaneous outputs disturb a quiet input? | Use [pad transitions](pads/README.md) and [package models](package/README.md) to check local voltages, receiver crossings and device stress separately. |
+| Does the host link meet its clock budget? | Re-extract the [actual channel](../../hardware/boards/sim/README.md) and run `make review-link` with matching FPGA and ASIC timing. |
+
+Keep each set of board geometry, [layout hashes](../physical/README.md), electrical models and FPGA image together. Record the test conditions and failed cases. Passing a digital transfer does not waive a library limit or establish transient reliability.

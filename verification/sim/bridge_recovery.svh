@@ -15,7 +15,7 @@ if (op == "PG" || op == "LL" || op == "SR") begin
             if (package_dut.chip.\i_chip_core.matrix_fp32.engine.run_mac !== 1'b1)
                 $fatal(1, "MAC injection missed compute");
         end
-        2: wait (package_dut.chip.\i_chip_core.matrix_fp32.engine.scaler.valid[0] === 1'b1);
+        2: wait (package_dut.chip.\i_chip_core.matrix_fp32.engine.scale.scaler.valid[0] === 1'b1);
         3: begin // Stop polling until the bridge and link both backpressure the chip
             wait (dut.u_bridge.rx_full === 1'b1);
             repeat (3) @(posedge chip_clk);

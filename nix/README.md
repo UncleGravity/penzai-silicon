@@ -27,7 +27,7 @@ The [nix-eda package](https://github.com/fossi-foundation/nix-eda/blob/c5fbb7955
 builds cocotb 2.1.0 even though its Python metadata reports `0.0.0`.
 
 Run `make clone-pdk` from the repository root to install the PDK under
-`artifacts/pdk-18519922`. For the optional [shuttle check](../hardware/targets/gf180-asic/README.md#check-the-physical-design), install the precheck in a fresh directory. Its Git metadata is required to verify the revision.
+`artifacts/pdk-18519922`. For the optional [shuttle check](../hardware/targets/gf180-asic/README.md#physical-review), install the precheck in a fresh directory. Its Git metadata is required to verify the revision.
 
 ```sh
 git clone --branch 1.8.3 --depth 1 https://github.com/wafer-space/gf180mcu-precheck.git artifacts/precheck-1.8.3

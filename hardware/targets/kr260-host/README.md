@@ -43,8 +43,7 @@ for interruptions during traffic on the routed chip.
 
 Use [matching Penzai and penzai-silicon checkouts](../../../docs/workspace.md#pair-the-hardware-and-runtime).
 Keep the repositories side by side as `penzai/` and `penzai-silicon/` for
-Vivado staging. For an older routed image, use its matching source archive
-and the [read-only replay](../../../verification/README.md#recheck-a-relocated-layout).
+Vivado staging. Use the same host revision and [layout](../gf180-asic/README.md#choose-a-layout) for every report in the review.
 
 In a fresh directory on the Vivado machine, run [stop_paths.tcl](stop_paths.tcl)
 from Windows Command Prompt. It reads the completed checkpoint without changing it.
@@ -57,13 +56,13 @@ certutil -hashfile /path/to/routed.dcp SHA256 > checkpoint-hash.txt
 Copy the reports and hash file together. The checker compares them with the
 local checkpoint and source manifest. A full link review also needs a
 [physical build](../gf180-asic/README.md), FPGA files and
-[channel inputs](../../../releases/README.md#historical-comparisons).
+[channel inputs](../../boards/sim/README.md).
 In the physical development shell, select a fresh evidence directory.
 Set `BRIDGE_ROUTE` to the f100 export containing `host.ibs` and
 `STOP_REPORTS` to the report directory above.
 
 ```sh
-export PROFILE2_BUILD=build/asic/profile2-lean-18519922-mask05
+export PROFILE2_BUILD=build/asic/shohin
 export REVIEW_OUT=build/verification/my-link
 export BRIDGE_ROUTE=/path/to/f100-export
 export STOP_REPORTS=/path/to/stop-reports

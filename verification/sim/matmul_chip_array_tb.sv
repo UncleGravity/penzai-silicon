@@ -18,6 +18,16 @@ module matmul_chip_array_tb #(parameter integer SLOTS = 2) (
             .c2h_data(data[i]), .c2h_valid(chip_valid[i]),
             .c2h_ready(select_onehot[i] && c2h_ready), .irq(chip_irq[i])
         );
+
+        integer pair_edges = 0;
+`ifdef MATMUL_GATE_CHIP
+        wire pair_probe = package_pins.chip.\i_chip_core.matrix_fp32.engine.clk_pair ;
+`else
+        wire pair_probe = package_pins.chip.i_chip_core.matrix_fp32.engine.clk_pair;
+`endif
+        always @(posedge pair_probe or negedge rst_n)
+            if (!rst_n) pair_edges <= 0;
+            else pair_edges <= pair_edges + 1;
     end
     reg [10:0] selected_response;
     always @* begin

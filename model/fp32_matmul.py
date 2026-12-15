@@ -1,4 +1,4 @@
-"""Bit-exact Python reference for the Profile-2 Rev 2 16-lane FP32 ASIC.
+"""Bit-exact Python reference for the Shohin accelerator (two rows of 16 lanes).
 
 Implements docs/spec/fp32-block-matmul.md:
   - Single framed CRC-32C V3 protocol: INFO (0), READ (1), WRITE (2), RUN (3),
@@ -7,8 +7,8 @@ Implements docs/spec/fp32-block-matmul.md:
     into the idle weight bank (!WBANK) through the 1-bank/clk arbiter
   - Hardware telemetry counters returned by STATS (status/busy/active_wbank,
     cycles_total, cycles_compute, cycles_wait, sram_ops)
-  - Single operation BLOCK_SCALE_FP32 (Op = 4) with 5 weight formats on one
-    zero-multiplier Radix-4 Modified Booth 16-lane datapath:
+  - Single operation BLOCK_SCALE_FP32 (Op = 4) with 5 weight formats.
+    Rates below are per active row of 16 lanes, excluding load and scaling cycles.
       0 = Q1_0     (1-bit binary, 1 cyc/k, 16 MACs/clk)
       1 = Q2_0     (2-bit ternary, 1 cyc/k, 16 MACs/clk)
       2 = SHERRY34 (5-bit 3:4 ternary, 1 cyc/k, 16 MACs/clk)

@@ -2,26 +2,26 @@
 
 Run the fast bitline sweep for power-model changes. Run the complete macro separately when validating the library or a candidate for release. Both use the pinned GF180MCU 1024 × 8 SRAM schematic and ngspice 47. Waveform replay requires NumPy.
 
-The example uses the Lean layout and the lowest SRAM sample from its standard 47 Ω board sweep, bank 1, byte 2. The phase and skew are specific to this route. Recompute them from the selected capture when the layout changes.
+Use the models and maximum-capacitance SPEF for the selected route. Set `RAIL` to a matching five-cycle `extrema.npz` at 25 MHz. Derive `SKEW_NS` and `OFFSET_NS` from that capture.
 
 ```sh
 out=build/verification/sram
 src=verification/electrical/sram
-asic=build/asic/profile2-lean-18519922-mask05
-rail=build/verification/lean-dec9/power/cand3/standard/q8-step/measured-0/extrema.npz
+asic="${POWER_BUILD:?Select the routed build}"
+rail="${RAIL:?Select the rail capture}"
 python3 "$src/loads.py" --out "$out/loads" --models "$asic/models" \
-  --spef "$asic/candidate/signoff/spef/max.spef" --load-pf 0.4
+  --spef "${POWER_LAYOUT:?Select the route}/signoff/spef/max.spef" --load-pf 0.4
 python3 "$src/sweep.py" --out "$out/bitline" --rail "$rail" \
-  --skew-ns -1.24433565 --offset-ns 3.67433565 --explicit
+  --skew-ns "${SKEW_NS:?Set the clock skew}" --offset-ns "${OFFSET_NS:?Set the phase shift}" --explicit
 python3 "$src/check.py" --out "$out/floor" \
   --corner ss --temp 125 --volts 3.0 --ps 200 --load-pf 0.4
 python3 "$src/check.py" --out "$out/replay" \
-  --corner ss --temp 125 --rail "$rail" --skew-ns -1.24433565 --ps 200 --load-pf 0.4
+  --corner ss --temp 125 --rail "$rail" --skew-ns "${SKEW_NS:?Set the clock skew}" --ps 200 --load-pf 0.4
 ```
 
 ## Bitline test
 
-The replay takes `time_ns` and the first 16 columns of `min_V` from a five-cycle power solve. It uses the single macro with the lowest local differential supply. Confirm the selected bank's clock offset against the timing report. The normal test starts each wordline at 10 ns plus skew, then every 40 ns. For Lean, the first wordline opens at 8.75566435 ns. The phase-stress cases add 3.67433565 ns to align that edge with the Q8 supply minimum at 12.43 ns. Adjust the shift for a different capture.
+The replay takes `time_ns` and the first 16 columns of `min_V` from a five-cycle power solve. It uses the single macro with the lowest local differential supply. Confirm the selected bank's clock offset against the timing report. The normal test starts each wordline at 10 ns plus skew, then every 40 ns. For phase stress, shift the edge onto the measured supply minimum. Verify the alignment against the recorded trajectory.
 
 Each bitline uses the six-transistor cell and the library's actual transfer and precharge devices. In the fast model 63 unselected zeros and 64 unselected ones share identical voltages. Their transistor multiplicities represent the parallel loads. `--explicit` also runs an ordinary 128-cell column to cross-check that reduction. Checks cover opposite writes, read polarity and disturbance, held levels, unselected-cell retention, a shorter pulse, a weaker write source, and timestep sensitivity. The 1 ns differential is a diagnostic at the mux node. There is no claim of a characterized sense threshold.
 

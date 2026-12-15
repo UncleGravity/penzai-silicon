@@ -90,6 +90,19 @@ footer a + a {margin-left: 18px}
 #packet p {margin: 14px 0}
 #packet .line {padding: 7px 0}
 #packet .words {display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; margin-top: 9px; font-size: 12px}
+.schedule {display: grid; grid-template-columns: 1fr 1fr; gap: 32px; border-top: 1px solid var(--rule); padding-top: 26px; margin-top: 32px}
+.schedule h2 {margin: 0 0 10px; font-size: 25px}
+#rows, #passes {display: flex; gap: 10px}
+#rows {margin-top: 14px}
+#rows button {padding: 7px 15px; border: 1px solid var(--rule); border-radius: 5px}
+#rows button:hover {border-color: var(--teal)}
+#rows button[aria-pressed=true] {color: var(--paper); background: var(--teal)}
+#passes {margin-bottom: 12px}
+#passes div {flex: 1; background: var(--dark); color: var(--paper); padding: 10px 12px; font: 13px/1.6 var(--mono); border-radius: 6px}
+#passes span {display: grid; grid-template-columns: 54px 1fr; align-items: center; margin: 5px 0; color: #a0b4bd}
+#passes span.active {color: var(--mint)}
+#passes span::after {content: ""; height: 17px; background: linear-gradient(90deg,currentColor 75%, transparent 75%) 0/6.25%; opacity: .25}
+#passes .active::after {opacity: 1}
 @media (max-width: 1000px) {
   .spread {grid-template-columns: 1.7fr 1fr; gap: 28px}
   .intro p {font-size: 16px}
@@ -99,7 +112,8 @@ footer a + a {margin-left: 18px}
 }
 @media (max-width: 850px) {
   body {width: min(94%, 680px)}
-  .spread {grid-template-columns: 1fr}
+  .spread, .schedule {grid-template-columns: 1fr}
+  .schedule {gap: 14px}
   .intro {align-items: start; flex-direction: column; margin: 32px 0 24px; gap: 14px}
   .intro p {width: 100%}
   .side {border-top: 1px solid var(--rule)}

@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 `default_nettype none
 
-// Formal properties for the selected SRAM grant policy and
-// disjoint host/compute bank isolation for fp32_bank_arbiter during concurrent
-// ping-pong overlap.
+// Check the SRAM grant policy and host/compute ownership during bank swaps.
 module fp32_bank_overlap (
     input  wire         clk,
     input  wire         rst_n,
@@ -42,7 +40,18 @@ module fp32_bank_overlap (
     logic [3:0]  mem_rsp_valid;
     logic [127:0] mem_rdata;
 
-    fp32_bank_arbiter #(.COMPUTE_COUNT_W(4)) dut (
+    // Internal accounting exposed by the proof script only.
+    wire [3:0] compute_pending [0:3];
+    wire [1:0] bank_tag [0:3];
+    wire [1:0] read_pointer, write_pointer;
+    wire [3:0] returned;
+    wire [2:0] count;
+    fp32_bank_arbiter dut (
+        .\compute_pending[0] (compute_pending[0]), .\compute_pending[1] (compute_pending[1]),
+        .\compute_pending[2] (compute_pending[2]), .\compute_pending[3] (compute_pending[3]),
+        .\bank_tag[0] (bank_tag[0]), .\bank_tag[1] (bank_tag[1]),
+        .\bank_tag[2] (bank_tag[2]), .\bank_tag[3] (bank_tag[3]),
+        .read_pointer(read_pointer), .write_pointer(write_pointer), .count(count), .returned(returned),
         .clk(clk), .rst_n(rst_n),
         .host_enable(host_enable),
         .host_bank_mask(host_bank_mask),
@@ -93,7 +102,7 @@ module fp32_bank_overlap (
     //   1. Start in reset.
     //   2. compute_active only rises when host_idle && !host_valid.
     //   3. compute_active only falls when compute_idle && compute_valid == 0.
-    //   4. active_wbank only changes while !compute_active.
+    //   4. active_wbank is stable throughout an active interval.
     always_ff @(posedge clk) begin
         past_valid <= 1'b1;
         if (!past_valid) begin
@@ -113,50 +122,50 @@ module fp32_bank_overlap (
             end
         end
 
-        // === SAFETY PROPERTIES ===
-`ifdef PIPELINE_DUAL_READ
-        assert($countones(mem_valid) <= 2);
-        if ($countones(mem_valid) == 2) begin
-            assert(compute_active);
-            assert(mem_valid == (active_wbank ? 4'b0110 : 4'b0101));
-            assert((mem_valid & mem_write) == 0);
-            assert(compute_ready == mem_valid);
-        end
-        cover(mem_valid == 5);
-        cover(mem_valid == 6);
-`else
+        // At most one bank can receive a grant.
         assert($countones(mem_valid) <= 1);
-`endif
 
-        // P2: Disjoint ownership — compute NEVER gets a grant or response on a host-masked bank
+        // Compute cannot receive a grant or response on a host bank.
         assert((compute_ready & host_bank_mask) == 4'd0);
         assert((compute_rsp_valid & host_bank_mask) == 4'd0);
 
-        // P3: Host NEVER issues an SRAM request to a compute-owned bank
+        // An out-of-bank host access cannot create an SRAM request.
         if (rst_n && host_valid && host_ready && (host_addr[1:0] == 2'd0) && (host_addr < 32'd16384)) begin
             if (!host_bank_mask[host_addr[13:12]]) begin
                 assert(mem_valid[host_addr[13:12]] == 1'b0 || compute_ready[host_addr[13:12]]);
             end
         end
 
-        // P4: Mutual exclusion of host vs compute grant on the same cycle for the same bank
+        // An accepted host request has exclusive use of this clock.
         if (rst_n && host_valid && host_ready && (host_addr[1:0] == 2'd0) &&
             (host_addr < 32'd16384) && host_bank_mask[host_addr[13:12]]) begin
             assert(mem_valid == (4'd1 << host_addr[13:12]));
             assert(compute_ready == 4'd0);
         end
 
-        // P5: Reset forces zero memory activity
+        // Reset prevents all new requests.
         if (!rst_n) begin
             assert(mem_valid == 4'd0);
             assert(compute_ready == 4'd0);
             assert(host_ready == 1'b0);
         end
 
-`ifndef PROVE_COMBINATIONAL
-        // P6: Every accepted compute transaction, including writes, has
+        // Every accepted compute transaction, including writes, has
         // exactly one response. No owner can change while it is in flight.
         if (past_valid && rst_n) begin
+            // Count all three pipeline stages independently. Every open host
+            // queue slot and every compute credit must match a request in flight.
+            assert(count <= 4);
+            assert(write_pointer == 2'(read_pointer + count));
+            for (int b = 0; b < 4; b++) begin
+                int waiting;
+                waiting = 0;
+                for (int i = 0; i < 4; i++)
+                    if (2'(i-read_pointer) < count && !returned[i] && bank_tag[i]==b)
+                        waiting++;
+                assert(compute_pending[b] == comp_request[b] + comp_access[b] + comp_response[b]);
+                assert(waiting + compute_pending[b] == request[b] + access[b] + mem_rsp_valid[b]);
+            end
             assert(compute_rsp_valid == comp_response);
             assert(compute_idle == !(|{comp_request, comp_access, comp_response}));
             assert((request & ~host_bank_mask) == comp_request);
@@ -166,8 +175,7 @@ module fp32_bank_overlap (
             cover(comp_response[3] && host_valid && host_ready && (|(mem_valid & host_bank_mask)));
         end
 
-`endif
-        // === COVER PROPERTIES (prove concurrent ping-pong overlap is reachable!) ===
+        // Reach both sides of the host/compute handoff.
         cover(rst_n && compute_active && host_valid && (|compute_valid) && host_ready);
         cover(rst_n && compute_active && host_valid && (|compute_valid) && (|compute_ready));
         cover(rst_n && compute_active && host_rsp_valid && (|compute_rsp_valid));

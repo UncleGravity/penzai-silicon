@@ -1,19 +1,36 @@
 # First-silicon diagnostic
 
-Use the same Penzai wire client with two simulated backends before taking a board to the bench. From the repository root, with CMake, a C++20 toolchain and Verilator available, run
+Run one executable against the CPU reference and the accelerator RTL before trying hardware. Use a [matching Penzai checkout](../../docs/workspace.md#pair-the-hardware-and-runtime) and run from the repository root.
 
 ```sh
-make silicon-test PENZAI=../penzai
-build/silicon/diagnose --backend rtl --march --repeat 10 --dwell-ms 10
+nix develop .#core --command make silicon-test PENZAI=../penzai
 ```
 
-The command defaults to the CPU reference. A real run **overwrites the entire scratchpad and resets the endpoint**. It never programs an FPGA or chooses a safe supply or clock. Build on the deployment target with the matching Penzai Linux hardware support. Complete the [fixture and isolation checks](../../hardware/boards/bringup.md) before explicitly selecting `--backend kr260`. The physical switch cannot be read by the software. Use exclusive access to the bridge.
+This rehearses both simulations with the memory sweep and row-pair test enabled. To isolate a failure, start with a single pass and add one option at a time.
 
-1. Reset and verify Rev 3 identity, memory size, tile limits and capabilities.
-2. Walk a one and a zero through the data word. Fill all four banks with address-dependent data before reading back in reverse burst order. Optional `--dwell-ms N` sleeps on the host between write and read. Simulated waiting does not model physical retention.
-3. Optional `--march` runs word-oriented March C− on all 4,096 words. This can take many host transactions.
-4. Repeat known-answer jobs across 16 lanes and the five encodings, using exactly representable scale factors and alternating weight banks. Check ReLU and SiLU. Check a K=64 job with distinct scales in the two groups, then accumulate onto the existing result. Verify INFO again. On hardware, inspect link status, issue software disarm and check its readback before reporting success. Repetitions never re-arm the socket.
+```sh
+build/silicon/diagnose --backend rtl
+build/silicon/diagnose --backend rtl --paired
+build/silicon/diagnose --backend rtl --march --repeat 3 --dwell-ms 10
+```
 
-Save stdout and stderr with board, die, firmware, voltage and clock details. Expect one JSON record with `pass=true` and exit status zero. A mismatch reports the first differing byte and its address. Transport errors are on stderr. A bad command line exits 2. Stop at the first failure. A passing diagnostic does not establish analog margin or comprehensive SRAM fault coverage.
+## What the test covers
 
-After an interruption, physically DISARM. An MMIO bus error or process exit can bypass cleanup and the JSON report. Verify software disarm before the next ARM. The diagnostic requires the matching Penzai `WireTransport::finish()` and the single-load, clock-gated Verilator configuration.
+The [three-row example](paired.py) supplies the same operands and exact expected bytes to the Python model, powered RTL and gate simulations, and this executable. CMake embeds it at build time so the board needs only the executable.
+
+The default backend is `cpu`. The diagnostic resets the endpoint, checks INFO and exercises all four memory banks with walking bits and address patterns. It tests all five weight formats, ReLU, SiLU and accumulation with two scale groups. INFO reports **16 output columns**. It does not tell you whether the second compute row works.
+
+- `--paired` checks three separate rows and the same 3 × 16 × 64 Q8 tile as a pair plus an odd tail. Each run must produce the same 48 distinct, exactly representable FP32 values. RTL and silicon must also report 915 SRAM word accesses for three separate jobs and 643 for the combined job. The difference is one shared weight panel and its scales. CPU counters are estimates, so the diagnostic leaves these fields at zero.
+- `--march` runs word-oriented March C− on all 4,096 words. It can take many host transactions.
+- `--dwell-ms N` waits on the host between memory writes and readback. This cannot simulate physical retention.
+- `--repeat N` repeats the arithmetic tests without resetting or rearming.
+
+Expect one JSON record with `pass=true` and exit status zero. A mismatch reports the failing phase, byte address and values. Save stdout and stderr alongside the die, board, firmware, supply and clock details.
+
+## On the bench
+
+**A real run resets the endpoint and overwrites all scratchpad memory.** Verify the [board and startup requirements](../../releases/gf180mcu/README.md) first. The single-supply motherboard is a simulation fixture. The diagnostic cannot verify the physical switch, program the FPGA or set a safe voltage or clock.
+
+Build on the Linux deployment target with matching Penzai hardware support and `-DPENZAI_WITH_VERILATOR=OFF`. Only select `--backend kr260` with exclusive access and verified power, isolation and reset sequencing. Start at a measured 12.5 MHz with single rows. Enable `--paired` separately after confirming stable operation.
+
+On success the hardware path checks link status and software disarm. On any failure or interruption, physically DISARM and verify software disarm before the next ARM. A bus error can bypass cleanup and the JSON report.

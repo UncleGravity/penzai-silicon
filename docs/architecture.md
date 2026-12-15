@@ -5,12 +5,26 @@ A model can be much larger than Shohin’s 16 KiB of on-chip memory. The host ke
 ![The host sends weights and inputs over a 32-bit link and receives results over an 8-bit link. Shohin computes tiles in local memory.](diagrams/architecture.svg)
 
 - **Penzai** schedules layers, packs numbers into bytes and handles operations such as attention and normalization.
-- **The KR260 FPGA** bridges the host to the physical wires. Penzai also has a separate FPGA inference engine. This path uses the bridge.
-- **Shohin** multiplies tiles, applies scales and can prepare the next layer’s inputs. The motherboard takes one module at a time. An ECP5 FPGA can stand in for Shohin to test the same interface.
+- **The KR260 FPGA** translates host requests into transfers on the chip’s pins.
+- **Shohin** multiplies tiles, applies scales and can prepare the next layer’s inputs.
+
+## Where the 32 lanes go
+
+A *lane* computes one dot product at a time. Shohin has two rows of 16 lanes. Each row gets its own inputs. The two rows see the same weights, so they can compute 32 outputs while fetching each weight just once from SRAM.
+
+Suppose the host sends a tile with 16 output columns and 64 inputs per row. With ternary weights, each pass through the weights reads 64 words from the active weight bank.
+
+| Input rows | First pass | Second pass | Weight words read from SRAM | Outputs |
+| ---: | --- | --- | ---: | ---: |
+| 1 | Row 0 | — | 64 | 16 |
+| 2 | Rows 0 and 1 together | — | 64 | 32 |
+| 3 | Rows 0 and 1 together | Row 2 alone | 128 | 48 |
+
+In all three cases the host only needs to send the weights once. The engine handles more than 16 columns in panels. A panel with fewer than 16 columns or a job that applies ReLU or SiLU runs one row at a time. Both rows share a scaler, so pairing halves weight reads for a full pair without guaranteeing twice the speed.
 
 ## Follow one output
 
-Run `python3 -m model.example` or open the [interactive guide](viz/index.html) locally. The [example](../model/example.py) multiplies **one row of 64 inputs by 16 columns of weights**. The result is a row of 16 numbers. Each hardware lane computes one of them.
+Run `python3 -m model.example` or open the [interactive guide](viz/index.html) locally. The [example](../model/example.py) multiplies **one row of 64 inputs by 16 columns of weights**. The result is a row of 16 numbers. Only the first row of lanes is active.
 
 In the [command format](spec/fp32-block-matmul.md) this shape is `M=1, N=16, K=64`. The inputs are signed bytes. Each weight takes two bits and represents −1, 0 or +1. The word *ternary* refers to those three choices.
 
@@ -27,7 +41,7 @@ Shohin has four 4 KiB memory banks. Each bank contains four 1 KiB SRAM blocks wo
 | 2 | `0x2A00` | One input scale per block of 32 | 4 B |
 | 3 | `0x3000` | Floating-point results written by the chip | 64 B |
 
-The die rendering shows banks 2 and 3 across the top, 0 and 1 across the bottom. Logic and wires surround the banks. The gold squares along the edge connect to the carrier through bond wires.
+The [die rendering](diagrams/shohin.webp) shows banks 2 and 3 across the top, 0 and 1 across the bottom. Logic and wires surround the banks. The gold squares along the edge connect to the carrier through bond wires.
 
 ### 2. Start the work
 
@@ -37,7 +51,7 @@ The engine uses banks 0, 2 and 3. The host can load the next tile’s weights in
 
 ### 3. Compute the sixth number
 
-Hardware counts from zero, so the sixth output comes from **lane 5**. All lanes see the same inputs. They differ in which weights they use. For every 32 inputs the integer lane computes a sum and the shared scaler restores its magnitude. This lets two parts of a layer use different numerical ranges.
+Hardware counts from zero, so the sixth output comes from **lane 5**. All 16 active lanes see the same inputs. They differ in which weights they use. For every 32 inputs the integer lane computes a sum and the shared scaler restores its magnitude. This lets two parts of a layer use different numerical ranges.
 
 | Inputs | Nonzero weights in lane 5 | Integer sum | Input scale | Weight scale | Contribution |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -57,6 +71,8 @@ For this tile, the host waits and reads 64 bytes from bank 3. There are two usef
 
 ## From commands to pins
 
-The host sends 32 bits per transfer and receives eight. Each direction has a ready/valid handshake and CRC-32C error detection. Penzai polls the bridge for the reply to `WAIT`. The motherboard keeps the chip’s interrupt output off the ribbon.
+The host sends 32 bits per transfer and receives eight. Each direction has a ready/valid handshake and CRC-32C error detection. Penzai polls the bridge for the reply to `WAIT`. The host can use polling without an interrupt wire.
 
 [Follow a command through the RTL](../hardware/ip/accelerator/README.md) · [Physical link and reset](spec/physical-link.md) · [Timing and power](project-status.md)
+
+To regenerate the false-color die view from the local layout, install the Python package `klayout` and the `cwebp` command, then run `python3 docs/viz/render_die.py /path/to/chip_top.gds.gz`. The renderer checks the [layout hash](../releases/gf180mcu/manifest.json) before drawing selected layers.
