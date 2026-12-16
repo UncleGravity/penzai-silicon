@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 from collections import defaultdict
 from route import start, SITES, DETAIL, run_step, apply
@@ -13,6 +14,11 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--build", type=Path, required=True)
 parser.add_argument("--parent", type=Path, required=True)
 args = parser.parse_args()
+version = subprocess.check_output(["openroad", "-version"], text=True).strip()
+if version != "26Q4":
+    parser.error(
+        f"P4 routing requires OpenROAD 26Q4, found {version}. Set P4_ROUTER_DIR to its bin directory."
+    )
 parent, build = args.parent.resolve(), args.build.resolve()
 record = json.loads(
     (

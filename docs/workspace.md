@@ -17,7 +17,7 @@ Use `nix develop .#core` to stay in the digital design shell. Run `make help` fo
 
 ## Pair the hardware and runtime
 
-[Penzai](https://github.com/UncleGravity/penzai) is a separate C++ project. Use a checkout with the ASIC runtime and V3 bridge. The [paired runtime](../releases/gf180mcu/README.md) defaults to waiting for completion before each new weight upload at Penzai commit `beab8d2faece050da90a80ba67ae5c3acd95167a`. If your checkout lacks that integration, the standalone examples and core suite above still work.
+[Penzai](https://github.com/UncleGravity/penzai) is a separate C++ project. Use a checkout with the ASIC runtime and V3 bridge. The [paired runtime](../releases/gf180mcu/README.md) defaults to waiting for completion before each new weight upload at Penzai commit `dfdad83295fb1a9ab9f5b8d45d6c33429b404f08`. If your checkout lacks that integration, the standalone examples and core suite above still work.
 
 Put the two directories next to each other as `penzai/` and `penzai-silicon/`. The diagnostic selects the current hardware checkout automatically. To use another runtime location, replace `../penzai` here.
 
@@ -35,7 +35,7 @@ ctest --test-dir build/quick -R asic_wire --output-on-failure
 ./build/quick/penzai_bench --backend asic-sim --format q2 --m 1 --n 16 --k 64
 ```
 
-The CMake option keeps its original spelling for compatibility. The Vivado bridge scripts use the same sibling layout in Penzai commit `beab8d2`. Follow the [KR260 instructions](../hardware/targets/kr260-host/README.md) and [board precautions](../hardware/boards/shohin/README.md) before connecting hardware.
+The CMake option keeps its original spelling for compatibility. The Vivado bridge scripts use the same sibling layout in Penzai commit `dfdad83`. Follow the [KR260 instructions](../hardware/targets/kr260-host/README.md) and [board precautions](../hardware/boards/shohin/README.md) before connecting hardware.
 
 ## What lives outside Git
 

@@ -29,6 +29,9 @@ prepare-profile2: ## Stage gated Profile-2 Rev 3 RTL and corrected GF180 models 
 build-profile2: ## Explore a new floorplan through global routing (independent of the frozen P4 ECO)
 	python3 $(PROFILE2_FLOW)/implement.py --out "$(PROFILE2_BUILD)"
 
+# Only the checkpoint replay needs 26Q4. Leave LibreLane and STA on the pinned shell.
+P4_ROUTER_DIR ?= $(wildcard /nix/store/x59sjp6ai65pnp813na9knrdb9h8d21i-openroad-26Q4/bin)
+eco-profile2: export PATH := $(if $(P4_ROUTER_DIR),$(P4_ROUTER_DIR):)$(PATH)
 eco-profile2: ## Reapply the reviewed pad and return edits to the exact parent checkpoint
 	python3 $(PROFILE2_FLOW)/revise.py --build "$(PROFILE2_BUILD)" --parent "$(RELEASE_ARCHIVE)/parent"
 	python3 $(PROFILE2_FLOW)/refill.py --build "$(PROFILE2_BUILD)" --source "$(PROFILE2_BUILD)/protected" --out "$(PROFILE2_BUILD)/candidate"
@@ -64,6 +67,7 @@ precheck-profile2: ## Run strict wafer.space 1x0p5 CoB precheck (zero findings)
 .PHONY: asic verify-gds
 asic: reproduce-synth ## Rebuild P4 from its exact parent checkpoint and run extracted timing
 	$(MAKE) eco-profile2
+	python3 -B verification/physical/release.py --layout "$(PROFILE2_BUILD)/candidate"
 	$(MAKE) signoff-profile2
 
 .PHONY: check-half-rate reproduce-synth

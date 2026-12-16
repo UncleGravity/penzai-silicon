@@ -72,7 +72,7 @@
       61
     ]
   },
-  "penzai_commit": "beab8d2faece050da90a80ba67ae5c3acd95167a",
+  "penzai_commit": "dfdad83295fb1a9ab9f5b8d45d6c33429b404f08",
   "weight_upload": "wait before write",
   "timing_ns": {
     "routed_25": {
@@ -120,6 +120,7 @@
     "hardware/targets/gf180-asic/profile2-fp32/constraints/map.abc": "bbab72134871a381f4b24769b80d5b6b136a152ef4c159a2e13136ec06d80151",
     "hardware/targets/gf180-asic/profile2-fp32/constraints/matmul.sdc": "35da849d730356f9e3889ae85ac5334fb5187b0d6d62275f54bddb746ecc0142",
     "hardware/targets/gf180-asic/profile2-fp32/constraints/pad-loads.json": "af9a5330e77989ef854569a2dff091c666dcded133a9f52fbd77b6b49e83a2c7",
+    "hardware/targets/gf180-asic/profile2-fp32/eco_final.py": "d75326c76421d6089865dcbc91b514dcd866406210b1a595f1b883ef26ff15c7",
     "hardware/targets/gf180-asic/profile2-fp32/floorplan/pdn/pdn_cfg.tcl": "d805dbabde30434236f8c1fa959dfeb59782185ab6e96a3744061ed053efbac8",
     "hardware/targets/gf180-asic/profile2-fp32/floorplan/pdn/pdn_matmul.tcl": "ce1edc2edb962b99e378aa1124719dde762102df5d50abee1af151749d03ce56",
     "hardware/targets/gf180-asic/profile2-fp32/floorplan/pdn/pdn_matmul_sram.tcl": "fb7ab9d6075c516d001b32584322a5125f9715082d0d70b69e718e42633e4bf3",
@@ -131,9 +132,10 @@
     "hardware/targets/gf180-asic/profile2-fp32/implementation/route/return-protect.tcl": "651ab47c25f2ecdc91baea470bcd072ecdcc3ceab864dd466100fd53b0d85fe2",
     "hardware/targets/gf180-asic/profile2-fp32/implementation/sram-metadata.json": "656832ca3f1c1e8355481070531590b138a8b5919bb361dd1bf8fd39bb32b96f",
     "hardware/targets/gf180-asic/profile2-fp32/refill.py": "c0f05abc7e5242d2c6a64c89306cf23146fd0658c60fc7eb5415f3ccf324e2ba",
-    "hardware/targets/gf180-asic/profile2-fp32/revise.py": "a700f7ac461a91de5b43c59885339ee8cb7cab4b3a34834b0439dff72608933f",
+    "hardware/targets/gf180-asic/profile2-fp32/revise.py": "b9bf80819036bec1cec84fa0827128c3b77d3d79bf28b5aa039671b2b5b66e78",
     "hardware/targets/gf180-asic/profile2-fp32/route.py": "84c3670d9096af1ba749c769b4f2d0109e1aeb88b6eb2e465df29ca692e93407",
-    "hardware/targets/gf180-asic/profile2-fp32/sources.json": "7780089980f9ba14f8f0c1011a32b63b1217a7b5090b2135fb94f8c56ed89cb4"
+    "hardware/targets/gf180-asic/profile2-fp32/sources.json": "7780089980f9ba14f8f0c1011a32b63b1217a7b5090b2135fb94f8c56ed89cb4",
+    "hardware/targets/gf180-asic/targets.mk": "bf48f9896474668ba3b7f69a37edb4bc494a4647659b0be9106a73e4f246120b"
   },
   "pad_load_source_sha256": "1f378656ad63546f11089b74fba6b40069bbd5b9c06acc82e1be655e46f57d37",
   "integration": {
