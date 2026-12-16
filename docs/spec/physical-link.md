@@ -10,11 +10,20 @@ The bridge can queue words before the chip accepts them. Verify the chip's CRC-p
 
 ## Clock schedule
 
-The Penzai bridge uses a 100 MHz source. The 25 MHz link has a 40 ns period, 23 ns high and 17 ns low. The receive phase is +7.5 ns. The bridge applies its phase setting automatically. A host sample must represent the transfer at the corresponding package edge. A coincident FPGA clock edge alone cannot establish setup or hold.
+A 100 MHz source drives both [bridge profiles](../../hardware/boards/shohin/host.md#link-timing).
+The 12.5 MHz bring-up clock is high for 43 ns and low for 37 ns. The
+centered 25 MHz clock is high for 23.5 ns and low for 16.5 ns. Both
+sample returns at +7.5 ns relative to the FPGA base phase. All four write
+bytes must arrive before the same package capture edge despite their
+staggered launches.
 
 ## Reset and startup
 
-Keep the socket disarmed until power, FPGA configuration and clock are qualified. Verify R80 is absent. On this board J21.11 is a quiet low output, and completion uses polling. The on-die IRQ driver still exists. See the [physical bring-up procedure](../../hardware/boards/bringup.md) before applying power.
+Keep the socket disarmed until power, FPGA configuration and clock are
+qualified. On the [Shohin carrier](../../hardware/boards/shohin/host.md#connections),
+keep R80 fitted. J21.11 drives a quiet low guard. Check its isolation from
+the active IRQ output at J1.26 before applying power. The host polls for
+completion.
 
 After the enable guard, the bridge supplies four reset clocks and four settle clocks before traffic. A controlled warm reset waits for a complete final pulse, then asserts reset one 100 MHz cycle later. Loss of enable clears the pins independently. Power-good and software alone cannot catch every short rail fault.
 

@@ -36,10 +36,10 @@ for s in top.shapes(ly.find_layer(81, 10)).each(k.Shapes.STexts):
     assert net is not None
     groups[label].append([str(pt), net.circuit().name, net.cluster_id])
 assert {n: len(v) for n, v in groups.items()} == {
-    "DVSS": 5,
-    "DVDD": 5,
-    "VSS": 3,
-    "VDD": 3,
+    "DVSS": 3,
+    "DVDD": 3,
+    "VSS": 5,
+    "VDD": 5,
 }
 components = {n: {(circ, id) for pos, circ, id in v} for n, v in groups.items()}
 print("Components", components, flush=True)

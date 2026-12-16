@@ -60,15 +60,18 @@ module chip_core #(
     assign bidir_pu = '0;
     assign bidir_pd = '0;
 
-    // Spread simultaneous switching on the return byte without another cycle.
+    // Four pairs switch in order (1,2), (7,3), (0,4), (6,5) within one beat.
     // Keep VALID, READY and IRQ on the original paths.
     wire [7:0] return_byte;
 `ifdef ASIC_RETURN_STAGGER
     for (genvar i = 0; i < 8; i++) begin : return_bit
-        if (i == 0 || (i >= 4 && i <= 6)) begin : delayed
-            wire [4:0] chain;
+        localparam integer STAGES = (i == 1 || i == 2) ? 0 :
+                                    (i == 7 || i == 3) ? 1 :
+                                    (i == 0 || i == 4) ? 6 : 7;
+        if (STAGES != 0) begin : delayed
+            wire [STAGES:0] chain;
             assign chain[0] = c2h_data[i];
-            for (genvar j = 0; j < 4; j++) begin : stage
+            for (genvar j = 0; j < STAGES; j++) begin : stage
                 (* keep *) gf180mcu_as_sc_mcu7t3v3__dlybuff_4 return_delay_cell (
 `ifdef USE_POWER_PINS
                     .VDD(VDD), .VSS(VSS), .VNW(VDD), .VPW(VSS),
@@ -76,7 +79,7 @@ module chip_core #(
                     .A(chain[j]), .Y(chain[j+1])
                 );
             end
-            assign return_byte[i] = chain[4];
+            assign return_byte[i] = chain[STAGES];
         end else begin : direct
             assign return_byte[i] = c2h_data[i];
         end

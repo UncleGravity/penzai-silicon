@@ -43,7 +43,7 @@ def main():
             r'Label \\"(\w+)\\" attached to more than one unconnected node', warnings
         )
     )
-    assert labels == {"VDD": 3, "VSS": 3, "DVDD": 5, "DVSS": 5}, labels
+    assert labels == {"VDD": 5, "VSS": 5, "DVDD": 3, "DVSS": 3}, labels
     caps = {}
     for name, expected in [
         ("dcap_103_novia_3v1024x8m81", 1),

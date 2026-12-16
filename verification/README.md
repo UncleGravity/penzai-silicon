@@ -12,7 +12,7 @@ Run `nix develop .#core --command make test` from the repository root. This is t
 | Clock enables | `make test-phase-gates` | Gated and ungated simulations agree through reset at both phases in all 15 states |
 | Model or documentation | `make check-docs` | The example, guide data, diagram and local links agree |
 | Penzai or bench software | `make check-silu-host silicon-test` | The [diagnostic](silicon/README.md) runs on CPU and RTL, including March C− and the second compute row |
-| New board | [Electrical checks](electrical/README.md) and [channel simulation](../hardware/boards/sim/README.md) | Evidence applies only to the specified geometry, sources and load assumptions |
+| New board | [Carrier checks](../hardware/boards/shohin/README.md) and [supply replay](electrical/power/README.md) | Evidence applies only to the specified geometry, sources and load assumptions |
 
 Use `make check` for the digital regression subset during development. The full `make test` adds the [design fingerprint](physical/release.py), gate comparisons, proofs, SiLU sweep and documentation checks. A fingerprint failure means the sources differ from the manufacturing record. Investigate it separately from a functional failure. Never regenerate expected hashes just to pass CI.
 
@@ -43,7 +43,8 @@ Use the [physical shell](../nix/README.md), the pinned PDK and a matching [Penza
 | `make verify-bridge` | Penzai AXI replay at 25 and 12.5 MHz, five-format accumulation and startup interruptions |
 | `make verify-startup` | Random boots, powered RTL and gate resets, plus full-rate transaction interruptions |
 | `make review-gates` | Gate simulation, both bridge suites, equivalence and stopped-clock checks |
-| `make review-link` | Combine routed FPGA and chip timing with matching board and reset data |
-| `make candidate-check` | Check the engineering reports for a particular routed board and chip combination |
+| `make candidate-check` | Match the checkout, synthesized netlist, routed views, upload file and saved P4 power cases |
+| `make power-check` | Check the 26 saved cases and the three expected excursions, including local evidence when available |
+| `make power-smoke` or `make power-full` | Regenerate the limiting pair or all 26 cases using private [solver inputs](electrical/power/README.md) |
 
-The [physical review](physical/README.md) addresses layout integrity. `make electrical-power` checks the saved rail sweep and tests the modeling code. A new carrier requires its own [power study](electrical/power/README.md). Neither a portal pass nor a powered digital simulation establishes the hardware operating envelope.
+Run `make restore-layout` once in an empty build directory before using the saved route. The [physical review](physical/README.md) covers layout integrity. A powered simulation rebuilds the simulator for each configuration and records the compiled netlist digest. The P4 [host profiles](../hardware/targets/kr260-host/README.md) use four launch groups at both rates. `legacy-review-link` and `legacy-candidate-check` belong to the earlier two-group fixture.

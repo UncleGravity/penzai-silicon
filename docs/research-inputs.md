@@ -4,12 +4,12 @@ The [digital tests](workspace.md) run without these files. Keep models, recordin
 
 ## Populated PCB fit
 
-The [board guide](../hardware/boards/README.md) covers both KiCad projects. Restore the two optional connector models using the [part inventory](../hardware/boards/shared/references/parts/README.md) before running the populated fit checks.
+The [board guide](../hardware/boards/README.md) distinguishes the P4 carrier from the legacy board pair. These fit tests apply to the legacy pair only. Restore the two optional connector models using the [part inventory](../hardware/boards/shared/references/parts/README.md) before running the populated fit checks.
 
 ```sh
 make pcb-models PCB_VENDOR_DIR=/path/to/downloaded/models
-make pcb-fit
-make pcb-fit-cob
+make pcb-legacy-fit
+make pcb-legacy-fit-cob
 ```
 
 The fit checks verify the source geometry against tracked hashes and write to `build/boards/mechanical/`.

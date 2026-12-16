@@ -1,8 +1,10 @@
-# Board simulation
+# Fixed-supply fixture simulation
 
-`make pcb-sim` loads both boards in KiCad, checks the FPGA assignments and extracts 52 module and 154 motherboard networks. The polling revision adds a guard and three series RC branches. The check verifies these against the staged host and the saved routes. The November 27 [reference](link/retained-sherry.json) describes the earlier R80 board. Apply the [300 mm coupling adjustments](link/polling_timing.py) after the routed Penzai bridge review. This step verifies the board and FPGA launch hashes. A changed route or different cable requires a new channel study.
+For the split-supply board use the [P4 carrier checks](../shohin/README.md). The studies below use the older motherboard and ECP5 module.
 
-The reference ground and power return models in `power/` accept native board paths. Run `socket_planes.py extract BOARD carrier|cob|ecp5 --output FILE` in KiCad Python, then `socket_plane_study.py --help` using the [pinned numerical environment](solver-requirements.txt). The Run 2 CoB PCB must match the [pinned input](../shared/references/cob/manifest.json). The USB field models in `usb/` use the active eight-layer stackup and native geometry. Run `extract.py --output build/boards/usb/native.json` with KiCad Python before a pad study. Create the output directory first.
+`make pcb-legacy-sim` loads both boards in KiCad, checks the FPGA assignments and extracts 52 module and 154 motherboard networks. The polling revision adds a guard and three series RC branches. The check verifies these against the staged host and the saved routes. The November 27 [reference](link/retained-sherry.json) describes the earlier R80 board. Apply the [300 mm coupling adjustments](link/polling_timing.py) after the routed Penzai bridge review. This step verifies the board and FPGA launch hashes. A changed route or different cable requires a new channel study.
+
+The reference ground and power return models in `power/` accept native board paths. Run `socket_planes.py extract BOARD carrier|cob|ecp5 --output FILE` in KiCad Python, then `socket_plane_study.py --help` using the [pinned numerical environment](solver-requirements.txt). The Run 2 CoB PCB must match the [pinned input](../shared/references/cob/manifest.json). The USB field models in `usb/` use the ECP5 eight-layer stackup and native geometry. Run `extract.py --output build/boards/usb/native.json` with KiCad Python before a pad study. Create the output directory first.
 
 `make pcb-em` exposes the optional gerber2ems/openEMS calibration stages. The retained calibration reached the simulation iteration limit. The EM example does not qualify either PCB. [EM reproduction](em/README.md)
 

@@ -7,11 +7,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
+
 from feedback import feed, make_grid, shift, terminals
 from network import Network
 from replay import current_events
 from report import check_window
-from screen import rails
+from screen import EXTREMA, SMOKE, TAPS, rails
+from screen import check as check_case
 from source_window import screen
 from write_feedback import check_edges
 from write_grid import Grid
@@ -29,6 +31,25 @@ class Power(unittest.TestCase):
                 rails("edge", [3.05, 3.59], [3.2, 3.61], sample)
         with self.assertRaises(ValueError):
             rails("write", [3.05, 3.59], [3.1, 3.631])
+
+    def test_scheduling_limits(self):
+        good = dict.fromkeys(EXTREMA, 3.3) | dict.fromkeys(TAPS, 10.0)
+        good.update(residual=0, kcl_A=0, iteration_error_V=0)
+        self.assertGreater(check_case(SMOKE[0], good), 0)
+        for bad in ({"residual": 1e-7}, {"kcl_A": 1e-7}, {"iteration_error_V": 1e-5},
+                    {"ov_tap_margin_mV": -1}, {"rise_min_V": 3.02}, {"feed_max_V": 3.61}):
+            with self.assertRaises(ValueError):
+                check_case(SMOKE[0], good | bad)
+
+    def test_overlap_control_is_required(self):
+        control = ("full0", 1506, "alt")
+        data = dict.fromkeys(EXTREMA, 3.3) | dict.fromkeys(TAPS, 10.0)
+        data.update(residual=0, kcl_A=0, iteration_error_V=0)
+        with self.assertRaises(ValueError):
+            check_case(control, data)
+        self.assertLess(check_case(control, data | {"min_V": 3.02}), 0)
+        with self.assertRaises(ValueError):
+            check_case(("full0", 1506, "hot"), data | {"min_V": 3.02})
 
     def test_complete_clock_pulses(self):
         window = {"window_offset_ps": 8000}

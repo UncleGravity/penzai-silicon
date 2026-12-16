@@ -46,7 +46,7 @@ def write(path, data):
 
 
 def mesh(case, report, trace, rail):
-    feeds = ir.VDD_FEEDS if rail == "VDD" else ir.VSS_FEEDS
+    feeds = ir.die_feeds(LAYOUT)[rail]
     return ir.ExactPdnMesh(
         BASE / case / f"{rail}-grid.spice",
         feeds,
@@ -103,7 +103,7 @@ def currents(case, report, dest, ports, step):
     i *= report["core_current_scale"]
     assert np.isclose(i.sum(axis=1).mean() * 3300, report["modeled_core_mW"][name])
     for index, meta in enumerate(report["transient_cases"]):
-        i[:, 3:19] = ir.recorded_currents(
+        i[:, ir.MACROS] = ir.recorded_currents(
             report["sram_commands"],
             report["timing"],
             meta["profile"],
@@ -112,7 +112,7 @@ def currents(case, report, dest, ports, step):
         )
         np.savez_compressed(
             dest / f"current-{index}.npz",
-            values=i[:, [*range(3, 19), *range(ports.index("logic"), len(ports))]],
+            values=i[:, [*range(ir.N, ir.N + 16), *range(ports.index("logic"), len(ports))]],
         )
     print(case, "registered currents validated", flush=True)
 
@@ -131,21 +131,9 @@ def prepare(case, dest):
     )
     assert ir.board_model()["matrix_sha256"] == r["board_matrix_sha256"]
 
-    def pads(layout):
-        # PLACED vs FIXED has no electrical effect. Verify the exact geometry,
-        # orientation, master and every functional pad name instead.
-        raw = re.findall(
-            r"- (\S+) gf180mcu_ocd_io__(\w+) \+ (?:FIXED|PLACED) \( (\d+) (\d+) \) (\w+) ;",
-            (layout / "chip_top.def").read_text().replace(chr(92), ""),
-        )
-        return sorted(
-            (n if not n.startswith("IO_") else "", c, u, v, o) for n, c, u, v, o in raw
-        )
-
-    assert (
-        hashlib.sha256(json.dumps(pads(LAYOUT)).encode()).hexdigest()
-        == "ffd5db2db2ec779b8d39f13dc6c55ce5590caf1b9801e77b9276cbb23f1d47d9"
-    ), "re-extract I/O ring and bonds"
+    # Bind the extraction to the actual routed feed positions and CoB drawing.
+    assert ir.FINGERS == tuple(r["bond_wires"]["cob_fingers"])
+    np.testing.assert_allclose(ir.land_wires(LAYOUT), r["bond_wires"]["drawn_ends_mm"],rtol=0,atol=1e-9)
     tree = power_activity.measure_clocks(src / "busy.vcd")
     print(case, "building routed response", flush=True)
     v = mesh(case, r, tree, "VDD")
@@ -154,13 +142,13 @@ def prepare(case, dest):
     hv, hg = ir.local_response(v, g)
     caps = r["capacitance"]
     c = np.zeros(v.P)
-    c[3:19] = caps["sram_nf"] * 1e-9 / 16
-    for k, (x, y, _) in enumerate(v.zone_nodes, 19):
+    c[ir.MACROS] = caps["sram_nf"] * 1e-9 / 16
+    for k, (x, y, _) in enumerate(v.zone_nodes, ir.N+16):
         c[k] = (caps["zone_logic_nf"][x][y] + caps["zone_fill_nf"][x][y]) * 1e-9
     assert np.isclose(c.sum() * 1e9, r["transient_cases"][0]["c_total_nf"])
     sizes = [len(s) for s in v.sram_groups.values()]
     np.savez(
-        dest / "mesh.npz",
+        dest / "mesh-5.npz",
         gv=v.G_red,
         gg=g.G_red,
         hv=hv,
@@ -170,6 +158,26 @@ def prepare(case, dest):
         xy=v.xy[v.probes],
         sizes=sizes,
     )
+    # The archived coupled solver keeps 3 feeds and allocates the other
+    # two ports after the logic. Eliminate only the two extra feeds when
+    # constructing its baseline, before reconnecting them in the full solve.
+    assert ir.N == 5 and v.port_labels[:5] == ["feed_"+axis for axis in ir.AXES]
+    keep = [0,1,2,*range(ir.N, v.P)]
+    extra = [3,4]
+    legacy = {}
+    for side,grid,h in (('v',v,hv),('g',g,hg)):
+        permute = keep+extra
+        m = grid.G_red[np.ix_(permute,permute)]
+        a,b,d = m[:-2,:-2], m[:-2,-2:], m[-2:,-2:]
+        reduced = a - b @ np.linalg.solve(d,b.T)
+        assert abs(reduced.sum(axis=0)).max()<1e-7
+        np.testing.assert_allclose(np.linalg.inv(reduced[1:,1:]),
+                                   np.linalg.inv(m[1:,1:])[:-2,:-2],atol=1e-7)
+        np.savez(dest / f"extra-{side}.npz", G=m, h=h[:,extra])
+        legacy["g"+side]=reduced
+        legacy["h"+side]=h[:,keep]
+    np.savez(dest/"mesh.npz", **legacy, c=c[keep], labels=np.asarray(v.port_labels)[keep],
+             xy=v.xy[v.probes],sizes=sizes)
     print("nodes", v.n, g.n, "probes", len(v.probes), "ports", v.P, flush=True)
     currents(case, r, dest, v.port_labels, 5)
     files = [

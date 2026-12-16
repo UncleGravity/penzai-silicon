@@ -7,6 +7,7 @@ PDK_COMMIT := 18519922fbe66f4bb44388c662ab9bb1daa19f53
 export PDK_ROOT PDK
 
 include verification/targets.mk
+include verification/electrical/targets.mk
 include hardware/targets/gf180-asic/targets.mk
 include hardware/boards/targets.mk
 include hardware/targets/kr260-host/targets.mk

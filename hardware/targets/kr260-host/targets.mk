@@ -9,11 +9,26 @@ ECP5_TOOLS = hardware/targets/ecp5-accelerator
 KR260_TOOLS = hardware/targets/kr260-host
 export YOWASP_CACHE_DIR ?= $(abspath build/tools/yowasp-cache)
 
-.PHONY: host-prepare host-review ecp5-build ecp5-image
-host-prepare: ## Stage the Rev 3 polling exerciser for a motherboard with R80 removed
+PENZAI ?= ../penzai
+SHOHIN_BRINGUP ?= build/fpga/shohin/bringup
+SHOHIN_CENTERED ?= build/fpga/shohin/centered
+STAGE_HOST = python3 -B hardware/boards/shohin/stage_host.py --penzai "$(PENZAI)"
+
+.PHONY: host-prepare host-prepare-centered host-check host-legacy-prepare host-legacy-review ecp5-build ecp5-image
+host-prepare: ## Stage the four-byte 12.5 MHz Shohin bridge for first tests
+	$(STAGE_HOST) --profile bringup --out "$(SHOHIN_BRINGUP)"
+
+host-prepare-centered: ## Stage the four-byte 25 MHz Shohin bridge
+	$(STAGE_HOST) --profile centered --out "$(SHOHIN_CENTERED)"
+
+host-check: ## Verify and simulate both Shohin bridge pin profiles with Icarus
+	$(STAGE_HOST) --profile bringup --out "$(SHOHIN_BRINGUP)" --check
+	$(STAGE_HOST) --profile centered --out "$(SHOHIN_CENTERED)" --check
+
+host-legacy-prepare: ## Stage the historical VIO exerciser for the single-supply fixture
 	python3 -B $(KR260_TOOLS)/prepare_matrix.py --directory "$(HOST_RUN)"
 
-host-review: ## Audit the completed Vivado host implementation
+host-legacy-review: ## Audit the historical VIO implementation
 	python3 -B $(KR260_TOOLS)/duty_review.py --directory "$(HOST_RUN)"
 
 ecp5-build: ## Fit the selected ECP5 image and check all pins at 25 MHz

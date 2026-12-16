@@ -1,6 +1,6 @@
 # Single-supply board fixture
 
-**Do not connect Shohin to this fixture.** The J1 / 3V3 prototype ties core and I/O supplies together. For chip bring-up follow the [CoB requirements](../../releases/gf180mcu/README.md#requirements-for-the-new-motherboard) and the [diagnostic](../../verification/silicon/README.md).
+**Do not connect Shohin to this fixture.** The J1 / 3V3 prototype ties core and I/O supplies together. For chip bring-up follow the [CoB requirements](shohin/README.md#where-the-power-goes) and the [diagnostic](../../verification/silicon/README.md).
 
 These reference checks describe the polling bridge and single-supply prototype. Start at room temperature.
 Only claim the range actually tested. The proposed ambient range is 15–35 °C.

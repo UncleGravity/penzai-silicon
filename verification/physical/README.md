@@ -5,7 +5,7 @@ Run in the pinned full development shell. Select one completed implementation wi
 1. `make backend-profile2` streams the layout, checks antenna rules and density, adds the seal ring and fill, and runs KLayout, Magic and the standard DEF-based LVS.
 2. `make verify-backend` checks all 19 completed steps, compares physical views and library polygons, and checks that the rule decks actually ran. A zero metric alone is insufficient.
 3. `make verify-gds` includes step 2. It also extracts devices from the filled stream, checks the three pad masters, and traces the four supply networks through metal and vias without electrically joining labels. It compares powered instance counts to the layout. Metal fill, via instances, the seal ring and pinless shuttle artwork are counted separately.
-4. `make precheck-profile2` rehearses the shuttle checks. The default ID is a placeholder. Run separately with the assigned ID in a fresh directory and identify the final bytes by hash.
+4. `make precheck-profile2` rehearses the shuttle checks. The default ID is G803TPU0. Use `make precheck-reviewed` for the exact bond-pad exception in the [manufacturing record](../../releases/gf180mcu/README.md).
 
 ## Interpreting the supplemental comparison
 

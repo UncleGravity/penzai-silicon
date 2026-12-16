@@ -103,7 +103,7 @@ def compare_stamp(layout, source):
     print("Verified identical hierarchy and geometry outside the IDs after the six fill layer mappings.")
 
 
-def results(run: Path, gds: Path, die_id: str, source: Path | None = None):
+def results(run: Path, gds: Path, die_id: str, source: Path | None = None, *, reviewed=False):
     steps = list(run.glob("[0-9][0-9]-*/state_out.json"))
     if len(steps) != 17:
         raise SystemExit("Incomplete 1.8.3 precheck")
@@ -113,14 +113,26 @@ def results(run: Path, gds: Path, die_id: str, source: Path | None = None):
             or resolved["WS_ID"] != die_id or resolved["WS_SLOT"] != "1x0p5" or not resolved["WS_COB"]):
         raise SystemExit("Unexpected toolchain, die ID or slot in the saved precheck")
     metrics = json.loads((run / "17-klayout-writelayout/state_out.json").read_text())["metrics"]
+    expected_magic = 0
+    if reviewed:
+        record = json.loads((Path(__file__).resolve().parents[4] / "releases/gf180mcu/manifest.json").read_text())
+        report = run / "13-magic-drc/reports/drc.magic.rpt"
+        if (die_id != record["manufacturing_id"] or source is None
+                or hashlib.sha256(source.read_bytes()).hexdigest() != record["input_gds_sha256"]
+                or hashlib.sha256(report.read_bytes()).hexdigest() != record["precheck"]["stock_magic_report_sha256"]):
+            raise SystemExit("The reviewed bond-pad exception does not cover this layout or Magic report")
+        expected_magic = 28419
+        print("Reviewed MSLOTMT.1 exception matches the 72 stock bond pads.")
+    if metrics.get("magic__drc_error__count") != expected_magic:
+        raise SystemExit("Missing or unexpected Magic finding count")
     for name in ("klayout__density_error__count", "klayout__zero_area_polygons__count",
-                 "klayout__antenna_error__count", "klayout__drc_error__count", "magic__drc_error__count"):
+                 "klayout__antenna_error__count", "klayout__drc_error__count"):
         if metrics.get(name) != 0:
             raise SystemExit(f"Missing or nonzero precheck metric {name}")
     # Older Magic builds can report zero violations without loading chip_top.
     log = (run / "13-magic-drc/magic-drc.log").read_text()
     for marker in ('Reading "chip_top".', 'DRC style is now "drc(full)"',
-                   "[INFO] COUNT: 0", "[INFO] DRC Checking DONE"):
+                   f"[INFO] COUNT: {expected_magic}\n", "[INFO] DRC Checking DONE"):
         if marker not in log:
             raise SystemExit(f"Missing Magic evidence {marker!r}. Check the PDK and Magic version.")
     if any(x in log for x in ("contained errors:", "couldn't be read", "Creating new cell",
@@ -151,10 +163,11 @@ if __name__ == "__main__":
     parser.add_argument("paths", type=Path, nargs=2)
     parser.add_argument("--id", help="Expected eight-character ID for the stamped layout")
     parser.add_argument("--source", type=Path, help="Original filled CoB layout before ID insertion")
+    parser.add_argument("--reviewed", action="store_true", help="Allow only the exact archived bond-pad report")
     args = parser.parse_args()
     if args.action == "inputs":
         inputs(*args.paths)
     elif args.id:
-        results(*args.paths, args.id, args.source)
+        results(*args.paths, args.id, args.source, reviewed=args.reviewed)
     else:
         parser.error("results requires --id")

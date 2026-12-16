@@ -40,6 +40,25 @@ class PowerIcarus(Icarus):
         return commands
 
 
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def build_simulator(runner, sources, top, output, defines, slots=None, waves=False):
+    # A restored netlist can be older than sim.vvp. Timestamps also miss changed defines and SLOTS.
+    runner.build(
+        sources=sources,
+        hdl_toplevel=top,
+        defines=defines,
+        includes=[ROOT / "hardware/targets/gf180-asic/rtl", ROOT / "hardware/targets/gf180-asic/rtl/platform"],
+        parameters={"SLOTS": slots} if slots else {},
+        build_dir=output / "sim_build",
+        always=True,
+        waves=waves,
+        timescale=("1ns", "1ps"),
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--netlist", type=Path, help="Optional powered chip_top.pnl.v gate netlist")
@@ -79,7 +98,7 @@ def main() -> None:
     ]
     defines = {
         "FP32_MATMUL_IMAGE": 1,
-        "THREE_FEED_PADS": 1,
+        "FIVE_FEED_PADS": 1,
         "MATMUL_SINGLE_LOAD_INGRESS": 1,
         "SYNCHRONOUS_STATE_RESET": 1,
         "SRAM_gf180mcu_ocd_ip_sram": 1,
@@ -152,24 +171,17 @@ def main() -> None:
         "lanes": 32 if dual else 16,
         "profile": 2,
     }
+    if args.netlist:
+        report["netlist_sha256"] = digest(args.netlist)
     try:
         (output / "results.xml").unlink(missing_ok=True)
         runner = PowerIcarus() if args.power_activity else get_runner("icarus")
-        runner.build(
-            sources=sources,
-            hdl_toplevel=top,
-            defines=defines,
-            includes=[ROOT / "hardware/targets/gf180-asic/rtl", ROOT / "hardware/targets/gf180-asic/rtl/platform"],
-            parameters={"SLOTS": args.array} if args.array else {},
-            build_dir=output / "sim_build",
-            always=args.startup or args.power_activity or bool(args.bridge),
-            waves=args.waves,
-            timescale=("1ns", "1ps"),
-        )
+        build_simulator(runner, sources, top, output, defines, args.array, args.waves)
+        if args.netlist and digest(args.netlist) != report["netlist_sha256"]:
+            raise RuntimeError("Gate netlist changed while compiling")
         if args.bridge:
             report["link_mhz"] = 12.5 if args.half_rate else 25
             entries = vectors()
-            report["netlist_sha256"] = hashlib.sha256(args.netlist.read_bytes()).hexdigest()
             report["bridge_sha256"] = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in bridge_sources}
             if args.bridge_recovery:
                 cases = bridge_recovery.run(output, entries)
@@ -198,8 +210,6 @@ def main() -> None:
             extra_env={"MEMORY_BACKEND": "internal", "MEMORY_CAPACITY": "16384"},
         )
         report["tests_passed"] = check_results(output / "results.xml", expected)
-        if args.netlist:
-            report["netlist_sha256"] = hashlib.sha256(args.netlist.read_bytes()).hexdigest()
         report["status"] = "PASS"
     except BaseException as err:
         report.update(status="FAIL", error=str(err))

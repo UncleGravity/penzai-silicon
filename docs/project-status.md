@@ -1,14 +1,16 @@
 # Engineering limits
 
-The [manufacturing layout](../releases/gf180mcu/README.md) passed the wafer.space portal checks. Final submission is unconfirmed. The following results come from analysis and simulation. There are no measurements from fabricated silicon yet.
+[Shohin P4](../releases/gf180mcu/README.md) is the reference for the RTL, layout, [carrier](../hardware/boards/shohin/README.md) and [KR260 host](../hardware/targets/kr260-host/README.md). This is a lab prototype. Silicon measurements are pending. Confirm the manufacturing file by SHA-256 before pairing hardware.
 
 | Question | Evidence | Remaining work |
 | --- | --- | --- |
-| Does the hardware match the design? | Matching synthesized netlist, routed equivalence over 6,296 registers and 16 SRAMs, digital simulation and formal checks | Run the [same diagnostics](../verification/silicon/README.md) on real chips |
-| Does the die meet 25 MHz? | Nine timing corners passed. With approximate grounded metal fill, minimum setup was +1.305 ns and hold was +80.5 ps | Check the link with the new board, actual loads, flight times and FPGA routing |
-| Is the supply adequate? | A detailed write reached 3.623 V on I/O, about 7 mV below the 3.630 V model ceiling | Validate regulator tolerance, sequencing, package and bypass assumptions against the board |
-| Did the layout checks pass? | Official precheck completed all 17 stages. The accepted Magic findings are limited to 72 stock bond pads | Investigate any changed geometry, rule deck or report hash |
+| Does the die match the RTL? | Reproduced synthesis, routed equivalence, powered gate simulations and independent layout extraction | Run the [first-silicon diagnostic](../verification/silicon/README.md) on the assembled hardware |
+| Does the die meet 25 MHz? | Nine corners passed. Minimum routed setup was +1.312 ns and hold was +80.5 ps | Measure the forwarded clock, return timing and settling through the actual connector |
+| Is the supply adequate? | The [power replay](../verification/electrical/power/README.md) compares serialized transfers and deliberate overlap. On the Q8 stress tile, waiting before the next upload improved the worst modeled core margin from 3.2 to 29.3 mV for 5.04 µs of added time | Measure both rails under load. Selected windows and package estimates cannot establish a worst case for every workload |
+| Did layout checks pass? | The [manufacturing record](../releases/gf180mcu/README.md) lists the completed checks and the exact accepted bond-pad finding | Confirm the portal checks against the same compressed digest |
 
-**The KiCad motherboard in this repository is a simulation fixture.** It ties the two positive rails together. Shohin needs a new carrier with separate, closely tracking core and I/O supplies. Read the [electrical review](../verification/electrical/README.md) before choosing parts.
+## First power-up
 
-Start hardware testing with a verified 12.5 MHz bridge, one row and separate transfers. Check the supplied clocks, reset and rails before enabling traffic. Then exercise both rows and compare results at 25 MHz. A slower clock increases setup time. It does not fix hold violations.
+Check for **five VDD contacts and three DVDD contacts**. Never use the three-pair board or tie the rails together. Target 3.4002 V core and 3.3741 V I/O. Aim for total DC errors within ±0.20% and ±0.25% respectively at the sense points. Actual package impedance and the effective capacitance of the nominal 1 µF CoB capacitors remain uncertain.
+
+Start with the four-group **12.5 MHz** bridge, one row, controlled reset and separate transfers. Move to the centered **25 MHz** profile only after measuring both supplies and verifying idle and reset behavior. The routed host analysis used the same copper before the final regulator trim. The extra-delay case at the 125 °C buffer model failed at full rate. The [board checks](../hardware/boards/shohin/host.md) describe the remaining bench work. Neither the model nor an FPGA simulation establishes a temperature rating.

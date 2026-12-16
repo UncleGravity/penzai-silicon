@@ -29,8 +29,8 @@
     "bidir\\[17\\].pad"
   ],
   "PAD_EAST": [
-    "dvss_pads\\[1\\].pad",
-    "dvdd_pads\\[1\\].pad",
+    "vss_pads\\[3\\].pad",
+    "vdd_pads\\[3\\].pad",
     "bidir\\[18\\].pad",
     "bidir\\[19\\].pad",
     "bidir\\[20\\].pad",
@@ -39,16 +39,16 @@
     "bidir\\[23\\].pad",
     "bidir\\[24\\].pad",
     "bidir\\[25\\].pad",
-    "dvss_pads\\[2\\].pad",
-    "dvdd_pads\\[2\\].pad"
+    "dvss_pads\\[1\\].pad",
+    "dvdd_pads\\[1\\].pad"
   ],
   "PAD_NORTH": [
     "bidir\\[45\\].pad",
     "bidir\\[44\\].pad",
     "bidir\\[43\\].pad",
     "bidir\\[42\\].pad",
-    "dvss_pads\\[3\\].pad",
-    "dvdd_pads\\[3\\].pad",
+    "dvss_pads\\[2\\].pad",
+    "dvdd_pads\\[2\\].pad",
     "bidir\\[41\\].pad",
     "bidir\\[40\\].pad",
     "bidir\\[39\\].pad",
@@ -79,12 +79,12 @@
     "analog\\[2\\].pad",
     "analog\\[1\\].pad",
     "analog\\[0\\].pad",
-    "dvss_pads\\[4\\].pad",
-    "dvdd_pads\\[4\\].pad"
+    "vss_pads\\[4\\].pad",
+    "vdd_pads\\[4\\].pad"
   ],
   "VERILOG_DEFINES": [
     "FP32_MATMUL_IMAGE",
-    "THREE_FEED_PADS",
+    "FIVE_FEED_PADS",
     "MATMUL_SINGLE_LOAD_INGRESS",
     "SYNCHRONOUS_STATE_RESET",
     "ASIC_RETURN_STAGGER",

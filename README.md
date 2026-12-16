@@ -26,7 +26,7 @@ The [example](model/example.py) prints the memory writes and commands for a sing
 
 ![Penzai schedules tiles. The KR260 moves them to and from Shohin, where two rows of 16 lanes share weights and a scaler.](docs/diagrams/architecture.svg)
 
-**Hardware status.** The chip layout passed timing checks at 25 MHz. Silicon measurements are pending. The [board files](hardware/boards/README.md) are design studies. **Do not power this chip from the existing motherboard.** Its two positive rails are tied together. See the [electrical requirements](releases/gf180mcu/README.md) before designing the carrier.
+**Hardware status.** The P4 layout meets 25 MHz in simulation. Silicon measurements are pending. Use the [five-pair carrier](hardware/boards/shohin/README.md), four write groups and [controlled startup](docs/project-status.md). Start at 12.5 MHz. The three-pair carrier has a different power pinout.
 
 ## Explore the project
 

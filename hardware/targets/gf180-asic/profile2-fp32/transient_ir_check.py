@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Screen Rev 3 supply voltage using the routed resistive mesh and coupled bonds.
+"""Screen die supply voltage using the routed resistive mesh and coupled bonds.
 
 Clock and logic pulse shapes are estimates normalized to gate-level activity.
 SRAM currents use the archived FF85 ngspice traces at the routed clock skews.
@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 import time
@@ -29,13 +30,32 @@ from scipy.sparse.linalg import splu
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-BOARD_JSON = HERE / "southeast-board.json"
-CARRIER = ROOT / "hardware/boards/motherboard/kr260-motherboard.kicad_pcb"
+COB_DECK = Path(os.environ.get("POWER_OUT", ROOT / "build/verification/electrical/power/shohin")) / "models/deck.cir"
 SRAM_PROFILES = (ROOT / "artifacts/studies/pdk-update-2026-11-28/power/west-ring-supply"
                  / "sram-column-bridges/clock-budget/shared-enables/voltage-replay/clocks/payload-reset")
 
-VDD_FEEDS = [("west", 376.0, 631.0), ("southeast", 2933.5, 376.0), ("north", 2933.5, 2155.0)]
-VSS_FEEDS = [("west", 376.0, 490.0), ("southeast", 2804.5, 376.0), ("north", 2804.5, 2155.0)]
+# Order matches the CoB fingers for VDD and VSS. Use the actual center of
+# the Metal5 land, 32 µm inward from the pad's outside edge, not a stripe tap.
+AXES = ("west", "southeast", "north", "east", "northwest")
+FINGERS = (71, 20, 41, 26, 61, 72, 19, 42, 25, 62)
+N = len(AXES)
+MACROS = slice(N, N + 16)
+
+def die_feeds(layout):
+    text = (layout / 'chip_top.def').read_text().replace(chr(92), "")
+    units = int(re.search(r'UNITS DISTANCE MICRONS (\d+)', text)[1])
+    out = {}
+    for rail in ('vdd', 'vss'):
+        pads = {}
+        for i, u, v, o in re.findall(
+            rf'- {rail}_pads\[(\d+)\].pad gf180mcu_ocd_io__{rail} \+ (?:FIXED|PLACED) \( (\d+) (\d+) \) (\w+) ;', text
+        ):
+            dx, dy = dict(N=(37.5,32), FS=(37.5,318), FW=(32,37.5), W=(318,37.5))[o]
+            pads[int(i)] = (int(u)/units + dx, int(v)/units + dy)
+        if sorted(pads) != list(range(N)):
+            raise ValueError(f"Expected {N} distinct {rail} pads: {pads}")
+        out[rail.upper()] = [(name,*pads[i]) for i,name in enumerate(AXES)]
+    return out
 
 # 16 SRAM macro bounding boxes (x0, y0, w=300, h=500 um)
 SRAM_W, SRAM_H = 300.0, 500.0
@@ -51,10 +71,11 @@ def export_power_grid(odb: Path, sdc: Path, spef: Path, cfg: dict, work: Path, v
     work.mkdir(parents=True, exist_ok=True)
     vdd_sp = work / "VDD-grid.spice"
     vss_sp = work / "VSS-grid.spice"
-    vdd_csv = work / "vdd3.csv"
-    vdd_csv.write_text("\n".join(f"{x},{y},70,3.3" for _, x, y in VDD_FEEDS) + "\n")
-    vss_csv = work / "vss3.csv"
-    vss_csv.write_text("\n".join(f"{x},{y},70,0.0" for _, x, y in VSS_FEEDS) + "\n")
+    sites = die_feeds(odb.parent)
+    vdd_csv = work / "vdd5.csv"
+    vdd_csv.write_text("\n".join(f"{x},{y},52,3.3" for _, x, y in sites["VDD"]) + "\n")
+    vss_csv = work / "vss5.csv"
+    vss_csv.write_text("\n".join(f"{x},{y},52,0.0" for _, x, y in sites["VSS"]) + "\n")
 
     key = "*_tt_025C_3v30"
     libs = [*cfg["CELL_LIBS"][key], *cfg["PAD_LIBS"][key]]
@@ -177,11 +198,13 @@ class ExactPdnMesh:
         vals = [-g for g in g_list] + [-g for g in g_list] + g_list + g_list
         self.G = sparse.coo_matrix((vals, (rows, cols)), shape=(self.n, self.n)).tocsc()
 
-        # Assign Vsrc nodes to the 3 physical feeds (west, southeast, north)
+        # Assign Vsrc nodes to the physical bond lands
         feed_groups: list[list[int]] = [[] for _ in feeds]
         for idx in vsrc_nodes:
             x, y = self.xy[idx]
             fk = min(range(len(feeds)), key=lambda k: (x - feeds[k][1]) ** 2 + (y - feeds[k][2]) ** 2)
+            if node_lay[idx] != "Metal5" or max(abs(x-feeds[fk][1]),abs(y-feeds[fk][2]))>30.001:
+                raise ValueError(f"Source ({x}, {y}) is outside its bond opening")
             feed_groups[fk].append(idx)
         for fk in range(len(feeds)):
             if not feed_groups[fk]:
@@ -243,9 +266,7 @@ class ExactPdnMesh:
             self.zone_nodes.append((key[0], key[1], zone_map[key]))
 
         # Build exact port distribution matrix B (n x P) where column p sums to 1.0:
-        #   ports 0..2     : 3 feeds (west, southeast, north)
-        #   ports 3..18    : 16 SRAM macros (bank*4 + lane)
-        #   ports 19..19+Z : stdcell core zones (matching (zx, zy) order)
+        # Feeds precede the 16 SRAM macros and the logic and clock ports.
         self.port_labels: list[str] = []
         self.port_xy: list[tuple[float, float]] = []
         b_rows: list[int] = []
@@ -262,8 +283,8 @@ class ExactPdnMesh:
 
         for bank in range(4):
             for lane in range(4):
-                p = 3 + bank * 4 + lane
                 x0, y0 = SRAM_BOXES[bank][lane]
+                p = len(self.port_labels)
                 self.port_labels.append(f"sram_b{bank}_l{lane}")
                 self.port_xy.append((x0 + SRAM_W / 2.0, y0 + SRAM_H / 2.0))
                 grp = self.sram_groups[(bank, lane)]
@@ -272,7 +293,7 @@ class ExactPdnMesh:
                     b_rows.append(idx); b_cols.append(p); b_vals.append(w)
 
         for zi, (zx, zy, items) in enumerate(self.zone_nodes):
-            p = 19 + zi
+            p = len(self.port_labels)
             self.port_labels.append(f"zone_{zx}_{zy}")
             self.port_xy.append((CORE_X0 + (zx + 0.5) * dx, CORE_Y0 + (zy + 0.5) * dy))
             # Passive capacitance is shared locally, independent of toggle rate.
@@ -378,22 +399,51 @@ def local_response(vdd, vss):
     return vdd.response, vss.response[pairs]
 
 
-def board_model():
-    raw = BOARD_JSON.read_bytes()
-    data = json.loads(raw)
-    data["matrix_sha256"] = hashlib.sha256(raw).hexdigest()
-    for name, path in (("carrier", CARRIER), ("cob", bond_geometry.BOARD)):
-        if hashlib.sha256(path.read_bytes()).hexdigest() != data["board_sha256"][name]:
-            raise ValueError(f"Stale {name} resistance model. Rebuild with core_feeds.py")
-    board = data["meshes"]["tight"]
-    if board["axes"] != [name for name, _, _ in VDD_FEEDS] or board["temperature_C"] != 85:
-        raise ValueError("Unexpected feed order or board temperature")
-    for key in ("positive_ohm", "ground_ohm"):
-        r = np.asarray(board[key])
-        if r.shape != (3, 3) or not np.isfinite(r).all() or np.linalg.eigvalsh((r + r.T) / 2).min() <= 0:
-            raise ValueError(f"Invalid board impedance: {key}")
-    return data
+def land_wires(layout):
+    """Use the verified CoB copper land and the placed center of each die pad."""
+    feeds = die_feeds(layout)
+    b = json.loads(COB_DECK.with_name("bonds.json").read_text())
+    if hashlib.sha256(bond_geometry.BOARD.read_bytes()).hexdigest()!=b["cob"]:
+        raise ValueError("CoB board changed")
+    data=(layout/"chip_top.def").read_text()
+    units=int(re.search(r"UNITS DISTANCE MICRONS (\d+)",data)[1])
+    extent = re.search(r"DIEAREA \( 0 0 \) \( (\d+) (\d+) \) ;",data)
+    mid=np.asarray(extent.groups(),dtype=float)/(2*units)
+    wires=[]
+    for pin,(_,x,y) in zip(FINGERS,feeds['VDD']+feeds['VSS'],strict=True):
+        copper, prior = b['pairs'][b['pins'].index(pin)]
+        landing = ([x,y]-mid)*[.001,-.001]
+        if np.linalg.norm(landing-prior)>.025:
+            raise ValueError(f"Check CoB to die site {pin}, placement changed")
+        wires.append((np.array(copper),landing))
+    return wires
 
+
+def board_model():
+    """DC drop from ideal J1 contacts through the CoB copper. No carrier credit."""
+    raw = COB_DECK.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "ce88fa03533efbff0bc2d353d6a75c7342d87297f53bc55476913dbb449a9206":
+        raise ValueError("Unrecognized CoB resistor network")
+    rows = [l.split() for l in raw.decode().splitlines() if re.match(r"^Rdc[0-9]+ cob",l)]
+    nodes = sorted({n for row in rows for n in row[1:3]})
+    assert len(rows) == 255 and len(nodes) == 46
+    g = np.zeros((len(nodes),len(nodes)))
+    for _,a,b,value in rows:
+        i,j = nodes.index(a),nodes.index(b)
+        k = 1/float(value)
+        g[i,i] += k
+        g[j,j] += k
+        g[i,j] -= k
+        g[j,i] -= k
+    for pin in (9,62,46,54,19,10,18,25,45,53,61,11,44,24):
+        i = nodes.index(f"cobU101_{pin}")
+        g[i,i] += 1/0.090
+    sel = [nodes.index(f"cobU102_{pin}") for pin in FINGERS]
+    z = np.linalg.inv(g)[np.ix_(sel,sel)]
+    assert np.linalg.eigvalsh(z).min() > 0 and np.max(np.abs(z[:N,N:])) < 1e-10
+    board = dict(axes=list(AXES), temperature_C=85, positive_ohm=z[:N,:N],ground_ohm=z[N:,N:])
+    return dict(meshes={"tight":board}, board_sha256={"cob":hashlib.sha256(bond_geometry.BOARD.read_bytes()).hexdigest()},
+                matrix_sha256=hashlib.sha256(z.astype('<f8').tobytes()).hexdigest())
 
 def recorded_currents(commands, timing, profile, bound, time_ns):
     """Replay each cycle at each bank's own clock, including simultaneous reads."""
@@ -460,7 +510,7 @@ def main() -> None:
     t0 = time.perf_counter()
     print("[1/4] Capturing routed gate activity and extracting power grids...", flush=True)
     vcd = power_activity.capture(build, layout, work, args.first_cycle, args.force_clocks_on,
-                                 args.workload, args.quiet_reset_metadata)
+                                 args.workload, args.quiet_reset_metadata, dual_reads=True)
     capture = json.loads((work / "activity.json").read_text())
     activity = {name: power_activity.measure_clocks(work / f"{name}.vcd") for name in ("busy", "high-activity")}
     tree = activity["busy"]
@@ -490,25 +540,26 @@ def main() -> None:
     board = board_data["meshes"]["tight"]
     R_board_vdd = np.asarray(board["positive_ohm"], dtype=float)
     R_board_vss = np.asarray(board["ground_ohm"], dtype=float)
-    L_bond_nh, bonds = bond_geometry.profile(args.bond_profile)
+    L_bond_nh, bonds = bond_geometry.profile(args.bond_profile, FINGERS, wires=land_wires(layout))
     if bonds["labels"] != [rail + "-" + name for rail in ("VDD", "VSS") for name in board["axes"]]:
         raise ValueError("Mismatched board and bond order")
     wire_r = bond_geometry.copper_resistance(bonds, board["temperature_C"])
     if args.bond_resistance_ohm is not None:
-        wire_r = np.full(6, args.bond_resistance_ohm)
+        wire_r = np.full(2*N, args.bond_resistance_ohm)
     bonds.update(resistance_ohm=wire_r.tolist(), profile=args.bond_profile,
                  resistance_model="fixed sensitivity" if args.bond_resistance_ohm is not None
                  else "assumed 85 C copper, no attachment resistance")
     R_bond = np.diag(wire_r)
-    R_ext = np.zeros((6, 6))
-    R_ext[:3, :3] = R_board_vdd + R_bond[:3, :3]
-    R_ext[3:, 3:] = R_board_vss + R_bond[3:, 3:]
+    R_ext = np.zeros((2*N, 2*N))
+    R_ext[:N, :N] = R_board_vdd + R_bond[:N, :N]
+    R_ext[N:, N:] = R_board_vss + R_bond[N:, N:]
 
     R_METAL_SCALE = 1.28
     t1 = time.perf_counter()
     print(f"[3/4] Factoring routed VDD & VSS SPICE meshes (metal R scale={R_METAL_SCALE}x)...", flush=True)
-    mesh_v = ExactPdnMesh(vdd_sp, VDD_FEEDS, R_METAL_SCALE, nx, ny, layout, tree, caps)
-    mesh_g = ExactPdnMesh(vss_sp, VSS_FEEDS, R_METAL_SCALE, nx, ny, layout, tree, caps)
+    sites = die_feeds(layout)
+    mesh_v = ExactPdnMesh(vdd_sp, sites["VDD"], R_METAL_SCALE, nx, ny, layout, tree, caps)
+    mesh_g = ExactPdnMesh(vss_sp, sites["VSS"], R_METAL_SCALE, nx, ny, layout, tree, caps)
     for grid in (mesh_v, mesh_g):
         if grid.ff_count != sum(registers["cells"].values()) or grid.clock_count != edges["clocks"]["cells"]:
             raise ValueError("Clock or FF ports do not cover the reported switching population")
@@ -518,18 +569,17 @@ def main() -> None:
     P = mesh_v.P
     print(f"      VDD={mesh_v.n:,} nodes, VSS={mesh_g.n:,} nodes -> {P}-port resistive reduction in {time.perf_counter()-t1:.2f}s", flush=True)
 
-    # 100 mA DC check & 3-feed pad-neck EM
-    # Fitted U11 divider worst initial low, light-load U12 allowance, then
-    # full capacitor-only ripple on one side. This is not a socket voltage.
-    U11_LOW_V = 3.323985
-    BREAKER_V = 0.016900
-    RIPPLE_V = 0.01259
+    # 100 mA DC check & five-feed pad-neck EM
+    # Isolated core model at the low socket limit. Coupled board analysis is separate.
+    U11_LOW_V = 3.425 * (1-0.0015)
+    BREAKER_V = 0.0
+    RIPPLE_V = 0.0
     V_SRC = U11_LOW_V - BREAKER_V - RIPPLE_V - args.extra_source_loss_mv * 1e-3
-    Rv_inv = np.linalg.inv(R_ext[:3, :3])
-    Rg_inv = np.linalg.inv(R_ext[3:, 3:])
+    Rv_inv = np.linalg.inv(R_ext[:N, :N])
+    Rg_inv = np.linalg.inv(R_ext[N:, N:])
 
-    G_dc_v = mesh_v.G_red.copy(); G_dc_v[:3, :3] += Rv_inv
-    G_dc_g = mesh_g.G_red.copy(); G_dc_g[:3, :3] += Rg_inv
+    G_dc_v = mesh_v.G_red.copy(); G_dc_v[:N, :N] += Rv_inv
+    G_dc_g = mesh_g.G_red.copy(); G_dc_g[:N, :N] += Rg_inv
     w_logic_p = np.zeros(P)
     logic_index = mesh_v.port_labels.index("logic")
     w_logic_p[logic_index] = edges["busy_mw"]
@@ -544,15 +594,15 @@ def main() -> None:
 
     dv_100 = np.linalg.solve(G_dc_v, 0.100 * w_logic_p)
     dg_100 = np.linalg.solve(G_dc_g, 0.100 * w_logic_p)
-    i_pad_vdd = Rv_inv @ dv_100[:3]
-    i_pad_vss = Rg_inv @ dg_100[:3]
+    i_pad_vdd = Rv_inv @ dv_100[:N]
+    i_pad_vss = Rg_inv @ dg_100[:N]
 
     NECK_UM = 6 * 9.5
     EM_85C_MA = NECK_UM * 2.09   # 119.1 mA
     EM_125C_MA = NECK_UM * 0.67  # 38.2 mA
-    print("\n=== 3-FEED DC & PAD-NECK EM CHECK (100 mA steady load, 85 C hot metal + board + bonds) ===")
-    print(f"  VDD pad split (West / SE / NE): {(i_pad_vdd*1e3).round(2).tolist()} mA (max {max(i_pad_vdd)*1e3/EM_85C_MA*100:.1f}% of 85C limit)")
-    print(f"  VSS pad split (West / SE / NE): {(i_pad_vss*1e3).round(2).tolist()} mA (max {max(i_pad_vss)*1e3/EM_85C_MA*100:.1f}% of 85C limit)")
+    print("\n=== 5-FEED DC & PAD-NECK EM CHECK (100 mA steady load, 85 C hot metal + board + bonds) ===")
+    print(f"  VDD pad split ({AXES}): {(i_pad_vdd*1e3).round(2).tolist()} mA (max {max(i_pad_vdd)*1e3/EM_85C_MA*100:.1f}% of 85C limit)")
+    print(f"  VSS pad split ({AXES}): {(i_pad_vss*1e3).round(2).tolist()} mA (max {max(i_pad_vss)*1e3/EM_85C_MA*100:.1f}% of 85C limit)")
 
     dt = args.step_ps * 1e-12
     n_steps = 200000 // args.step_ps
@@ -598,8 +648,8 @@ def main() -> None:
     placed_only = args.as_placed_only or args.recorded_window_only
     for fill in ((True,) if placed_only else (True, False)):
         C_port = np.zeros(P)
-        C_port[3:19] = caps["sram_nf"] * 1e-9 / 16
-        for i, (x, y, _) in enumerate(mesh_v.zone_nodes, 19):
+        C_port[MACROS] = caps["sram_nf"] * 1e-9 / 16
+        for i, (x, y, _) in enumerate(mesh_v.zone_nodes, N + 16):
             total = caps["zone_logic_nf"][x][y]
             if fill:
                 total += caps["zone_fill_nf"][x][y]
@@ -608,17 +658,17 @@ def main() -> None:
         if not np.isclose(C_port.sum() * 1e9, expected_nf, rtol=1e-9):
             raise ValueError("Rail replay dropped placed capacitance")
         c_dt = C_port / dt
-        # Exact P-port MNA: unknowns [dv_v(P), dv_g(P), i_pad(6)]
-        A = np.zeros((2 * P + 6, 2 * P + 6))
+        # Exact P-port MNA: unknowns [dv_v(P), dv_g(P), i_pad(2*N)]
+        A = np.zeros((2 * P + 2*N, 2 * P + 2*N))
         A[:P, :P] = mesh_v.G_red + np.diag(c_dt)
         A[:P, P:2*P] = np.diag(c_dt)
         A[P:2*P, :P] = np.diag(c_dt)
         A[P:2*P, P:2*P] = mesh_g.G_red + np.diag(c_dt)
-        for fk in range(3):
+        for fk in range(N):
             A[fk, 2*P + fk] = 1.0
             A[2*P + fk, fk] = -1.0
-            A[P + fk, 2*P + 3 + fk] = 1.0
-            A[2*P + 3 + fk, P + fk] = -1.0
+            A[P + fk, 2*P + N + fk] = 1.0
+            A[2*P + N + fk, P + fk] = -1.0
         A[2*P:, 2*P:] = R_ext + L_dt
         A_inv = np.linalg.inv(A)
 
@@ -629,9 +679,10 @@ def main() -> None:
             current[:, logic_index:] *= args.core_current_scale
             for profile in ("bank1b3", "bank3b1-highc"):
                 for bound in ("min_ns", "max_ns"):
-                    current[:, 3:19] = recorded_currents(
+                    current[:, MACROS] = recorded_currents(
                         capture["sram_commands"], timing, profile, bound, t_s[:n_steps // 5] * 1e9)
-                    rec = solve(current, A_inv, L_dt, c_dt, hv, hg, mesh_v, dt, V_SRC)
+                    stage = work / ("em-" + str(len(results)))
+                    rec = solve(current, A_inv, L_dt, c_dt, hv, hg, mesh_v, dt, V_SRC, stage)
                     rec.update(profile=profile, skew_bound=bound, window="high-activity",
                                fill=True, c_total_nf=float(C_port.sum() * 1e9))
                     results.append(rec)
@@ -651,8 +702,8 @@ def main() -> None:
                             current[:, logic_index:] = pulses["busy" if window == "busy" else "high-activity"]
                             current[:, logic_index] = waveform
                             current[:, logic_index:] *= args.core_current_scale
-                            current[:, 3:19] = idle[:, None]
-                            current[:, 3+bank*4:7+bank*4] = active[:, None]
+                            current[:, MACROS] = idle[:, None]
+                            current[:, N+bank*4:N+4+bank*4] = active[:, None]
                             rec = solve(current, A_inv, L_dt, c_dt, hv, hg, mesh_v, dt, V_SRC)
                             rec.update(active_bank=None if operation == "idle" else bank,
                                        profile=profile, operation=operation, skew_ns=skew,
@@ -692,12 +743,16 @@ def main() -> None:
                    "clock": mesh_v.clock_count, "clock_fraction_before_registers": mesh_v.clock_fraction},
         "vdd_nodes": mesh_v.n,
         "vss_nodes": mesh_g.n,
+        "port_labels": mesh_v.port_labels,
+        "feed_locations_um": sites,
+        "feed_nodes_um": {rail: [m.xy[group].tolist() for group in m.feed_groups]
+                          for rail, m in (("VDD", mesh_v), ("VSS", mesh_g))},
         "ports": P,
         "grid": [nx, ny],
         "bond_wires": bonds,
         "board_sha256": board_data["board_sha256"],
         "board_matrix_sha256": board_data["matrix_sha256"],
-        "source_budget_V": {"u11_initial_low": U11_LOW_V, "u12_allowance": BREAKER_V,
+        "source_budget_V": {"socket_low": U11_LOW_V,
                             "full_capacitive_ripple": RIPPLE_V, "additional_loss": args.extra_source_loss_mv * 1e-3},
         "sram_mode": "recorded five-cycle commands" if args.recorded_window_only else "bank cross-product",
         "v_src_low_minus_ripple_V": V_SRC,
@@ -719,33 +774,41 @@ def main() -> None:
     if max(i_pad_vdd.max(), i_pad_vss.max()) * 1e3 > EM_85C_MA:
         raise SystemExit("100 mA steady pad split exceeds the 85 C limit")
     if not summary["as_placed_pass_3V"]:
-        raise SystemExit("Rev 3 power screen fell below 3.0 V")
+        raise SystemExit("Isolated die power screen fell below 3.0 V")
 
 
-def solve(current, inverse, L_dt, c_dt, hv, hg, mesh, dt, source):
+def solve(current, inverse, L_dt, c_dt, hv, hg, mesh, dt, source, save=None):
     """Integrate port voltages, reconstruct paired terminal drops in time blocks."""
     count, ports = current.shape
     drop = np.zeros(ports)
-    pads = np.zeros(6)
+    pads = np.zeros(2*N)
     injections = np.empty_like(current)
-    feeds = np.empty((count, 6))
+    feeds = np.empty((count, 2*N))
+    pad_wave = np.empty_like(feeds)
     for k, load in enumerate(current):
         rhs = load + c_dt * drop
         sol = inverse @ np.concatenate((rhs, rhs, L_dt @ pads))
         new_drop = sol[:ports] + sol[ports:2*ports]
         pads = sol[2*ports:]
+        pad_wave[k] = pads
         injections[k] = load - c_dt * (new_drop - drop)
         feeds[k, 0] = sol[0]
-        feeds[k, 3] = sol[ports]
+        feeds[k, N] = sol[ports]
         # Reference column zero carries the reference feed voltage. Other
         # feed columns carry current injections relative to that reference.
-        feeds[k, 1:3] = -pads[1:3]
-        feeds[k, 4:] = -pads[4:]
+        feeds[k, 1:N] = -pads[1:N]
+        feeds[k, N+1:] = -pads[N+1:]
         drop = new_drop
 
+    assert np.max(np.abs(pad_wave[:,:N].sum(axis=1) - injections[:, N:].sum(axis=1))) < 1e-7
+    assert np.max(np.abs(pad_wave[:,N:].sum(axis=1) - injections[:, N:].sum(axis=1))) < 1e-7
+    if save is not None:
+        save.mkdir(exist_ok=True)
+        np.savez_compressed(save / "injections.npz",internal_A=-injections[:,N:],
+                            positive_A=pad_wave[:,:N],negative_A=-pad_wave[:,N:])
     split = mesh.macro_count
-    response = np.vstack((hv[:, :3].T, hg[:, :3].T, (hv[:, 3:] + hg[:, 3:]).T))
-    levels = np.column_stack((feeds, injections[:, 3:]))
+    response = np.vstack((hv[:, :N].T, hg[:, :N].T, (hv[:, N:] + hg[:, N:]).T))
+    levels = np.column_stack((feeds, injections[:, N:]))
     maxima = np.zeros((count, 2))
     for start in range(0, count, 128):
         sl = slice(start, start + 128)
@@ -755,6 +818,7 @@ def solve(current, inverse, L_dt, c_dt, hv, hg, mesh, dt, source):
     k, kind = np.unravel_index(maxima.argmax(), maxima.shape)
     idx = (levels[k] @ response).argmax()
     return {
+        "pad_mean_abs_mA":(np.abs(pad_wave).mean(axis=0)*1000).tolist(),
         "min_vdd_minus_vss_V": source - maxima.max(),
         "min_sram_V": source - maxima[:, 0].max(),
         "min_stdcell_m1_V": source - maxima[:, 1].max(),

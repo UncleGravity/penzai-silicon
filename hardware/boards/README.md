@@ -1,33 +1,44 @@
-# Prototype board fixtures
+# Carrier boards
 
-**Do not power Shohin from this motherboard.** The socket connects both positive supplies together. The [CoB board requirements](../../releases/gf180mcu/README.md#requirements-for-the-new-motherboard) call for separate, closely tracking rails. Use these layouts for geometry, link simulation and reference only.
+Use the [Shohin P4 carrier](shohin/README.md) for the five-VDD, three-DVDD pinout. **Check the actual die bond map before connecting a module.** Other revisions fit the same socket and put J1.19 and J1.54 on different supplies. Keep the [matching host configuration](shohin/host.md) and R80 fitted on D14.
 
-The [motherboard](motherboard/kr260-motherboard.kicad_pro) connects a KR260 host to one accelerator at a time. Socket J1 accepts the wafer.space Run 2 chip-on-board module carrying Shohin or an [ECP5 FPGA module](ecp5-module/ecp5-module.kicad_pro) for testing the interface. The four-layer motherboard provides power and signals over the same 70 contacts. The ECP5 module has eight layers.
+| From the project root | Result |
+| --- | --- |
+| `make pcb-check` | KiCad 10 schematics, BOM, 46 buffered paths, refilled layout, parity and saved board results |
+| `make pcb-power` | DC calculations and saved P4 carrier results with Python only |
+| `make pcb-power-replay` | Fresh ngspice simulation of the shared ramp and delayed or missing regulators |
+| `make power-check` | Separate coupled voltage review for the chip and package |
 
-**Before connecting hardware**, read the [power and bring-up checks](bringup.md). Use only the 3.3 V socket board with the [polling KR260 configuration](../targets/kr260-host/README.md). Never apply 5 V to J1 or use the polling image with R80 fitted. It can connect two active drivers together.
+Set `KICAD_CLI` if KiCad is outside the shell path. Review the [acceptance tests](shohin/schematic.md#what-to-check-before-fitting-the-chip) before proceeding to hardware.
 
-## Inspect the boards
+## Prototype board fixtures
+
+**The following files are for the legacy fixed-supply board and ECP5 module only. Never power Shohin on this motherboard.** Its J1 socket connects VDD and DVDD together. Use the layouts for reference and simulation.
+
+The [four-layer motherboard](motherboard/kr260-motherboard.kicad_pro) and [eight-layer ECP5 board](ecp5-module/ecp5-module.kicad_pro) share a 70-contact interface. For these fixtures see [bring-up](bringup.md). The historical polling image requires R80 omitted. Loading it with the wrong assembly can connect two active drivers together.
+
+### Inspect the fixtures
 
 Open either project in KiCad 10. The schematics and layouts share project-relative libraries. Run commands from the repository root.
 
 | Command | Local result |
 | --- | --- |
-| `make pcb-check` | Native schematic ERC, refilled board DRC and schematic parity, full socket pinout, critical population and board-local library resolution |
-| `make pcb-baseline` | Also verify each saved layout and its full net-to-pin signature |
-| `make pcb-sim` | Fresh route graphs, guard and branch checks, and staged KR260 pin settings |
-| `make pcb-link-baseline HOST_RUN=…` | Historical IRQ-input comparison only. The polling output intentionally differs from that baseline |
+| `make pcb-legacy-check` | Native schematic ERC, refilled board DRC and schematic parity, full socket pinout, critical population and board-local library resolution |
+| `make pcb-legacy-baseline` | Also verify each saved layout and its full net-to-pin signature |
+| `make pcb-legacy-sim` | Fresh route graphs, guard and branch checks, and staged KR260 pin settings |
+| `make pcb-legacy-link-baseline HOST_RUN=…` | Historical IRQ-input comparison only. The polling output intentionally differs from that baseline |
 | `make pcb-models PCB_VENDOR_DIR=…` | Restore or verify the two [optional Würth STEP models](shared/references/parts/README.md) for 3D review |
-| `make pcb-fit` | Native model and populated ECP5/KR260 nominal-solid fit checks |
-| `make pcb-fit-cob` | Check the populated CoB against a completed nominal fit on the same carrier |
+| `make pcb-legacy-fit` | Native model and populated ECP5/KR260 nominal-solid fit checks |
+| `make pcb-legacy-fit-cob` | Check the populated CoB against a completed nominal fit on the same carrier |
 | `make pcb-em` | Optional gerber2ems calibration runner |
-| `make pcb-review` | Native electrical checks plus both hierarchical schematic PDFs |
-| `make pcb-assembly` | Draft fabrication, stencil, BOM and placement files for the selected boards |
+| `make pcb-legacy-review` | Native electrical checks plus both hierarchical schematic PDFs |
+| `make pcb-legacy-assembly` | Draft fabrication, stencil, BOM and placement files for the selected boards |
 
 For populated fit checks, restore the two header models first. The remaining inputs are the KR260 STEP and native CoB board in `artifacts/boards/`. [Input paths and overrides](../../docs/research-inputs.md#populated-pcb-fit)
 
 Set `KICAD_CLI` and `KICAD_PYTHON` when KiCad or its pcbnew interpreter are installed in a nonstandard location. The checks export to `build/boards/`. KiCad design rule checks on macOS require a desktop session.
 
-## Electrical assumptions
+### Electrical assumptions for the fixtures
 
 - **Power** — R200 (30.0 kΩ) and R201 (6.49 kΩ) set a nominal 3.3735 V before the socket breaker. R210 (4.22 kΩ) and R211 (2.20 kΩ) set its overvoltage threshold.
 - **Clock** — The 25 MHz ASIC profile uses a forwarded clock with 23 ns high and 17 ns low, with +7.5 ns return sampling. The ECP5 uses a separate host profile.

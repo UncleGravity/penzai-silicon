@@ -1,7 +1,7 @@
 # Optional electromagnetic studies
 
 This runner prepares and checks small gerber2ems/openEMS experiments. It is
-separate from `make pcb-sim`, which extracts and compares the active signal routes.
+separate from `make pcb-legacy-sim`, which extracts and compares the fixture signal routes.
 The current EM fixture is a calibration example plus a simplified reference-plane
 opening. It is not an extraction of either board, a power simulation or timing
 qualification. The preserved calibration reached its iteration limit; analysis

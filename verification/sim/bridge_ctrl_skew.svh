@@ -5,7 +5,7 @@
     time rising = 0;
     always @(posedge link_clk) rising = $time;
     always @(negedge link_clk) if (rising != 0) begin
-        if ($time - rising != 23000) $fatal(1,"Bad width %0d", $time - rising);
+        if ($time - rising != HIGH_PS) $fatal(1,"Bad width %0d", $time - rising);
         pulses = pulses + 1;
     end
     always @(posedge aclk) if (aresetn) begin
@@ -38,7 +38,7 @@
         @(posedge aclk);
         while (!awready || !wready) begin
             wait_cycles = wait_cycles + 1;
-            if (wait_cycles > 5 || !dut.link_rst_n) $fatal(1,"Stuck CTRL");
+            if (wait_cycles > MAX_WAIT || !dut.link_rst_n) $fatal(1,"Stuck CTRL");
             @(posedge aclk);
         end
         if (wait_cycles > max_wait) max_wait = wait_cycles;
@@ -58,7 +58,7 @@
         check_off();
         allow_lock = 1;
         startup();
-        for (int cycles=0; cycles<7; cycles++) begin
+        for (int cycles=0; cycles<EARLY_CYCLES; cycles++) begin
             write('h04, 3);
             wait (dut.link_rst_n === 1);
             repeat (cycles) @(posedge aclk);
@@ -66,7 +66,7 @@
             startup();
         end
         for (int edgecount=1; edgecount<=8; edgecount++) begin
-            for (int phase=0; phase<4; phase++) begin
+            for (int phase=0; phase<PHASES; phase++) begin
                 write('h04, 3);
                 repeat (edgecount) @(posedge link_clk);
                 repeat (phase) @(posedge aclk);
@@ -87,7 +87,8 @@
             end
         end
         repeat (4) @(negedge aclk);
-        if (accepted != 296 || accepted != responses) $fatal(1,"Lost response");
+        // Two initial writes, pairs of reset writes and 72 three-write stall trials.
+        if (accepted != 2 + 2*(EARLY_CYCLES + 8*PHASES) + 72*3 || accepted != responses) $fatal(1,"Lost response");
         $display("PASS %0d accepts, %0d responses, %0d pulses, %0d maximum added cycles",accepted,responses,pulses,max_wait);
         $finish;
     end

@@ -1,6 +1,6 @@
 """Replay 25 MHz timing against the retained November host and channel waveforms.
 
-Run make pcb-sim and generate the routed ASIC SPEFs first. Supply the Rev 3
+Run make pcb-legacy-sim and generate the routed ASIC SPEFs first. Supply the Rev 3
 pad extraction (norm-pex.spice and flat-results.json) and a fresh output directory.
 The reset-inclusive screen is diagnostic. Steady transfer assumes the host waits
 for reset synchronization. IRQ, power, coupling and new FPGA routing are separate.
@@ -46,7 +46,7 @@ def inputs(build, pex, geometry, pdk):
         ("module", "ecp5-module/ecp5-module.kicad_pcb"),
     ]:
         if sha(ROOT / "hardware/boards" / file) != native[key + "_sha256"]:
-            raise ValueError("Stale KiCad extraction. Rerun make pcb-sim.")
+            raise ValueError("Stale KiCad extraction. Rerun make pcb-legacy-sim.")
     receipt = read(pex / "flat-results.json")
     if (sha(pdk / "libs.tech/ngspice/sm141064.ngspice") != receipt["corner_model_sha256"]
             or sha(pdk / "libs.ref/gf180mcu_ocd_io/spice/gf180mcu_ocd_io.spice") != receipt["reference_sha256"]):

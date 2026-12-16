@@ -93,8 +93,12 @@ def copper_resistance(bonds, temperature_c):
     return length * rho / (np.pi * radius ** 2)
 
 
-def profile(name, fingers=PINS):
-    wires,board_sha=drawn_wires(fingers)
+def profile(name, fingers=PINS, *, wires=None):
+    if wires is None:
+        wires,board_sha=drawn_wires(fingers)
+    else:
+        assert len(wires)==len(fingers)
+        board_sha=hashlib.sha256(BOARD.read_bytes()).hexdigest()
     params=PROFILE[name]
     a=calculate(wires,*params,64)
     b=calculate(wires,*params,112)
@@ -106,7 +110,7 @@ def profile(name, fingers=PINS):
     flat_err=max(abs(flat[i,i]-straight_partial(np.linalg.norm(end-start),.0125))
                  for i,(start,end) in enumerate(wires))
     assert flat_err < .002
-    sides={71:'west',6:'south',41:'north',20:'southeast'}
+    sides={71:'west',6:'south',41:'north',20:'southeast',26:'east',61:'northwest'}
     n=len(fingers)//2
     labels=[rail+'-'+sides[pin] for rail in ('VDD','VSS') for pin in fingers[:n]]
     return b,dict(board=BOARD.as_posix(),sha256=board_sha,labels=labels,cob_fingers=fingers,
@@ -115,7 +119,7 @@ def profile(name, fingers=PINS):
                   assumed_apex_fraction_from_finger=.65,coupled_partial_nH=b.tolist(),
                   matched_pair_loop_nH=[float(b[i,i]+b[i+n,i+n]+2*b[i,i+n]) for i in range(n)],
                   quadrature_change_nH=convergence,straight_wire_self_test_nH=flat_err,
-                  scope="U102 drawing guides, six round wires, geometric-mean radius equal to physical radius, free-space filament mutual terms. Encapsulated assembly height, bonding endpoints, return-plane images, contact/board ESL and capacitor impedance remain uncharacterized.")
+                  scope="U102 drawing guides, paired round wires, geometric-mean radius equal to physical radius, free-space filament mutual terms. Encapsulated assembly height, bonding endpoints, return-plane images, contact/board ESL and capacitor impedance remain uncharacterized.")
 
 
 if __name__ == "__main__":

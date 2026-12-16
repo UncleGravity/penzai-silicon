@@ -1,6 +1,6 @@
 # Optional manufacturer files
 
-You can open the schematics, inspect the layout and run electrical checks without these files. The two Würth headers need STEP files for a complete KiCad 3D view and `make pcb-fit`. The PDFs are for reference only.
+You can open the schematics, inspect the layout and run electrical checks without these files. The two Würth headers need STEP files for a complete KiCad 3D view and `make pcb-legacy-fit`. The PDFs are for reference only.
 
 ## Restore the headers
 

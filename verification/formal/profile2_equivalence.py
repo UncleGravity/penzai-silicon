@@ -48,7 +48,7 @@ def net_names(m):
 
 
 def check_return_stagger(m):
-    """Trace the four private delay chains back from the package pins, ignoring ordinary repeaters."""
+    """Trace the six private delay chains back from the package pins, ignoring ordinary repeaters."""
     pads, buffers, delays = {}, {}, set()
     pins = Counter()
     for name, c in m["cells"].items():
@@ -65,10 +65,10 @@ def check_return_stagger(m):
                 delays.add(name)
 
     chains, seen = {}, set()
-    for pad in (32, 36, 37, 38):
+    for pad, stages in {32: 6, 35: 1, 36: 6, 37: 7, 38: 7, 39: 1}.items():
         net = pads[m["ports"]["bidir_PAD"]["bits"][pad]]
         depth = 0
-        while depth < 4:
+        while depth < stages:
             require(net in buffers, f"PAD {pad}: missing delay stage {depth + 1} from pad")
             require(pins[net] == 2, f"PAD {pad}: shared delay path")
             name, net = buffers[net]

@@ -6,7 +6,12 @@
 // librelane/slots/slot_1x0p5.yaml. Clock and reset each have a separate pad.
 
 // Power and ground pads.
-`ifdef THREE_FEED_PADS
+`ifdef FIVE_FEED_PADS
+`define NUM_DVDD_PADS 3
+`define NUM_DVSS_PADS 3
+`define NUM_VDD_PADS 5
+`define NUM_VSS_PADS 5
+`elsif THREE_FEED_PADS
 `define NUM_DVDD_PADS 5
 `define NUM_DVSS_PADS 5
 `define NUM_VDD_PADS 3

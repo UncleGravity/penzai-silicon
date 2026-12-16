@@ -1,0 +1,199 @@
+{
+  "inputs": {
+    "Shohin.kicad_sym": "90ac8d9004d86ef2b496035121ec2eb7bb257e946c6a58a29ee1715efe2f4b38",
+    "bom.csv": "4f1ce75133be69ac6f07ca0d5c697f7eb81ddf642b968ba356d16fbebacb3604",
+    "connectors.kicad_sch": "b0e8318a8f9915934a09f64850e3bd87e41b197216656504279726a409a70067",
+    "enable.kicad_sch": "acf521b4f25ce2d36fbedc63a0ef21d9fcf984d31f42ca0a9dbde74b650723a0",
+    "forward-high.kicad_sch": "2833791211c4d3d32b0c8c6c13fd05e4d9b6c8d4530fff1bc2b328ec6e46cd9a",
+    "forward-low.kicad_sch": "4e025c494bdcbc302e912c1bbf8a133a9a4a029b24cb52a08c49004d31be40a6",
+    "host.csv": "896d44b76056c87902b7d5ee80f96341aa4f1866b691e4026cafa649d991b1c4",
+    "link.kicad_sch": "5130d24ca0244bc96d9738151a7fc8e30f88b58011ff99c4ac4f7f0048a6150d",
+    "protection.kicad_sch": "c662f5df238f983b29663733c6bfb17db91322ab93a8c45c39adbd80ab853340",
+    "rails.kicad_sch": "0bf54b2d88d4d3264979bd4c9d943dbac99dda721d0b59a00254d3305d897a60",
+    "shohin.kicad_pcb": "c1c45528b432a272df0afcaee571a97ad3d39a83f5dd3d533e5ce3427067cf6f",
+    "shohin.kicad_pro": "aa8fbffc0e2f3c839ddcba8569bd715581d7aede9f4a7d102d74f77570b5c25c",
+    "shohin.kicad_sch": "ae077af050321bebfdbf1aeb8b7f86f0d432d731bcf4ffa9f5971e2ec449d46a",
+    "socket.kicad_sch": "c8277d3e11a7858f63e63600913ea9c5c9f6287952d5b2058858ba2d5f161c90"
+  },
+  "geometry": {
+    "reference_pcb": "85f2d5c8ae91bb1d3eae7aa7da696c0bd66fbb78ea5384683a7b6e481dd09ddb",
+    "equal_plots": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6",
+      "F.Mask",
+      "B.Mask",
+      "F.Paste",
+      "B.Paste",
+      "Edge.Cuts"
+    ]
+  },
+  "startup": {
+    "normal_pass_36": 36,
+    "tracking_min_dynamic_mV": 18.78,
+    "latest_UV_ms": 14.559,
+    "faults_48": 48,
+    "latest_fault_us": 81.92,
+    "dV_min_mV": -82.93,
+    "dV_max_mV": 60.641
+  },
+  "stop_12ms": {
+    "nominal_min_mV": -26.741,
+    "nominal_max_mV": 0.0,
+    "stress_min_mV": -184.484,
+    "stress_max_mV": 172.522,
+    "max_mA": 75.86,
+    "max_end_mV": 345.962,
+    "max_uJ": 344.425
+  },
+  "dc": {
+    "activity": {
+      "source_mA": 270.965,
+      "aux_mA": 163.765,
+      "drop_mV": {
+        "U7": 1.9652,
+        "U8": 1.7114,
+        "U3": 2.4359
+      },
+      "aux_drop_mV": 2.2279
+    },
+    "stronger": {
+      "source_mA": 273.547,
+      "aux_mA": 166.347,
+      "drop_mV": {
+        "U7": 1.9811,
+        "U8": 1.7271,
+        "U3": 2.4643
+      },
+      "aux_drop_mV": 2.2646
+    },
+    "elevated": {
+      "source_mA": 366.0,
+      "aux_mA": 180.0,
+      "drop_mV": {
+        "U7": 2.6156,
+        "U8": 2.4472,
+        "U3": 3.0836
+      },
+      "aux_drop_mV": 2.4647
+    },
+    "full": {
+      "source_mA": 384.816,
+      "aux_mA": 198.816,
+      "drop_mV": {
+        "U7": 2.7311,
+        "U8": 2.5612,
+        "U3": 3.2908
+      },
+      "aux_drop_mV": 2.6635
+    }
+  },
+  "loops": {
+    "9": [
+      7.510683,
+      1.265809
+    ],
+    "11": [
+      6.600229,
+      0.64038
+    ],
+    "19": [
+      7.649049,
+      1.233368
+    ],
+    "24": [
+      6.339187,
+      0.63392
+    ],
+    "44": [
+      6.029914,
+      0.605816
+    ],
+    "46": [
+      8.23507,
+      1.277325
+    ],
+    "54": [
+      7.451267,
+      1.217788
+    ],
+    "62": [
+      7.47393,
+      1.265956
+    ]
+  },
+  "matrix_sha256": {
+    "board.json": "99e14b4f6943d09c983669f5f68ca188953c73875642173eb1f0b10b0270ea6e",
+    "board.fine.json": "eb2a7ae4331b648973f8efa826e51e2f749e3ad643ecd6a672589bcae12a3bda"
+  },
+  "receiver": {
+    "matched": {
+      "H": {
+        "cases": 108,
+        "midpoint_repeats": 0,
+        "pin_repeats": 2,
+        "receiver_repeats": 11,
+        "pin_voltage_V": [
+          -0.042382,
+          3.517275
+        ],
+        "clock_repeats": 0
+      },
+      "B": {
+        "cases": 30,
+        "midpoint_repeats": 0,
+        "pin_repeats": 0,
+        "receiver_repeats": 0,
+        "pin_voltage_V": [
+          -0.015681,
+          3.54197
+        ],
+        "clock_repeats": 0
+      }
+    },
+    "limits": {
+      "H": {
+        "cases": 216,
+        "midpoint_repeats": 0,
+        "pin_repeats": 7,
+        "receiver_repeats": 23,
+        "pin_voltage_V": [
+          -0.042382,
+          3.517275
+        ],
+        "clock_repeats": 0
+      },
+      "B": {
+        "cases": 60,
+        "midpoint_repeats": 0,
+        "pin_repeats": 0,
+        "receiver_repeats": 0,
+        "pin_voltage_V": [
+          -0.015777,
+          3.542483
+        ],
+        "clock_repeats": 0
+      }
+    },
+    "control": {
+      "matched_cases": 105,
+      "repeat_flags_unchanged": 105,
+      "worst_delay_difference_ns": 0.0
+    },
+    "fast_H_recheck": {
+      "package": {
+        "count": 2,
+        "max_rebound_mV": 809.97,
+        "max_span_ps": 722.407
+      },
+      "die": {
+        "count": 11,
+        "max_rebound_mV": 825.297,
+        "max_span_ps": 936.086
+      }
+    }
+  }
+}

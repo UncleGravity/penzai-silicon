@@ -7,7 +7,7 @@ test: check-design check test-phase-gates formal check-silu check-docs ## Run th
 check-design: ## Match the RTL and physical inputs to the manufacturing record
 	python3 -B verification/physical/release.py
 
-RELEASE_ARCHIVE ?= artifacts/releases/shohin-v2-gated-2026-12-14
+RELEASE_ARCHIVE ?= artifacts/releases/shohin-p4-2026-12-15
 check-release: ## Also verify the locally held submission file and evidence archives
 	python3 -B verification/physical/release.py --archive "$(RELEASE_ARCHIVE)"
 
@@ -15,16 +15,26 @@ check: test-unit test-fp32 test-engine test-bench ## Run unit, lint, Verilator R
 
 PENZAI ?= ../penzai
 TEST_OUT ?= build/tests
-.PHONY: sim-bridge
-sim-bridge: ## Replay AXI vectors through the KR260 bridge and powered ASIC gates
-	python3 -B verification/sim/run_fp32_chip.py --bridge "$(PENZAI)" --netlist "$(GATE_NETLIST)" --output "$(TEST_OUT)"/rev3-bridge
+BRIDGE_TEST = python3 -B verification/sim/run_fp32_chip.py --netlist "$(GATE_NETLIST)"
+BRIDGE_CENTERED = --bridge "$(SHOHIN_CENTERED)/penzai" --host-rtl "$(SHOHIN_CENTERED)/penzai-silicon/$(KR260_TOOLS)/rtl"
+BRIDGE_BRINGUP = --bridge "$(SHOHIN_BRINGUP)/penzai" --host-rtl "$(SHOHIN_BRINGUP)/penzai-silicon/$(KR260_TOOLS)/rtl" --half-rate
 
-.PHONY: verify-bridge
-verify-bridge: sim-bridge ## Replay both clock rates, accumulation, interruptions and recovery
+.PHONY: sim-bridge verify-bridge verify-bridge-centered verify-bridge-bringup verify-bridge-recovery
+sim-bridge: host-prepare-centered ## Replay the centered 25 MHz bridge through powered ASIC gates
+	$(BRIDGE_TEST) $(BRIDGE_CENTERED) --output "$(TEST_OUT)/rev3-bridge"
+
+verify-bridge: verify-bridge-centered verify-bridge-bringup verify-bridge-recovery ## Check accumulation, startup loss and recovery at both link rates
+
+verify-bridge-centered: sim-bridge
 	python3 -B verification/sim/bridge_accumulate.py "$(TEST_OUT)/rev3-bridge" 2
-	python3 -B verification/sim/run_fp32_chip.py --bridge "$(PENZAI)" --netlist "$(GATE_NETLIST)" --half-rate --output "$(TEST_OUT)/bridge-slow"
+
+verify-bridge-bringup: host-prepare
+	$(BRIDGE_TEST) $(BRIDGE_BRINGUP) --output "$(TEST_OUT)/bridge-slow"
 	python3 -B verification/sim/bridge_accumulate.py "$(TEST_OUT)/bridge-slow" 1
-	python3 -B verification/sim/run_fp32_chip.py --bridge "$(PENZAI)" --netlist "$(GATE_NETLIST)" --half-rate --bridge-recovery --output "$(TEST_OUT)/bridge-slow-recovery"
+	$(BRIDGE_TEST) $(BRIDGE_BRINGUP) --bridge-recovery --output "$(TEST_OUT)/bridge-slow-recovery"
+
+verify-bridge-recovery: host-prepare-centered | check-build-paths
+	$(BRIDGE_TEST) $(BRIDGE_CENTERED) --bridge-recovery --output "$(PHASE1_OUT)/bridge"
 
 FORMAL_OUT := build/verification/formal
 formal: formal-ingress formal-fp32-overlap formal-bank2-phase formal-fetch formal-scale formal-return-release ## Prove ingress, bank ownership, operand order, gated scaling and return reset
@@ -97,18 +107,20 @@ PHASE1_OUT ?= $(PROFILE2_BUILD)/qualification/gates
 verify-equivalence: ## Compare gated RTL, mapped logic and the selected routed netlists
 	python3 -B verification/formal/profile2_equivalence.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" --out "$(PHASE1_OUT)/equivalence"
 
-verify-startup: ## Randomized boots, powered package resets and live Penzai bridge interruptions
+verify-startup: verify-bridge-recovery ## Randomized boots, powered package resets and live Penzai bridge interruptions
 	python3 -B verification/sim/fuzz_fp32_startup.py --output "$(PHASE1_OUT)/random"
 	python3 -B verification/sim/run_fp32_chip.py --phase-gates --startup --output "$(PHASE1_OUT)/random/rtl"
 	python3 -B verification/sim/run_fp32_chip.py --startup --netlist "$(GATE_NETLIST)" --output "$(PHASE1_OUT)/random/gate"
-	python3 -B verification/sim/run_fp32_chip.py --bridge "$(PENZAI)" --bridge-recovery --netlist "$(GATE_NETLIST)" --output "$(PHASE1_OUT)/bridge"
 
 verify-reset-release: ## Audit reset release with optional RESET_REPLAY and RESET_CHANNEL reports
 	python3 -B $(PROFILE2_FLOW)/reset_timing.py --build "$(PROFILE2_BUILD)" --out "$(PHASE1_OUT)/reset/release" \
 		$(if $(RESET_REPLAY),--replay "$(RESET_REPLAY)") $(if $(RESET_CHANNEL),--channel "$(RESET_CHANNEL)")
 
-verify-clock-stop: ## Require a full final forwarded pulse on controlled reset and disable
-	python3 -B $(PROFILE2_FLOW)/reset_stop.py --penzai "$(PENZAI)" --out "$(PHASE1_OUT)/reset/stop"
+verify-clock-stop: host-prepare-centered host-prepare ## Check full final pulses on reset and disable at both rates
+	python3 -B $(PROFILE2_FLOW)/reset_stop.py --profile centered --penzai "$(SHOHIN_CENTERED)/penzai" \
+		--host-rtl "$(SHOHIN_CENTERED)/penzai-silicon/$(KR260_TOOLS)/rtl" --out "$(PHASE1_OUT)/reset/stop"
+	python3 -B $(PROFILE2_FLOW)/reset_stop.py --profile bringup --penzai "$(SHOHIN_BRINGUP)/penzai" \
+		--host-rtl "$(SHOHIN_BRINGUP)/penzai-silicon/$(KR260_TOOLS)/rtl" --out "$(PHASE1_OUT)/reset/stop-slow"
 
 sim-gate: ## Simulate routed powered Profile-2 Rev 3 gate netlist (1 & 2 chips)
 	python3 verification/sim/run_fp32_chip.py --netlist "$(GATE_NETLIST)" --output "$(TEST_OUT)"/fp32-rev3-gate-chip
@@ -150,16 +162,17 @@ verify-array: sim-array ## Compare paired and serial results and activity at RTL
 	done
 
 REVIEW_OUT ?= $(PROFILE2_BUILD)/qualification
-.PHONY: candidate-check electrical-power
-candidate-check: ## Bind the selected physical, gate and channel reports and fail on open limits
+.PHONY: restore-layout candidate-check legacy-candidate-check
+restore-layout: reproduce-synth ## Prepare fresh library views and verify the archived P4 layout
+	python3 -B verification/physical/release.py --archive "$(RELEASE_ARCHIVE)" --restore "$(PROFILE2_BUILD)"
+
+candidate-check: check-release power-check ## Match P4 RTL, synthesis, route, GDS and saved power cases
+	python3 -B verification/physical/release.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)"
+
+legacy-candidate-check: ## Historical two-group board evidence only
 	python3 -B verification/system/candidate.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" --evidence "$(REVIEW_OUT)" --penzai "$(PENZAI)"
 
-electrical-power: ## Recheck the saved rail sweep and test the power and package models
-	python3 -B verification/electrical/power/screen.py
-	python3 -B verification/electrical/power/test_power.py
-	python3 -B verification/electrical/package/test_study.py
-
-.PHONY: review-gates review-link
+.PHONY: review-gates legacy-review-link
 review-gates: ## Run powered gates, bridge recovery and equivalence on the selected layout
 	$(MAKE) sim-gate verify-bridge verify-startup verify-equivalence verify-clock-stop \
 		TEST_OUT="$(REVIEW_OUT)/gates" PHASE1_OUT="$(REVIEW_OUT)/gates"
@@ -167,7 +180,7 @@ review-gates: ## Run powered gates, bridge recovery and equivalence on the selec
 LINK_TOOLS = hardware/boards/sim/link
 NATIVE_GEOMETRY ?= build/boards/geometry/native.json
 RESET_CHANNEL ?= $(REVIEW_OUT)/reset/summary.json
-review-link: ## Combine extracted chip and board timing with a routed Penzai FPGA build
+legacy-review-link: ## Historical board only. Combine extracted chip and board timing with a routed Penzai FPGA build
 	@test -d "$(BRIDGE_ROUTE)" && test -d "$(STOP_REPORTS)" && test -s "$(RESET_CHANNEL)" || \
 		{ echo 'Set BRIDGE_ROUTE, STOP_REPORTS and RESET_CHANNEL to the matching inputs'; exit 2; }
 	python3 -B $(PROFILE2_FLOW)/pad_pex.py --build "$(PROFILE2_BUILD)" --output "$(REVIEW_OUT)/pad"

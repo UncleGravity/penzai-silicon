@@ -156,8 +156,8 @@ at most four SRAM macros together.
 
 1. Write packed weights to Bank 0 and `X`, `Sw` and `Sx` to Bank 2. Pad each transfer to a multiple of four bytes, with no padding between rows.
 2. Launch `RUN` with `FIRST=1` and `WBANK=0`. For a partial sum, set `ACT_MODE=NONE` and `REQUANT_TO_BANK2=0`.
-3. While the engine runs, optionally write the next packed weights to Bank 1. Bank 2 stays busy, including the weight scales.
-4. Check [completion](#completion). Read the result from Bank 3 or continue as below.
+3. By default, wait for [completion](#completion) with `WAIT` before sending the next weights to Bank 1. Concurrent uploads to the idle bank are optional. Bank 2 stays busy throughout compute.
+4. Read the result from Bank 3 or continue as below.
 
 **More terms for the same outputs.** Keep `M`, `N` and the output order fixed.
 Refresh `X`, `Sx` and `Sw` for the next K chunk, select the prepared weight bank

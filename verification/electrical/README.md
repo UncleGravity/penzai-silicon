@@ -1,26 +1,23 @@
 # Electrical verification
 
-Start with the [released layout and board requirements](../../releases/gf180mcu/README.md). Shohin needs separate core and I/O supplies. The checked-in single-supply motherboard is a **simulation fixture only**. Its routes, loads and power network cannot qualify a replacement board.
+Start with the [layout](../../releases/gf180mcu/README.md) and its [five-VDD, three-DVDD carrier](../../hardware/boards/shohin/README.md). Check the CoB bond map before applying power. The legacy single-supply fixture connects these two rails together.
 
-## Quick checks
+## What to run
 
-Run from the repository root. The first command reads saved simulation summaries using Python alone. The second adds short solver and waveform tests, including a small ngspice circuit.
+Run from the repository root. Use the short checks for normal changes and the [power replay](power/README.md) to reproduce the selected electrical cases.
 
-```sh
-python3 -B verification/electrical/power/screen.py
-nix develop .#memory-link --command make electrical-power
-```
-
-Neither command reruns layout extraction or the full chip and package transient.
-
-## When a board or model changes
-
-| Question | Method |
+| Command | Question |
 | --- | --- |
-| Are the right signals and supply domains connected? | Check the CoB bond map, [startup and isolation](startup/README.md), then simulate reset and clock stop. |
-| Can the regulators and package handle real transfers? | [Power](power/README.md) covers split-rail tolerances, activity, local voltage, numerical checks and current paths. |
-| Can the SRAM tolerate the lowest local supply? | [SRAM](sram/README.md) compares transistor-level reads and writes at the slow corner with a replay of the worst captured supply. |
-| Do simultaneous outputs disturb a quiet input? | Use [pad transitions](pads/README.md) and [package models](package/README.md) to check local voltages, receiver crossings and device stress separately. |
-| Does the host link meet its clock budget? | Re-extract the [actual channel](../../hardware/boards/sim/README.md) and run `make review-link` with matching FPGA and ASIC timing. |
+| `make power-check` | Do the saved voltages and solver errors still pass the expected checks for this layout? |
+| `nix develop .#memory-link --command make electrical-power` | Do the small analytical, waveform and ngspice tests also pass? |
+| `nix develop --command make power-smoke` | Can we reproduce the two limiting 25 MHz windows from the powered gates? |
+| `nix develop --command make power-full` | Can we reproduce all 26 selected windows and corners, including the overlap controls? |
+| `make pcb-power-replay` | How does the [board](../../hardware/boards/shohin/README.md) start up? |
 
-Keep each set of board geometry, [layout hashes](../physical/README.md), electrical models and FPGA image together. Record the test conditions and failed cases. Passing a digital transfer does not waive a library limit or establish transient reliability.
+The two gate replays need private inputs. The other power commands can run without the private studies. Board startup and die switching test different parts of the supply path.
+
+## When the board or model changes
+
+- Check the [host wiring](../../hardware/boards/shohin/host.md), [reset and isolation](startup/README.md) with the new geometry, then test each power sequence.
+- Check [supply margins](power/README.md) at the die, [SRAM reads and writes](sram/README.md) at the lowest local voltage, and [pad transitions](pads/README.md) and [coupling](package/README.md) at the receivers.
+- Use the matching layout, channel and FPGA timing to check the link. Keep legacy fixture results separate from measurements of the active board.

@@ -83,7 +83,7 @@ def check(name, spec, out, cli, baseline):
         if components[ref].findtext('value') != value:
             raise ValueError(f'{name}: review population change at {ref}')
     # Only the two vendor STEP models are optional for electrical checks.
-    # pcb-fit separately requires both files and verifies their hashes.
+    # pcb-legacy-fit separately requires both files and verifies their hashes.
     inventory = json.loads((BOARDS / 'shared/footprints/models/manifest.json').read_text())
     optional = {f"../shared/footprints/models/{row['file']}" for row in inventory.values()
                 if row['kind'] == 'unmodified exact manufacturer STEP'}
