@@ -7,10 +7,10 @@
   "top": "chip_top",
   "date": "2026-12-15",
   "input_file": "G803TPU0/chip_top.gds.gz",
-  "input_gzip_sha256": "4ff873433f1fbec199f473294105f6a5596e319e518a9d54d2be8940995d8f2d",
-  "input_gds_sha256": "a7fdf5aa872c210cc45abb280b71178ea2f57098b4015e89d4cae35c435fb039",
-  "stamped_reference_sha256": "424396f810c8af312d4f3cd39850d447cf4b3a5b0411490b4f1fbbbb87588691",
-  "artwork_sha256": "5fc106f9198187e70ef7b332302f081e6727742c484c9989775028c1792c70a9",
+  "input_gzip_sha256": "e05c6dc21cd6860b5564e9e2610612f2f71b14baa25a5ada32d984abb54b7b67",
+  "input_gds_sha256": "af172dc597437f4f7aa7a0735c0a3dc8cde97f9f3e02dfd87c8e2bd99744110a",
+  "stamped_reference_sha256": "9079366b731bf81c6e157ebb50238fd3af0299f57acf370721287516f636d2e9",
+  "artwork_sha256": "5e8951529b3d3e207073f5ca1d09fbb57748308625a10ff33572941e533bb910",
   "library": "gf180mcu_as_sc_mcu7t3v3",
   "precheck": {
     "precheck_version": "1.8.3",
@@ -86,6 +86,10 @@
     "grounded_fill_12_5": {
       "setup_slack_ns": 27.0806007,
       "hold_slack_ns": 0.0805336
+    },
+    "routed_12_5": {
+      "setup_slack_ns": 27.0795765,
+      "hold_slack_ns": 0.0805014
     }
   },
   "route": {
@@ -116,7 +120,9 @@
   },
   "physical_inputs": {
     "flake.lock": "769428a22978872e67d4c553375db1804d959c30fa8093dfd34a6aa5bce433c3",
-    "hardware/targets/gf180-asic/profile2-fp32/config.json": "fa93365dfc19296386123e0f2c08fb261aa3f1541e4acb24f9debef998f136a1",
+    "hardware/targets/gf180-asic/ip/gf180mcu_ws_ip__logo/gds/shohin-seal.gds": "5e8951529b3d3e207073f5ca1d09fbb57748308625a10ff33572941e533bb910",
+    "hardware/targets/gf180-asic/ip/gf180mcu_ws_ip__logo/script/shohin.py": "52ae244fa56a999d0145d444e4dcc8f0858863baac345028c95d81c5fc3ee941",
+    "hardware/targets/gf180-asic/profile2-fp32/config.json": "c7a69b3720cd24665a7af65f14c82d1efc1f71e3fbfdec79311966ad291de0af",
     "hardware/targets/gf180-asic/profile2-fp32/constraints/map.abc": "bbab72134871a381f4b24769b80d5b6b136a152ef4c159a2e13136ec06d80151",
     "hardware/targets/gf180-asic/profile2-fp32/constraints/matmul.sdc": "35da849d730356f9e3889ae85ac5334fb5187b0d6d62275f54bddb746ecc0142",
     "hardware/targets/gf180-asic/profile2-fp32/constraints/pad-loads.json": "af9a5330e77989ef854569a2dff091c666dcded133a9f52fbd77b6b49e83a2c7",
@@ -144,13 +150,14 @@
     "hardware/targets/kr260-host/shohin/centered/sources.sha256": "9da0c5054d7bc5ad79cc9cca55bca856ed30bd16a829942b685fdbec239adead",
     "verification/electrical/power/windows.csv": "64aebeab46a326eb83c214cdc60aab6fdfdd260510f03bfed3845b8836dbd952"
   },
-  "archive_directory": "artifacts/releases/shohin-p4-2026-12-15",
+  "archive_directory": "artifacts/releases/shohin-p4-seal-2026-12-15",
   "archives": {
     "checks.tar.gz": "06264e5032efd88dc45e04c79a8010e4ae6d4df917c73ffbb88175aed9394e41",
     "parent/chip_top.def": "d4403ba53735fa6625cfe4024b67c72390ea0f023c6d06819426edc98d335484",
     "parent/chip_top.odb": "209d1d57a7a28937bb622b6e180e37318bae4764ca70c0ac742605d2ad6b9763",
     "parent/chip_top.sdc": "7e1c7a503cb5c2b2fafaf637fd6946570eb6917750d121222f4c35df5aaa1ea9",
-    "routed.tar.gz": "157348a8678b24855abefd670465bf0e5640414f153e009e179987528a194019"
+    "routed.tar.gz": "157348a8678b24855abefd670465bf0e5640414f153e009e179987528a194019",
+    "seal-checks.tar.gz": "e5ea27f1f29f79636fe8fbe6fef393634063c028dc24b99002cb617764a0471a"
   },
   "local_host_files": {
     "bringup": [

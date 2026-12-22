@@ -7,7 +7,7 @@ test: check-design check test-phase-gates formal check-silu check-docs ## Run th
 check-design: ## Match the RTL and physical inputs to the manufacturing record
 	python3 -B verification/physical/release.py
 
-RELEASE_ARCHIVE ?= artifacts/releases/shohin-p4-2026-12-15
+RELEASE_ARCHIVE ?= artifacts/releases/shohin-p4-seal-2026-12-15
 check-release: ## Also verify the locally held submission file and evidence archives
 	python3 -B verification/physical/release.py --archive "$(RELEASE_ARCHIVE)"
 

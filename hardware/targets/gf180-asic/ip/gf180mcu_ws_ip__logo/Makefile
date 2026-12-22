@@ -1,15 +1,18 @@
-MAKEFILE_DIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
-
-PDK_ROOT ?= $(MAKEFILE_DIR)/../../gf180mcu
+ROOT := $(abspath ../../../../..)
+PDK_ROOT ?= $(ROOT)/artifacts/pdk-18519922
+REPORT_DIR := $(ROOT)/build/asic/seal-drc
 PDK ?= gf180mcuD
 
-all: logo drc
-.PHONY: all
+.PHONY: all logo drc
+all: drc
 
 logo:
-	python3 script/make_gds.py image/wafer_space_logo.png gds/gf180mcu_ws_ip__logo.gds --cellname gf180mcu_ws_ip__logo --invert --merge --pixel-size 0.75 --width 191 --height 191 --foreground "34/0" "36/0" "42/0" "46/0" "81/0" --boundary "0/0" "152/5"
-.PHONY: logo
+	python3 script/shohin.py
 
-drc:
-	PDK_ROOT=${PDK_ROOT} PDK=${PDK} klayout -b -zz -r ${PDK_ROOT}/${PDK}/libs.tech/klayout/tech/drc/gf180mcu.drc -rd input=gds/gf180mcu_ws_ip__logo.gds -rd report=report.lyrdb -rd feol=false -rd beol=true
-.PHONY: drc
+# Density is measured on the complete filled chip by backend-profile2.
+drc: logo
+	mkdir -p "$(REPORT_DIR)"
+	klayout -b -zz -r "$(PDK_ROOT)/$(PDK)/libs.tech/klayout/tech/drc/gf180mcu.drc" \
+		-rd input=gds/shohin-seal.gds -rd report="$(REPORT_DIR)/report.lyrdb" -rd variant=$(PDK) \
+		-rd decks=all,-density,-cup > "$(REPORT_DIR)/drc.log"
+	grep -F 'DRC RESULT: SUCCESS (0 violations)' "$(REPORT_DIR)/drc.log"

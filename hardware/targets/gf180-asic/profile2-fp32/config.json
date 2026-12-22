@@ -126,7 +126,7 @@
       }
     },
     "gf180mcu_ws_ip__logo": {
-      "gds": ["dir::../ip/gf180mcu_ws_ip__logo/gds/angel-viera-2027.gds"],
+      "gds": ["dir::../ip/gf180mcu_ws_ip__logo/gds/shohin-seal.gds"],
       "lef": ["dir::../ip/gf180mcu_ws_ip__logo/lef/gf180mcu_ws_ip__logo.lef"],
       "vh":  ["dir::../ip/gf180mcu_ws_ip__logo/vh/gf180mcu_ws_ip__logo.v"],
       "lib": {"*": ["dir::../ip/gf180mcu_ws_ip__logo/lib/gf180mcu_ws_ip__logo.lib"]},

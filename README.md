@@ -6,7 +6,7 @@ The lanes work in two rows of 16. Both rows can use the same weights at once, so
 
 [![Shohin die layout with four teal memory banks surrounded by copper-colored routing and gold bond pads](docs/diagrams/shohin.webp)](docs/architecture.md)
 
-*Selected layers of the [manufacturing layout](releases/gf180mcu/README.md) in false color. The die measures 3.932 × 2.531 mm. Look for the signature in the top left.*
+*Selected layers of the [manufacturing layout](releases/gf180mcu/README.md) in false color. The die measures 3.932 × 2.531 mm. Look for the Shohin seal in the top left.*
 
 ## Try one multiplication
 

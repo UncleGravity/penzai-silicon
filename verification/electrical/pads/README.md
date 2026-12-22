@@ -36,12 +36,23 @@ alone do not establish the intended scope of the pad transition rule.
 
 ## Interpreting the two limits
 
-The [OCD 24t Liberty update](https://github.com/RTimothyEdwards/gf180mcu_ocd_io/pull/12)
-sets a **5 ns** limit on the external PAD. The design-wide 1.5 ns target
-stays in the SDC. `signoff.py` verifies the eleven return connections in
-the routed database and reads each PAD limit from OpenSTA. Only the PAD
-and port on those nets use the 5 ns limit. Internal controls, data and
-input paths keep the design target and any tighter cell limits.
+The pinned [OCD 24t library](https://github.com/RTimothyEdwards/gf180mcu_ocd_io/pull/12)
+sets different transition limits on the two sides of the driver. All 11
+P4 return pads passed across nine corners with the reviewed board loads.
+
+| Pin on `gf180mcu_ocd_io__bi_24t` | Library limit | Worst modeled transition |
+| --- | ---: | ---: |
+| Internal data input `A` | 1 ns | 0.199 ns |
+| External output `PAD` | 5 ns | 4.979 ns |
+
+The tightest case was a rising edge on `c2h_data[7]` at the slow corner,
+leaving **21 ps of transition margin**. Measure the return edges on the
+assembled carrier. This margin is separate from setup and hold slack.
+
+`signoff.py` checks the eleven routed return connections and reads the
+PAD limit from OpenSTA. Only the PAD and port on those nets use 5 ns.
+The design-wide 1.5 ns target and tighter cell limits remain in force
+elsewhere, including the 1 ns limit on the driver's internal controls.
 
 Each corner retains the unfiltered `checks.rpt` and the library-only
 `checks-libonly.rpt`. A return can appear twice in the first report,
