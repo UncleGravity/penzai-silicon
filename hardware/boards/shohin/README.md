@@ -2,7 +2,7 @@
 
 One KR260 drives one [Shohin](../../../README.md) on a wafer.space Run 2 half-size chip-on-board module (CoB). The [six-layer KiCad project](shohin.kicad_pro) connects four Pmods and a 40-pin ribbon through seven buffers. Follow the [schematic](schematic.md) from USB-C power to readback and check the [host byte order](host.md#connections).
 
-**Use this board only with the five-VDD, three-DVDD die.** Look for `SHOHIN / P4` on the board. Check the die bond map independently. The three-VDD module fits the same socket but requires J1.19 and J1.54 on I/O. The [legacy fixture](../README.md#prototype-board-fixtures) shorts the positive rails together. Hold assembly until the mating parts, host image and power limits have been reviewed.
+**Use this board only with the five-VDD, three-DVDD die.** Look for `SHOHIN / P4` on the board. Check the die bond map independently. The three-VDD module fits the same socket but requires J1.19 and J1.54 on I/O. The [legacy fixture](../README.md#prototype-board-fixtures) shorts the positive rails together. Use the [assembly checklist](assembly.md) for quoting, header alignment and module orientation.
 
 Run these commands from the repository root. Board reports go to `build/boards/shohin/`.
 

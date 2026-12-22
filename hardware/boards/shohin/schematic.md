@@ -30,11 +30,28 @@ A stop discharges C17 and turns Q2 on through the second half of the [TMUX1136](
 | Stop and unplug | With 12 ms active discharge, modeled peak separation was 26.74 mV nominal and 184.48 mV with unequal capacitance, 20 mV diode mismatch and 15 mA residual load on one side. | Test both orders of imbalance, hot unplug and restart. Scope Q2 gate for at least 12 ms of drive. |
 | Power integrity | [Copper extraction](routing.md) covers both regulator feeds. | Verify both outputs under dynamic load. Use the coupled die and bridge checks to assess the chip. |
 
-The [DC calculation](power.py) includes reference accuracy, drift, assembly, line and buffer errors. It uses 0.1% resistors at 25 ppm/°C (10 ppm/°C for R21) over a 45 °C excursion, ±2% SET current and ±2 mV regulator offset. This leaves only 0.775 mV on core and 2.988 mV on I/O for additional error.
+The [DC calculation](power.py) includes reference accuracy, drift, assembly, line and buffer errors. It uses 0.1% resistors at 25 ppm/°C (10 ppm/°C for R21) over a 45 °C excursion, ±2% SET current and ±2 mV regulator offset. That leaves 0.775 mV on core and 2.988 mV on I/O. Estimated probe-pair drops under elevated load reduce the remaining allowances to **0.67 mV and 2.91 mV**. Include meter uncertainty when checking the limits.
 
 **Keep R26 rated above 100 mW.** At 5.5 V across R26, a SET fault could draw 18.31 mA and dissipate 100.71 mW. Compare with the [20 mA absolute maximum](https://www.analog.com/media/en/technical-documentation/data-sheets/LT3045.pdf#page=3) and the [Vishay TNPW0603 general rating of 110 mW at 70 °C](https://wwwlegacy.vishay.com/docs/28758/tnpw_e3.pdf#page=2). Verify plug-in overshoot, derating and fault duration. Sustained shorts are outside the model.
 
 Run `make pcb-power-replay` to sweep the four combinations of independent DC endpoints, three capacitor and input profiles, and seven enable sequences. Normal starts include 0 or 25 µs skew. The faults delay one rail by 100 µs or hold it off. The open-loop ngspice model starts at RUN with a settled reference, idealized 160 mA regulators and no silicon load. It checks first threshold crossings. Comparator propagation, control response, shutdown and loop stability require separate checks.
+
+### First power-up without the CoB
+
+- **Start with dummy loads.** Capture RUN, PERMIT, TP8–TP9 and TP10–TP11.
+  The standard sweep assumes one regulator responds immediately. With
+  hypothetical 10 and 35 µs delays and stacked tolerances, the tracking
+  comparator crossed its trip point by 10.94 mV for a 12.55 µs excursion.
+  Watch for repeated restarts. If confirmed, try **33 nF on C19 only**.
+  This gave 5.27 mV of clearance in that case and still detected 100 µs
+  skew. Recheck fault shutdown in both directions before fitting silicon.
+- **Step the loads independently.** Check oscillation, settling and rail
+  interaction. Check input overshoot at TP1 and U3 temperature under load.
+  The capacitor model estimates 25.85 µF effective per rail. Mounted
+  impedance and loop stability still need measurement.
+- **Stop, unplug and restart.** Additional discharge scenarios reached
+  204 mV separation with unequal loads and an assumed recovery current.
+  Verify the actual waveforms and Q2 drive with each rail loaded in turn.
 
 ## Place the supply loops first
 
@@ -42,4 +59,4 @@ Sense OUTS at C20 and C26 with separate short traces. Keep each regulator’s fo
 
 ## Parts
 
-The [BOM](bom.csv) covers 280 parts per carrier. The 2026-12-15 JLCPCB catalog had enough stock for three sets plus spares on 70 lines covering 275 placements per board. The [2.2 kΩ arrays](https://www.lcsc.com/product-detail/C414595.html) had 33 available for six placements plus a ten-part allowance. Both through-hole header types had zero stock. Hand-fit four [Würth 61301221021](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61301221021/4846845) and one [Würth 61204021621](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61204021621/4846944) per board. The twelve bare test pads need no parts. Stock is unreserved. Recheck availability, the [socket](https://jlcpcb.com/partdetail/C19089262), assembly minimums, the USB shell process and orientation at quoting.
+The [BOM](bom.csv) covers 280 parts per carrier. The [assembly checklist](assembly.md) covers 275 factory placements across 70 order codes. Check the [2.2 kΩ arrays](https://www.lcsc.com/product-detail/C414595.html) against the quoted minimum and feeder allowance. Hand-fit four [Würth 61301221021](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61301221021/4846845) and one [Würth 61204021621](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61204021621/4846944) per board. The twelve bare test pads need no parts. Stock is unreserved. Recheck availability, the [socket](https://jlcpcb.com/partdetail/C19089262), assembly minimums, the USB shell process and orientation at quoting.

@@ -84,7 +84,7 @@ Keep **28 Ω at R120, R128 and R138**. The three KR260 lines with shunts show ea
 
 With AUX at 3.3495 V, FPGA VCCO at 3.135 V and carrier ground 20 mV high, a stiff driver through 28 Ω leaves **6.36 mV** to the [steady input ceiling](https://docs.amd.com/r/en-US/ds925-zynq-ultrascale-plus/Recommended-Operating-Conditions) of 3.335 V. This includes 1% resistor extremes and [15 µA leakage](https://docs.amd.com/r/en-US/ds925-zynq-ultrascale-plus/DC-Characteristics-Over-Recommended-Operating-Conditions). Adding worst-direction resistor drift over a 65 °C change leaves 5.58 mV. A sustained offset above 25.58 mV could use up that allowance. The 10 kΩ option exceeded the ceiling by 25.75 mV at the same 20 mV offset before drift.
 
-All ten FPGA inputs use LVCMOS33 in HD bank 43 with no internal pull selected. At the fitted supply limits, the [AMD transient screen](https://docs.amd.com/r/en-US/ds925-zynq-ultrascale-plus/VIN-Maximum-Allowed-AC-Voltage-Overshoot-and-Undershoot) passed. In any 40 ns interval the total time above VCCO + 0.20 V was at most 5.274 ns and below −0.20 V at most 0.644 ns. Peaks reached VCCO + 0.506 V and −0.243 V rounded outward. IBIS clamp current peaked at 3.08 mA against 10 mA per pin. The sum of ten individual peaks was 11.15 mA rounded up against 200 mA for the bank. Other bank users and supply collapse are outside this comparison.
+All ten FPGA inputs use LVCMOS33 in HD bank 43 with no internal pull selected. At the fitted supply limits, the [AMD transient screen](https://docs.amd.com/r/en-US/ds925-zynq-ultrascale-plus/VIN-Maximum-Allowed-AC-Voltage-Overshoot-and-Undershoot) passed. In any 40 ns interval the total time above VCCO + 0.20 V was at most 5.020 ns and below −0.20 V at most 0.625 ns. Peaks reached VCCO + 0.503 V and −0.245 V rounded outward. With the receiver referenced to KR260 ground, IBIS clamp current peaked at 3.284 mA against 10 mA per pin. The sum of ten individual peaks was 12.23 mA rounded up against 200 mA for the bank. Other bank users and supply collapse are outside this comparison.
 
 The separate stress set includes a 3.60 V driver against 3.135 V VCCO. It passed the short-excursion and current tests but **fails steady high**. Keep AUX inside its specified range.
 
@@ -105,28 +105,33 @@ Keep four clocks in reset and four settling clocks after release. Leave
 the first idle beat before consuming returns. Warm reset must follow a
 complete final pulse.
 
-The routed P4 study combined both FPGA timing corners, nine ASIC corners
-and 92 board legs. The figures below include the expanded receiver threshold
-allowance at the 85 °C buffer bound. Values are modeled headroom in ns.
-They predate the [lab regulator trim](README.md#where-the-power-goes).
-Recheck the link at the selected voltages and with the programming image.
+The [lab supply windows](README.md#where-the-power-goes), both routed FPGA
+corners, nine ASIC corners and 92 board legs enter the timing check. These
+margins in ns include expanded receiver thresholds, independent line and
+driver corners, selected ±20 mV ground offsets and repeated clock pulses.
+They use the [85 °C buffer limits](https://www.ti.com/lit/ds/symlink/sn74lvc541a.pdf#page=8).
 
 | Profile | Write setup / hold | Return setup / hold | Clock high / low | FPGA setup / hold |
 | --- | ---: | ---: | ---: | ---: |
-| 12.5 MHz bring-up | 11.020 / 26.941 | 42.199 / 5.687 | 20.119 / 20.973 | 1.592 / 0.035 |
-| 25 MHz centered | 2.803 / 2.907 | 2.025 / 5.747 | 0.518 / 0.521 | 1.293 / 0.015 |
+| 12.5 MHz bring-up | 10.038 / 26.796 | 42.043 / 5.704 | 20.073 / 20.871 | 1.592 / 0.035 |
+| 25 MHz centered | 2.007 / 2.866 | 1.869 / 5.764 | 0.471 / 0.419 | 1.293 / 0.015 |
 
-The 25 MHz pulse budget misses by 0.482 ns high and 0.479 ns low with
-the expanded thresholds and the 125 °C buffer bound. Keep the lab scope
-explicit. The [carrier check](routing.md) covers signal geometry and
-receiver crossings. `make verify-bridge` tests digital behavior at both
-frequencies using the powered ASIC netlist.
+**Keep the reset sequence.** At 25 MHz, return bits 0, 4, 5 and 6 can
+miss an immediate sample during reset release by up to 3.686 ns. The
+settling sequence leaves 36.315 ns for those paths. All active transfers
+retain single-cycle timing. With the 125 °C buffer limits, the clock misses
+by 0.529 ns high and 0.581 ns low, and return VALID fails at reset. Use
+the 25 MHz profile only for lab evaluation.
+
+The [carrier review](routing.md) covers ringing. Both firmware bundles
+passed offline checks. Run `make verify-bridge` to test the powered ASIC
+netlist at both rates. This does not load an image on the KR260.
 
 ## Bench checks
 
 - Keep the board disarmed. Verify [rail settings and sequencing](README.md#where-the-power-goes),
   AUX, VCCO and DC ground offset before inserting a module.
-- Check clock duty near J1, ribbon reset and simultaneous switching. The
+- Check clock duty near J1, D1/D2 settling, ribbon reset and simultaneous switching. The
   guard study found a repeated crossing in an artificial simultaneous reset
   rise and D16 fall. The bridge holds D16 low during reset release.
 - Check J5.1, J5.2 and J6.2 through the first valid return. Measure rail

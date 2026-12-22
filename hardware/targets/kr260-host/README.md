@@ -42,10 +42,19 @@ and four settling clocks. Ignore the first idle return beat. Abrupt power
 loss requires separate checks. See [clock phases and allowances](../../boards/shohin/host.md#link-timing)
 and the [package protocol](../../../docs/spec/physical-link.md).
 
-The reviewed FPGA checkpoints were routed for timing. Build and verify the
-actual programming image before connecting hardware. Match every input,
-the byte permutation, the IRQ guard and the timing constraints. Recheck
-both FPGA corners and pulse widths against the final board supply range.
+## Programming images
+
+The local P4 builds live under `build/fpga/shohin/phase1/firmware/`.
+Start with `shohin-bringup` and keep `shohin-centered` for 25 MHz testing.
+Keep each Bootgen binary, device tree overlay and `shell.json` together.
+Run `shasum -a 256 -c SHA256SUMS` in the parent `phase1` directory.
+The [staging commands](#simulate-the-bridge) prepare sources only.
+
+Both images use the reviewed routed checkpoints. Offline checks covered
+FPGA timing, configuration payloads and overlay references. The live
+device tree and actual hardware still need verification. Keep SW1 off
+during configuration and verify the byte order and guard before enabling
+the link. Do not use the legacy R80 removal procedure.
 
 ## Historical fixture
 
