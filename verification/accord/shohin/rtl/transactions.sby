@@ -1,0 +1,38 @@
+[tasks]
+reset
+header h check
+run r check
+write w check
+header_cover h witness
+run_cover r witness
+write_cover w witness
+
+[options]
+reset: mode prove
+reset: depth 4
+check: mode bmc
+check: aigsmt bitwuzla
+witness: mode cover
+h: depth 16
+r: depth 34
+w: depth 29
+timeout 60
+
+[engines]
+reset: smtbmc bitwuzla
+check: abc bmc3
+witness: smtbmc bitwuzla
+
+[script]
+read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET fp32_memory_controller.sv policy.sv transactions.sv
+reset: chparam -set KIND 3 transactions
+r: chparam -set KIND 1 transactions
+w: chparam -set KIND 2 transactions
+prep -top transactions -flatten
+check: techmap; opt -full
+check: setundef -anyseq
+
+[files]
+fp32_memory_controller.sv
+transactions.sv
+policy.sv

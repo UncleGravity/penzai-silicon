@@ -30,6 +30,12 @@ The [bench executable](silicon/diagnose.cpp) sends identical jobs to the CPU, RT
 - [Bank ownership](formal/fp32_bank_overlap.sv) checks outstanding requests and response accounting. [Bank 2](formal/fp32_bank2_phase.sv) permits compute reads during scaling while restricting other accesses.
 - [Operand fetch](formal/fp32_fetch.sv) and [scaling](formal/fp32_scale.sv) check ordering and retirement. Simulation separately exercises loads, faults and reset recovery. Cover traces show that the interesting cases are reachable.
 
+## Checking Penzai with Accord
+
+With a paired Penzai checkout, run `nix develop .#accord --command make accord-quick` for a CPU/RTL comparison and Lean schedule checks. The [full suite](accord/README.md#try-it) adds hardware proofs and two-layer handoffs. These checks run separately from the portable suite.
+
+[Compare tile sizes](benchmarks/tiling/README.md) without model files. With the private exports, [check speech decisions](benchmarks/audio_intent/accord.md) or [replay Bonsai projections](benchmarks/bonsai/README.md).
+
 ## Powered and routed tests
 
 Use the [physical shell](../nix/README.md), the pinned PDK and a matching [Penzai](../docs/workspace.md#pair-the-hardware-and-runtime) checkout for bridge tests. Select the [build and layout](../hardware/targets/gf180-asic/README.md#choose-a-layout) explicitly. Use separate output paths for simultaneous runs.

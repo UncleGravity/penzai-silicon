@@ -1,0 +1,24 @@
+[tasks]
+check
+witness
+
+[options]
+check: mode prove
+check: depth 8
+witness: mode cover
+witness: depth 18
+timeout 30
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET fp32_weight_unpack.sv
+expose fp32_weight_unpack/w:fill_buf fp32_weight_unpack/w:emit_buf fp32_weight_unpack/w:fill_idx fp32_weight_unpack/w:emit_idx fp32_weight_unpack/w:hold_full
+read_verilog -formal -sv sherry_decode.sv sherry.sv
+prep -top sherry -flatten
+
+[files]
+fp32_weight_unpack.sv
+sherry_decode.sv
+sherry.sv

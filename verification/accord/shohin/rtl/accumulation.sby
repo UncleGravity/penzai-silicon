@@ -1,0 +1,27 @@
+[tasks]
+clear
+resume
+
+[options]
+mode bmc
+depth 500
+multiclock on
+vcd_sim on
+timeout 60
+
+[engines]
+abc bmc3
+
+[script]
+read_verilog -formal -sv -DSYNCHRONOUS_STATE_RESET -DFP32_PHASE_GATES fp32_matmul_engine.sv fp32_block_scaler.sv fp32_weight_unpack.sv fp32_epilogue.sv accumulation.sv
+resume: chparam -set first 0 accumulation
+prep -top accumulation -flatten
+techmap; opt -full
+setundef -anyseq
+
+[files]
+fp32_matmul_engine.sv
+fp32_block_scaler.sv
+fp32_weight_unpack.sv
+fp32_epilogue.sv
+accumulation.sv

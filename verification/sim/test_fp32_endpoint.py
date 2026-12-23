@@ -364,6 +364,7 @@ def main() -> None:
         sc.expect_rx(status_frame(m.STATUS_BAD_HEADER))
 
     bad_descs = [
+        [0x00000104, 0x00201001, 1, 1, 0, 0, 0, 0],  # two reserved words must not cancel
         [0x00000102, 0x00201001, 0, 0, 0, 0, 0, 0],  # legacy Op 2 rejected
         [0x00000103, 0x00201001, 0, 0, 0, 0, 0, 0],  # legacy Op 3 rejected
         [0x00000B04, 0x00201001, 0, 0, 0, 0, 0, 0],  # WFORMAT=5 invalid

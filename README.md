@@ -35,6 +35,7 @@ The [example](model/example.py) prints the memory writes and commands for a sing
 | Understand the chip | [Architecture](docs/architecture.md) · [SystemVerilog source map](hardware/ip/accelerator/README.md) |
 | Write a driver | [Commands and arithmetic](docs/spec/fp32-block-matmul.md) · [Pins and reset](docs/spec/physical-link.md) |
 | Run tests and simulations | [Development setup](docs/workspace.md) · [Verification](verification/README.md) |
+| Check inference on Shohin | [Accord](verification/accord/README.md) · [Tile selection](verification/benchmarks/tiling/README.md) · [Bonsai replay](verification/benchmarks/bonsai/README.md) |
 | Estimate an audio workload | [Speech encoder cost model](verification/benchmarks/audio_intent/README.md#estimate-the-encoder-cost) |
 | Explore the hardware | [ASIC](hardware/targets/gf180-asic/README.md) · [KR260 bridge](hardware/targets/kr260-host/README.md) |
 | Review the evidence | [Engineering limits](docs/project-status.md) · [Layout record](releases/gf180mcu/README.md) · [First-silicon tests](verification/silicon/README.md) |

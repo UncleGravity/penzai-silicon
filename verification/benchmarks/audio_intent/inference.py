@@ -38,32 +38,36 @@ def read_wav(path: Path) -> np.ndarray:
     return np.ascontiguousarray(mono[None, :MAX_SAMPLES], dtype=np.float32)
 
 
+def cpu_session(path: Path, threads: int = 1):
+    """Keep audio preprocessing and classifier arithmetic consistent across runners."""
+    if threads < 1:
+        raise ValueError("Use at least one ONNX Runtime thread")
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = threads
+    options.inter_op_num_threads = 1
+    options.log_severity_level = 3
+    options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+    return ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
+
+
 class IntentModel:
     """Use each export's embedded rejection decision and label ordering."""
 
-    def __init__(self, directory: Path, *, threads: int = 1):
-        if threads < 1:
-            raise ValueError("Use at least one ONNX Runtime thread")
-        metadata = verify_package(directory.parent, directory.name)
+    def __init__(self, directory: Path, *, threads: int = 1, extras=()):
+        self.metadata = metadata = verify_package(directory.parent, directory.name, *extras)
         self.package_sha256 = PACKAGE_SHA256[directory.name]
         self.graph_sha256 = {name: metadata["artifacts"][name] for name in ("frontend.onnx", "full.onnx")}
         self.intents = tuple(metadata["intents"])
         self.policy = {key: value for key, value in metadata["policy"].items()
                        if key in ("kind", "confidence_threshold", "gate_threshold")}
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = threads
-        options.inter_op_num_threads = 1
-        options.log_severity_level = 3
-        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-        self.frontend = ort.InferenceSession(
-            str(directory / "frontend.onnx"), options, providers=["CPUExecutionProvider"]
-        )
-        self.classifier = ort.InferenceSession(
-            str(directory / "full.onnx"), options, providers=["CPUExecutionProvider"]
-        )
+        self.frontend = cpu_session(directory / "frontend.onnx", threads)
+        self.classifier = cpu_session(directory / "full.onnx", threads)
 
     def predict(self, waveform: np.ndarray) -> dict:
         """Accept one preprocessed waveform and return its top class and gated action."""
+        return self.classify(self.features(waveform))
+
+    def features(self, waveform: np.ndarray) -> dict:
         if waveform.ndim != 2 or waveform.shape[0] != 1 or waveform.dtype != np.float32:
             raise ValueError("Expected one float32 waveform of shape [1, samples]")
         if not MIN_SAMPLES <= waveform.shape[1] <= MAX_SAMPLES:
@@ -71,7 +75,9 @@ class IntentModel:
         if not np.isfinite(waveform).all():
             raise ValueError("Audio contains a nonfinite sample")
         features, lengths = self.frontend.run(["mel/features", "mel/features_lens"], {"audio": waveform})
-        feed = {"mel": np.ascontiguousarray(features.transpose(0, 2, 1)), "lengths": lengths}
+        return {"mel": np.ascontiguousarray(features.transpose(0, 2, 1)), "lengths": lengths}
+
+    def classify(self, feed: dict) -> dict:
         probs, gate, action = self.classifier.run(["probs", "gate_probability", "action"], feed)
         if not np.isfinite(probs).all() or not np.isfinite(gate).all():
             raise ValueError("The classifier produced a nonfinite probability")

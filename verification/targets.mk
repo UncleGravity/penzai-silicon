@@ -14,6 +14,18 @@ check-release: ## Also verify the locally held submission file and evidence arch
 check: test-unit test-fp32 test-engine test-bench ## Run unit, lint, Verilator RTL, and KR260 bench checks (no PDK)
 
 PENZAI ?= ../penzai
+ACCORD = PENZAI="$(abspath $(PENZAI))" python3 -m verification.accord.check
+
+.PHONY: accord-quick accord accord-stress
+accord-quick: ## Check two CPU/RTL projections and their Lean schedules
+	$(ACCORD) --quick
+
+accord: ## Run Accord proofs and Penzai replays on Shohin RTL
+	$(ACCORD)
+
+accord-stress: ## Sweep more shapes and require detection of injected faults
+	$(ACCORD) --controls
+
 TEST_OUT ?= build/tests
 BRIDGE_TEST = python3 -B verification/sim/run_fp32_chip.py --netlist "$(GATE_NETLIST)"
 BRIDGE_CENTERED = --bridge "$(SHOHIN_CENTERED)/penzai" --host-rtl "$(SHOHIN_CENTERED)/penzai-silicon/$(KR260_TOOLS)/rtl"
@@ -146,7 +158,7 @@ silicon-test: ## Rehearse the destructive scratchpad and compute diagnostic on C
 
 .PHONY: benchmark-bonsai
 benchmark-bonsai: ## Replay a captured 2B attention projection with and without overlap
-	PENZAI_MODELS="$(abspath $(PENZAI))/models" python3 -B verification/benchmarks/run_fp32_bonsai_rtl.py
+	PENZAI_MODELS="$(abspath $(PENZAI))/models" python3 -B -m verification.benchmarks.bonsai.rtl
 
 .PHONY: sim-array verify-array
 ARRAY_SIZES ?= 2 4 8

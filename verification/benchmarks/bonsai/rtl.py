@@ -12,11 +12,9 @@ from __future__ import annotations
 from pathlib import Path
 import struct
 import subprocess
-import sys
 import os
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+ROOT = Path(__file__).resolve().parents[3]
 MODELS = Path(os.environ.get("PENZAI_MODELS", ROOT.parent / "penzai/models"))
 
 from model import fp32_matmul as m

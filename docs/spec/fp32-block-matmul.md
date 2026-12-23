@@ -269,6 +269,6 @@ for `Q1_0`, K64 for `Q2_0` and K32 for `Q4_0` and `Q8_0`. For `SHERRY34`,
 These are host conventions. The descriptor independently selects the weight
 format and scale group.
 
-The [Bonsai projection replay](../../verification/benchmarks/run_fp32_bonsai_rtl.py)
+The [Bonsai projection replay](../../verification/benchmarks/bonsai/rtl.py)
 shows the conversion, K accumulation and optional weight prefetch for a captured
 projection. It requires external model data.

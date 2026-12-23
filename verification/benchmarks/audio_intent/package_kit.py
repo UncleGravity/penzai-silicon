@@ -5,7 +5,7 @@ import tarfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from .assets import DEFAULT_MODEL_ROOT, PACKAGE_SHA256, verify_package
+from .assets import DEFAULT_MODEL_ROOT, verify_package
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -15,7 +15,7 @@ def main():
     files = {ROOT / "audio-intent", ROOT / "LICENSE", HERE / "README.md", HERE / "pyproject.toml",
              HERE / "uv.lock", HERE / "cli.py", HERE / "assets.py", HERE / "inference.py", HERE / "package_kit.py",
              HERE / "data/README.md", HERE / "lean.py", ROOT / "verification/unit/test_audio_lean.py"}
-    for name in PACKAGE_SHA256:
+    for name in ("teacher", "original-native"):
         verify_package(DEFAULT_MODEL_ROOT, name)
         files.update(DEFAULT_MODEL_ROOT / name / leaf for leaf in ("package.json", "frontend.onnx", "full.onnx"))
     for manifest in (HERE / "data/smoke.csv", HERE / "data/dev.csv"):

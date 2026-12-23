@@ -1,0 +1,89 @@
+# Accord · Checking inference on Shohin
+
+Accord checks that Penzai splits a matrix multiplication into legal jobs for Shohin and puts each result back in the right place. It compares payloads and outputs on the CPU and simulated hardware, then uses Lean to check the schedule.
+
+## Try it
+
+Keep the [Penzai checkout](../../docs/workspace.md#pair-the-hardware-and-runtime) alongside this repository or set `PENZAI` to its absolute path. Accord requires `projection_tile_k` and a version of `repack_gguf_tensor` that accepts device information. The runtime recorded at tapeout (`dfdad83`) predates this interface.
+
+Run from the silicon repository root. No private models or physical board are needed.
+
+| Command | Coverage |
+| --- | --- |
+| `nix develop .#accord --command make accord-quick` | Representative projections on the CPU and RTL, with Lean schedule checks |
+| `nix develop .#accord --command make accord` | Lean proofs, hardware assertions, Q2 and Sherry replays, two-layer handoffs and repeated use of packed weights |
+| `nix develop .#accord --command make accord-stress` | Full suite plus 64 seeded projection shapes per schedule, 100 two-layer shapes and deliberate faults that must be caught |
+
+Read `build/verification/accord/report.json` for the scope of the run and the outcome of each phase. Logs, traces and generated files stay in the same build directory.
+
+For performance experiments, [compare tile sizes and encodings](../benchmarks/tiling/README.md) with synthetic inputs. With private model files, [compare speech models](../benchmarks/audio_intent/accord.md), [replay a decision](../benchmarks/audio_intent/accord.md#check-a-speech-decision) or [measure Bonsai projections](../benchmarks/bonsai/README.md).
+
+## Where to look
+
+The [runner](check.py) brings together four parts.
+
+| Directory | Responsibility |
+| --- | --- |
+| [core](core/) | Coverage and accumulation proofs, AIGER reader, trace handling and reports |
+| [shohin](shohin/) | The chip’s command rules, memory map, scheduling checks and hardware proof harnesses |
+| [penzai](penzai/) | C++ capture of the tiler's commands, payloads, destinations and results |
+| [tests](tests/) | Projection cases and deliberate errors that exercise the checker |
+
+## Inspect a projection
+
+Penzai splits a large matrix multiplication into jobs that fit Shohin’s 16 KiB scratchpad. Each job covers a rectangle of outputs and a slice of the inner dimension, K. The first slice sets `FIRST` to start from zero. Later slices reload the partial sums from SRAM. The host can read the rectangle once every group of 32 products has contributed in order.
+
+After `make accord`, enter `nix develop .#accord` to compare two tile sizes for the same 9 × 67 × 320 projection. Each capture must succeed before checking its trace.
+
+```sh
+cd build/verification/accord
+./host/capture seq rtl 9 67 320 256 > wide.trace &&
+  ./host/capture seq rtl 9 67 320 128 > narrow.trace &&
+  LEAN_PATH=. lean --run Schedule.lean wide.trace narrow.trace
+```
+
+The arguments are schedule (`seq` or `overlap`), transport (`cpu` or `rtl`), M, N, K and maximum K per job. For K64 scales, both K and the tile limit must be multiples of 64. The maximum tile depth is 256. The fixture generates deterministic inputs and checks each output, including the sign of zero. Timing starts after reset and device INFO. To inspect an overlap experiment, run `lean --run Schedule.lean --allow-overlap file.trace` with the same `LEAN_PATH`. Otherwise the checker rejects any upload before WAIT.
+
+### Why order matters
+
+Swap the two middle slices of a 1 × 1 × 1024 projection. Both orders send legal commands. Whether an output comparison reveals the mistake depends on the scales.
+
+| Four contributions in the intended order | Ordered result | Swapped result | Schedule check on swap |
+| --- | ---: | ---: | --- |
+| 1, 1, −1, 1 | 2 | 2 | Reject |
+| 2²⁴, 1, −2²⁴, 1 | 1 | 2 | Reject |
+
+Shohin’s adder loses the first 1 when adding it to 2²⁴. Moving the cancellation earlier preserves both ones. The CPU model and RTL agree on all four results. The two failing traces in `unit-swap.log` and `rounded-swap.log` point to the same RUN.
+
+```text
+line 12 (RUN 16900 16777473 0 0 0 0 0 0): expected K=256, got K=512
+```
+
+### Why output placement matters
+
+A tiler can send the correct commands and still copy columns 0–63 into 64–127 and vice versa. If the panels are identical, both a wire comparison and a numerical comparison pass. The `swap_columns` control deliberately makes that mistake in a test copy. Lean reports the first wrong destination in `columns-equal.log`.
+
+```text
+line 9 (READ 12288 256 0 64): host destination (0,64), expected (0,0)
+```
+
+[Capture](penzai/trace.hpp) first runs a CPU-only copy of the tiler with labels on each weight tile, each 32-bit activation word and each output word. This catches a repeated row even on silence. Reading the finished matrix reveals the destination of every word, including row strides. A second run uses unaltered data. The command sequences must match, every operand and scale must match its independently constructed wire image at use, and every returned word must match the corresponding host value. Only the second run contributes to the reported cycles and bytes. This assumes indexing is independent of the data values. Scale values are unchanged in the labelled run. Lean checks that enough scale bytes are resident. Capture checks the actual required prefix before each job.
+
+## What is proved
+
+- [Schedule](shohin/Schedule.lean) tracks the active bank, operands, partial sums and host destinations. Each completed projection must satisfy `projectionOK` from [Projection](core/Projection.lean). Its theorem gives every requested output exactly one tile, its correct host coordinate and the same ordered sequence of updates as an unsplit computation. The [accumulation proof](core/Accumulation.lean) permits rounding at each step. It assumes each individual update is correct.
+- [Yosys](shohin/bridge.py) exports the two [combinational reference policies](shohin/rtl/policy.sv) and checks the exported gates against a fresh elaboration. [Aiger](core/Aiger.lean) reads the named inputs, AND gates and outputs into Lean. [Equiv](shohin/Equiv.lean) checks agreement with [Policy](shohin/Policy.lean) for all inputs. The trust boundary includes Yosys, the reader and its bit wiring, and Lean’s native decision procedure.
+- [Sherry](shohin/Sherry.lean) proves a bijection between the 32 codes and valid ternary quartets. [The unpacker](shohin/rtl/sherry.sv) checks the hardware against that decoder by induction for arbitrary input gaps, output stalls, resets and clears, starting in reset with Sherry selected. The two covers exercise immediate and buffered handoffs. Progress requires the environment to supply and consume data.
+- [Requant](shohin/Requant.lean) checks the scale and reciprocal lookup tables against integer division for every block peak. [The byte check](shohin/rtl/requant.sv) uses Yosys SAT to check rounding, cutoff and saturation for every value and configuration. These are combinational checks. The chain exercises finding the maximum and carrying the configuration between passes in simulation.
+- [SymbiYosys](shohin/rtl/transactions.sby) checks the [controller ports](shohin/rtl/transactions.sv) against those policies. Reset safety passes induction. Starting at reset, the bounds are 16 steps for READ/WRITE headers, 34 for RUN and 29 for a two-word WRITE at 0x1ff8. Host words are consecutive, stalls vary within the bounds and eight witnesses exercise acceptance and rejection.
+- The [engine check](shohin/rtl/accumulation.sv) exercises a 2 × 16 × 64 unit-product tile. Each prior sum independently ranges from 64 to 95. FIRST must skip those reads and write 64. Continuation must reload all 32 words and add 64. The [500 half-step bound](shohin/rtl/accumulation.sby) includes completion by cycle 240 with immediate grants and three-cycle memory responses.
+
+These checks leave arbitrary C++ executions, every possible FP32 input and physical hardware behavior outside the proof. Penzai’s GGML plugin tests separately check packed weight reuse and invalidation.
+
+## Reading a trace
+
+`PROJECT M N K format group` begins a projection. Format 1 denotes Q2 and 2 denotes Sherry. Group is the number of weights per scale. Each WRITE lists a byte address and length. Operand writes also carry the starting row (X) or column (W), width, K offset and depth. Scale writes carry only their address and length. RUN lists eight descriptor words. WAIT marks the completion barrier in the schedule. `READ address bytes row column` records the observed host origin.
+
+**A standalone trace checks scheduling only.** Lean trusts its labels. A failed numerical comparison can still produce a valid trace. Use the combined runner to check the bytes and results too.
+
+**Keep wait-first enabled on hardware.** Shohin permits an upload to the idle weight bank while computing. The separate [power study](../electrical/power/README.md) found supply excursions in three of five overlap controls under increased resistance or wider tolerance. Accord checks digital behavior.

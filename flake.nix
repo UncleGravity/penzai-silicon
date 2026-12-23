@@ -85,6 +85,11 @@
             ];
           };
 
+          accord = pkgs.mkShell {
+            inputsFrom = [ self.devShells.${system}.core ];
+            packages = [ pkgs.lean4 ];
+          };
+
           memory-link = pkgs.mkShell {
             packages = with pkgs; [ gnumake (python3.withPackages (ps: [ ps.numpy ps.scipy ])) ngspice magic netgen ];
           };
