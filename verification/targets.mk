@@ -17,7 +17,7 @@ PENZAI ?= ../penzai
 ACCORD = PENZAI="$(abspath $(PENZAI))" python3 -m verification.accord.check
 
 .PHONY: accord-quick accord accord-stress
-accord-quick: ## Check two CPU/RTL projections and their Lean schedules
+accord-quick: ## Check host quantization, CPU/RTL projections and their Lean schedules
 	$(ACCORD) --quick
 
 accord: ## Run Accord proofs and Penzai replays on Shohin RTL

@@ -32,6 +32,15 @@ For each saved waveform, the host graph produces an INT8 activation at each of 4
 
 On the three training fixtures, replay also checks the archived INT8 activations against the archived INT32 sums. Changed inputs run separately, so saved answers cannot influence the live decision. The trace and cost must match between archived and live inputs and across all 22 repeated pairs. The CSV identifies the first layer where bytes differ. A changed final action against the archive exits nonzero even when both live paths agree.
 
-The second example can exit nonzero. A scaled input of −5.5 at `encoder.layers.7.feed_forward2.linear2` rounds to −6 with ties to even. The FastConformer clip 0 archive contains −5. The action can change from angry honking to glass smashing. Keep the host runtime, package and thread count with each result.
+To check the host conversions, add `--check-rounding`. This optional diagnostic also needs the `onnx` parser. From the same Nix shell, run
+
+```sh
+UV_PROJECT_ENVIRONMENT="$PWD/build/ml/audio-intent/.venv" uv run --project verification/benchmarks/audio_intent --frozen --with onnx==1.23.2 \
+  python -m verification.benchmarks.audio_intent.speech --model fast --clip 0 --check-rounding
+```
+
+The probe exposes the FP32 values entering each division in an in-memory copy. It checks that the extra outputs preserve every activation byte, the logits, gate probability and decision. It then recomputes row scales and INT8 codes independently and reports the first difference from archived codes when available.
+
+FastConformer clip 0 can exit nonzero even if the conversions pass. At `encoder.layers.7.feed_forward2.linear2`, a live scaled input of −5.5 rounds to −6. The next FP32 value toward zero rounds to −5, the archived code. The archive lacks the original floating-point input, so this alone cannot identify the cause. The recorded action was angry honking and the live action was glass smashing.
 
 Pass `--test-index 73` to select a held-out recording from `test-cohort.npz`. Repeat the option for more recordings. Results under `build/verification/accord/speech/` report projection cycles and wire traffic only. Re-evaluating the host graph at each boundary is a diagnostic and its runtime is excluded.

@@ -35,6 +35,19 @@ std::vector<T> read_tensor(size_t count) {
     return data;
 }
 
+// Expected inputs are computed independently of both Penzai transports.
+template<typename T>
+void check_quantization(const std::vector<T>& actual, const char* field) {
+    const auto expected = read_tensor<T>(actual.size());
+    for (size_t i = 0; i < actual.size(); ++i) {
+        if (actual[i] != expected[i]) {
+            std::cerr << field << "[" << i << "] expected " << static_cast<int>(expected[i])
+                      << " got " << static_cast<int>(actual[i]) << '\n';
+            std::exit(1);
+        }
+    }
+}
+
 // Decode the same source as the host, separately from the production packer.
 void decode_weights(std::vector<int8_t>& w, std::vector<uint16_t>& sw) {
     const auto raw = read_tensor<uint8_t>(sw.size() * 18);
@@ -159,6 +172,8 @@ int main(int argc, char** argv) {
             auto quantized = quantize_activations_k32(read_tensor<float>(m * k), m, k);
             require(quantized.ok(), "activation quantization failed");
             x = std::move(*quantized);
+            check_quantization(x.sx, "FP16 scale bits");
+            check_quantization(x.q8, "INT8 activation");
         } else if (series) {
             // Different calls, identical rows within each call. Include all-zero input.
             std::ranges::fill(x.q8, static_cast<int8_t>((call + 1) % 4));

@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 
 from .. import OUT, ROOT
+from ..core.quantization import quantize_k32
 from ..core.report import run
 from ..core.trace import projections
 
@@ -25,6 +26,12 @@ def build_host(controls=False):
                            f"-DACCORD_CONTROLS={'ON' if controls else 'OFF'}"])
     run(OUT, "build", ["cmake", "--build", HOST, "--parallel", "3"])
     return HOST
+
+
+def tensor_input(x):
+    """FP32 input followed by the expected FP16 scales and INT8 codes."""
+    scales, codes = quantize_k32(x)
+    return x.astype("<f4", copy=False).tobytes() + scales.astype("<f2", copy=False).tobytes() + codes.tobytes()
 
 
 def paired_calls(exe, mode, args, *, mismatch=False, value=None, tensors=None):

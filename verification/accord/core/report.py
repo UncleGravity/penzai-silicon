@@ -14,7 +14,19 @@ def run(folder, label, args, *, code=0, expect=""):
     return proc
 
 
-def verify(path, tier, steps):
+def revision(root):
+    """Source archives have no verifiable Git identity."""
+    if not (root / ".git").exists():
+        return None
+    try:
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=root)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return dict(commit=head, dirty=bool(dirty))
+
+
+def verify(path, tier, steps, sources):
     """A partial run or a failed check must never leave a passing verdict."""
     path.parent.mkdir(parents=True, exist_ok=True)
     results = dict.fromkeys(steps, "pending")
@@ -23,6 +35,7 @@ def verify(path, tier, steps):
     def save():
         path.write_text(json.dumps(report, indent=2) + "\n")
 
+    report["sources"] = {name: revision(root) for name, root in sources.items()}
     save()
     for name, step in steps.items():
         print(f"Checking {name}…", flush=True)

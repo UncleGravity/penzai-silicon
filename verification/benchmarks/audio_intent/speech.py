@@ -6,6 +6,7 @@ import csv
 import numpy as np
 
 from verification.accord import OUT
+from verification.accord.core.quantization import quantize_rows
 from verification.accord.penzai.capture import build_host, pair
 from verification.accord.shohin.schedule import prepare_schedule, schedule
 from verification.benchmarks.audio_intent.assets import DEFAULT_MODEL_ROOT
@@ -45,7 +46,54 @@ def check_saved(capture, fixtures, i, j, w, x, y, replay):
     return changed
 
 
-def replay(model, clips, capture, *, held_out=False):
+def rounding_probe(path):
+    """Expose both inputs of the division before each INT8 Round in memory."""
+    try:
+        import onnx
+    except ImportError:
+        raise SystemExit("--check-rounding requires the optional onnx package") from None
+    model = onnx.load(path)
+    sources = {out: node for node in model.graph.node for out in node.output}
+    for j in range(44):
+        port = f"a8_{j}"
+        for op in ("Cast", "Clip", "Round", "Div"):
+            node = sources[port]
+            if node.op_type != op:
+                raise ValueError(f"Expected {op} at {port}")
+            port = node.input[0]
+        for name in node.input:
+            model.graph.output.append(onnx.helper.make_tensor_value_info(name, onnx.TensorProto.FLOAT, None))
+    return cpu_session(model.SerializeToString())
+
+
+def check_rounding(probe, feeds, result, outputs, names, archive, clip):
+    # A new observable tensor can change ONNX graph optimization. Only
+    # interpret the probe if all codes and the final decision still agree.
+    taps = [port.name for port in probe.get_outputs()[-2 * len(names):]]
+    observed = probe.run(outputs + taps, feeds)
+    for before, after in zip(result, observed[:len(outputs)], strict=True):
+        np.testing.assert_array_equal(before, after, strict=True, err_msg="Probe changed inference")
+    inputs = observed[len(outputs):]
+    first_change = None
+    for j, name in enumerate(names):
+        x, actual_scale = inputs[2*j:2*j+2]
+        scale, codes = quantize_rows(x)
+        np.testing.assert_array_equal(actual_scale, scale, strict=True, err_msg=f"{name} FP16 row scale")
+        np.testing.assert_array_equal(result[-len(names) + j], codes, strict=True, err_msg=f"{name} INT8 codes")
+        if archive is not None and first_change is None:
+            saved = archive[f"{clip}.a8_{j}"]
+            if np.any(codes != saved):
+                batch, row, col = np.argwhere(codes != saved)[0]
+                idx = (batch, row, col)
+                value = x[idx] / scale[batch, row, 0]
+                first_change = (f"{name} row {row} column {col}, live {value:.9g} → "
+                                f"{codes[idx]}, archived {saved[idx]}")
+    if first_change:
+        print(f"First INT8 difference at {first_change}")
+    print(f"Verified row scales and INT8 rounding for {len(names)} projections")
+
+
+def replay(model, clips, capture, *, held_out=False, rounding=False):
     package = DEFAULT_MODEL_ROOT / f"{model}-native"
     folder = OUT / "speech" / model
     if held_out:
@@ -54,6 +102,7 @@ def replay(model, clips, capture, *, held_out=False):
     folder.mkdir(parents=True, exist_ok=True)
     baseline = IntentModel(package, extras=("host.onnx", archive, "native-ffns.npz"))
     host = cpu_session(package / "host.onnx")
+    probe = rounding_probe(package / "host.onnx") if rounding else None
     intents = [*baseline.intents, "no action"]
     drift = []
     with np.load(package / archive) as fixtures, np.load(package / "native-ffns.npz") as weights:
@@ -80,7 +129,10 @@ def replay(model, clips, capture, *, held_out=False):
                 replays.append(r)
                 changed = None if held_out else check_saved(capture, fixtures, i, j, w, x, y, r)
                 rows.append((name, x.shape[1], *w.shape, changed, r.cycles, r.wire_bytes))
-            result = host.run(outputs + [f"a8_{j}" for j in range(44)], feeds)
+            ports = outputs + [f"a8_{j}" for j in range(44)]
+            result = host.run(ports, feeds)
+            if probe:
+                check_rounding(probe, feeds, result, ports, names, None if held_out else fixtures, i)
             for x, again in zip(observed, result[len(outputs):], strict=True):
                 np.testing.assert_array_equal(x, again)
             for expected, actual in zip(ref, result[:len(outputs)], strict=True):
@@ -109,13 +161,14 @@ def replay(model, clips, capture, *, held_out=False):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model", choices=("fast", "original"), default="original")
+    p.add_argument("--check-rounding", action="store_true", help="verify host row scales and codes (requires onnx)")
     source = p.add_mutually_exclusive_group()
     source.add_argument("--test-index", type=int, action="append", help="repeat to replay held-out examples")
     source.add_argument("--clip", type=int, choices=range(3), action="append", help="default all three fixtures")
     args = p.parse_args()
     prepare_schedule()
     replay(args.model, args.test_index or args.clip or range(3), build_host() / "capture",
-           held_out=bool(args.test_index))
+           held_out=bool(args.test_index), rounding=args.check_rounding)
 
 
 if __name__ == "__main__":

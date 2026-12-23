@@ -1,7 +1,7 @@
 name: Verify Shohin
 on:
   push:
-    branches: [main]
+    branches: [main, research/accord]
   pull_request:
   workflow_dispatch:
 
@@ -22,3 +22,26 @@ jobs:
       - run: nix develop .#core --accept-flake-config --no-update-lock-file --command make test
       - if: github.event_name == 'workflow_dispatch'
         run: nix develop .#core --accept-flake-config --no-update-lock-file --command make stress
+
+  accord:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: penzai-silicon
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: UncleGravity/penzai
+          ref: e2c69d5277315f5af67e4dd30bfda88f1ffe9e41
+          path: penzai
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@v21
+        with:
+          determinate: false
+      - name: Check Penzai against this Shohin revision
+        working-directory: penzai-silicon
+        run: nix develop .#accord --accept-flake-config --no-update-lock-file --command make accord-quick
+      - if: always()
+        run: cat penzai-silicon/build/verification/accord/report.json

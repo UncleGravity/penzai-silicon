@@ -4,17 +4,17 @@ Accord checks that Penzai splits a matrix multiplication into legal jobs for Sho
 
 ## Try it
 
-Keep the [Penzai checkout](../../docs/workspace.md#pair-the-hardware-and-runtime) alongside this repository or set `PENZAI` to its absolute path. Accord requires `projection_tile_k` and a version of `repack_gguf_tensor` that accepts device information. The runtime recorded at tapeout (`dfdad83`) predates this interface.
+Keep the [Penzai checkout](../../docs/workspace.md#pair-the-hardware-and-runtime) alongside this repository or set `PENZAI` to its absolute path. Use the Penzai revision pinned in the [verification workflow](../../.github/workflows/verification.yml) to reproduce CI. The runtime recorded at tapeout predates the required packing interface.
 
 Run from the silicon repository root. No private models or physical board are needed.
 
 | Command | Coverage |
 | --- | --- |
-| `nix develop .#accord --command make accord-quick` | Representative projections on the CPU and RTL, with Lean schedule checks |
+| `nix develop .#accord --command make accord-quick` | Host quantization, CPU and RTL projections, Lean schedule checks |
 | `nix develop .#accord --command make accord` | Lean proofs, hardware assertions, Q2 and Sherry replays, two-layer handoffs and repeated use of packed weights |
 | `nix develop .#accord --command make accord-stress` | Full suite plus 64 seeded projection shapes per schedule, 100 two-layer shapes and deliberate faults that must be caught |
 
-Read `build/verification/accord/report.json` for the scope of the run and the outcome of each phase. Logs, traces and generated files stay in the same build directory.
+Read `build/verification/accord/report.json` for the outcome of each phase, both source commits and whether either checkout had local changes when the checks started. A source without Git metadata is recorded as `null`. Both repositories run the quick check against a pinned revision of the other project. Update the companion revision in the relevant workflow when adopting a new interface.
 
 For performance experiments, [compare tile sizes and encodings](../benchmarks/tiling/README.md) with synthetic inputs. With private model files, [compare speech models](../benchmarks/audio_intent/accord.md), [replay a decision](../benchmarks/audio_intent/accord.md#check-a-speech-decision) or [measure Bonsai projections](../benchmarks/bonsai/README.md).
 
@@ -28,6 +28,19 @@ The [runner](check.py) brings together four parts.
 | [shohin](shohin/) | The chip’s command rules, memory map, scheduling checks and hardware proof harnesses |
 | [penzai](penzai/) | C++ capture of the tiler's commands, payloads, destinations and results |
 | [tests](tests/) | Projection cases and deliberate errors that exercise the checker |
+
+## Where rounding happens
+
+Two programs can agree on every matrix product while sharing the same incorrect input. Accord [calculates the expected bytes](core/quantization.py) separately.
+
+| Input | Scale | How a half step becomes INT8 |
+| --- | --- | --- |
+| Penzai FP32 activations | One FP16 scale per 32 values. Zero clears the block. | Ties away from zero, so −6.5 becomes −7 |
+| Speech host graph | One FP16 scale per row, at least 2⁻²⁴ | Ties to even, so −6.5 becomes −6 |
+
+Both divide the peak magnitude by 127 in FP32, store the scale with ties to even, then divide by the stored scale and clamp the codes to ±127. Shohin’s conversion between resident layers uses a separate [hardware rule](shohin/Requant.lean).
+
+The [public test](tests/numerics.py) exercises both conventions, rejects changed input bytes and checks the resulting schedules. It uses synthetic speech inputs. The [optional speech probe](../benchmarks/audio_intent/accord.md#check-a-speech-decision) checks the ONNX graph itself. These are numerical comparisons on the supplied inputs.
 
 ## Inspect a projection
 

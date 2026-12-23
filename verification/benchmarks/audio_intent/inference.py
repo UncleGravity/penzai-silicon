@@ -38,7 +38,7 @@ def read_wav(path: Path) -> np.ndarray:
     return np.ascontiguousarray(mono[None, :MAX_SAMPLES], dtype=np.float32)
 
 
-def cpu_session(path: Path, threads: int = 1):
+def cpu_session(path: Path | bytes, threads: int = 1):
     """Keep audio preprocessing and classifier arithmetic consistent across runners."""
     if threads < 1:
         raise ValueError("Use at least one ONNX Runtime thread")
@@ -47,7 +47,7 @@ def cpu_session(path: Path, threads: int = 1):
     options.inter_op_num_threads = 1
     options.log_severity_level = 3
     options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-    return ort.InferenceSession(str(path), options, providers=["CPUExecutionProvider"])
+    return ort.InferenceSession(path if isinstance(path, bytes) else str(path), options, providers=["CPUExecutionProvider"])
 
 
 class IntentModel:

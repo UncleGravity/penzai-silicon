@@ -11,7 +11,7 @@ From the silicon repository root, run
 nix develop .#accord --command python3 -m verification.benchmarks.bonsai.replay
 ```
 
-[The replay](replay.py) uses all seven projections in block 3 at 1, 8 and 16 positions. Each projection packs its weights once using device INFO, quantizes the recorded FP32 input rows, and runs on both transports. Each output word must match the fixed K128 CPU schedule. Lean checks the recorded commands and destinations. The three sizes share a client. Both schedules use the same activation quantizer, so this comparison isolates changes in tiling.
+[The replay](replay.py) uses all seven projections in block 3 at 1, 8 and 16 positions. Each projection packs its weights once using device INFO, quantizes the recorded FP32 input rows, and runs on both transports. Each output word must match the fixed K128 CPU schedule. Lean checks the recorded commands and destinations. The three sizes share a client. Before the CPU and RTL runs, Accord compares every FP16 scale and INT8 activation against an independent [NumPy reference](../../accord/core/quantization.py).
 
 `build/verification/accord/bonsai/results.csv` lists cycles and bytes in each direction per projection and position count. The printed totals cover the seven projections at each length, excluding attention and other host operations. Recorded inputs let us test each projection independently without propagating one layer’s numerical differences to the next.
 

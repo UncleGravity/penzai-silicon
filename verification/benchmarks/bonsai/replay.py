@@ -4,8 +4,10 @@ import csv
 import os
 from pathlib import Path
 
+import numpy as np
+
 from verification.accord import OUT, ROOT
-from verification.accord.penzai.capture import PENZAI, build_host, paired_calls
+from verification.accord.penzai.capture import PENZAI, build_host, paired_calls, tensor_input
 from verification.accord.shohin.schedule import prepare_schedule, schedule
 from verification.benchmarks.validate_fp32_models import index_gguf
 
@@ -32,7 +34,9 @@ def main():
                 raise SystemExit(f"Expected Q2_0 weights for {name}")
             source.seek(offset + start)
             data = source.read(n * (k // 64) * 18)
-            data += b"".join((reference / f"m{m}" / name / "input.f32le").read_bytes() for m in LENGTHS)
+            for m in LENGTHS:
+                x = np.fromfile(reference / f"m{m}" / name / "input.f32le", dtype="<f4").reshape(m, k)
+                data += tensor_input(x)
             calls = paired_calls(capture, "seq", ("tensor", n, k, *LENGTHS), tensors=data)
             print(schedule(f"bonsai/{name}", "".join(r.trace for r in calls)), flush=True)
             for m, r in zip(LENGTHS, calls, strict=True):
