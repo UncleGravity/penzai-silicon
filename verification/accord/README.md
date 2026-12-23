@@ -1,6 +1,6 @@
 # Accord · Checking inference on Shohin
 
-Accord checks that Penzai splits a matrix multiplication into legal jobs for Shohin and puts each result back in the right place. It compares payloads and outputs on the CPU and simulated hardware, then uses Lean to check the schedule.
+Accord checks how Penzai runs inference on Shohin. It follows each matrix multiplication down to individual chip commands and checks how the host combines the results into a Conformer feed-forward block.
 
 ## Try it
 
@@ -10,7 +10,7 @@ Run from the silicon repository root. No private models or physical board are ne
 
 | Command | Coverage |
 | --- | --- |
-| `nix develop .#accord --command make accord-quick` | Host quantization, CPU and RTL projections, Lean schedule checks |
+| `nix develop .#accord --command make accord-quick` | Host quantization, CPU and RTL projections, Lean schedules and a residual feed-forward block with eight fault tests |
 | `nix develop .#accord --command make accord` | Lean proofs, hardware assertions, Q2 and Sherry replays, two-layer handoffs and repeated use of packed weights |
 | `nix develop .#accord --command make accord-stress` | Full suite plus 64 seeded projection shapes per schedule, 100 two-layer shapes and deliberate faults that must be caught |
 
@@ -24,10 +24,27 @@ The [runner](check.py) brings together four parts.
 
 | Directory | Responsibility |
 | --- | --- |
-| [core](core/) | Coverage and accumulation proofs, AIGER reader, trace handling and reports |
+| [core](core/) | Graph and projection proofs, tensor lifetimes, AIGER reader, traces and reports |
 | [shohin](shohin/) | The chip’s command rules, memory map, scheduling checks and hardware proof harnesses |
 | [penzai](penzai/) | C++ capture of the tiler's commands, payloads, destinations and results |
 | [tests](tests/) | Projection cases and deliberate errors that exercise the checker |
+
+## Check a feed-forward block
+
+The [public test](tests/conformer.py) uses three rows and the speech encoder’s real widths. To use trained weights and recordings, [run speech replay with `--graph`](../benchmarks/audio_intent/accord.md#check-a-feed-forward-block).
+
+```text
+input (176) ───────────────────────────────────────────────────────────┐
+   └─ LayerNorm → linear (704) → SiLU → linear (176) → multiply by ½ → add
+```
+
+Each linear layer quantizes rows, calls Shohin for the integer dot products, then applies row scales, column scales and bias on the host. The [contract](penzai/conformer.py) specifies the graph separately from the operations recorded during replay. The two plans use dedicated buffers or reuse storage after the last read. The latter also loads an independent bias while the projection is pending.
+
+- [Python](core/graph.py) checks byte ranges, live values and completion. Replay writes the captured tensors to a host workspace and checks the bytes consumed at each read. These are proposed layouts. The size excludes runtime internals, kernel scratch and device memory.
+- [Lean](core/Graph.lean) checks that each slot operation resolves to a reference expression and the final slot holds the requested result. `Graph.sound` proves this preserves the result for any pure operators satisfying the graph equations. It relies on the adapter for the operator labels and the connection to the separately checked projection traces. Floating-point primitives are tested on concrete inputs.
+- The fault tests try an early read, partial destruction of the residual, an overwrite during a projection, an out-of-range write, a stale scale, a skipped bias, the wrong residual and the wrong quantization granularity. The public block’s first bias is zero, so skipping it would pass an output comparison.
+
+Open `build/verification/accord/graph/reuse.graph` after the quick check. `NODE` records describe the logical values. `STEP` records use byte offsets. Comments name the operands and mark waits checked by Python. The corresponding device commands are in `conformer.trace`.
 
 ## Where rounding happens
 

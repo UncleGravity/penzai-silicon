@@ -64,10 +64,12 @@ void decode_weights(std::vector<int8_t>& w, std::vector<uint16_t>& sw) {
 }  // namespace
 
 int main(int argc, char** argv) {
-    require(argc >= 4, "capture seq|overlap cpu|rtl {M N K tileK [sparse|sherry|sherry32] | unit|rounded [swap] | series|tensor|raw N K M...}");
+    require(argc >= 4, "capture seq|overlap cpu|rtl {M N K tileK [sparse|sherry|sherry32] | unit|rounded [swap] | series|tensor|raw N K M... | raw-out N K M}");
     const std::string_view mode = argv[1], backend = argv[2], fixture = argv[3];
     const bool overlap = mode == "overlap", tensor = fixture == "tensor";
-    const bool raw = fixture == "raw";
+    const bool raw_out = fixture == "raw-out";
+    require(!raw_out || argc == 7, "raw-out expects one projection");
+    const bool raw = fixture == "raw" || raw_out;
     const bool series = fixture == "series" || tensor || raw;
     const bool probe = fixture == "unit" || fixture == "rounded";
     require((mode == "seq" || overlap) && (backend == "cpu" || backend == "rtl"), "unknown mode");
@@ -200,7 +202,14 @@ int main(int argc, char** argv) {
         if (raw) {
             const auto expected = read_tensor<int32_t>(m * n);
             for (size_t i = 0; i < out.size(); ++i)
-                require(out[i] == static_cast<float>(expected[i]), "INT32 projection mismatch");
+                require(static_cast<double>(out[i]) == expected[i], "INT32 projection mismatch");
+            if (raw_out) {
+                // Unit scales and ternary weights give exactly representable integers.
+                // Append the device result to the trace, never the supplied reference.
+                const std::vector<int32_t> sums(out.begin(), out.end());
+                require(std::fwrite(sums.data(), sizeof(int32_t), sums.size(), stdout) == sums.size(),
+                        "short result write");
+            }
             continue;
         }
         if (tensor) {

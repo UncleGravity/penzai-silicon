@@ -28,7 +28,7 @@ nix develop .#accord --command build/ml/audio-intent/.venv/bin/python -m verific
 nix develop .#accord --command build/ml/audio-intent/.venv/bin/python -m verification.benchmarks.audio_intent.speech --model fast --clip 0
 ```
 
-For each saved waveform, the host graph produces an INT8 activation at each of 44 projections. With ternary weights and unit scales the dot products are exact integers in Shohin’s FP32 range. Penzai’s CPU model and Verilated endpoint must both match every NumPy INT32 sum before that tensor is fed back. The host applies scales, biases and nonlinearities. These trained weights use Q2. The replay verifies all activations again after the last projection and compares logits, gate probability and decision to the full ONNX graph.
+For each saved waveform, the host graph produces an INT8 activation at each of 44 projections. With ternary weights and unit scales the dot products are exact integers in Shohin’s FP32 range. Penzai’s CPU model and Verilated endpoint must both match every NumPy INT32 sum. The next layer consumes the simulated chip’s readback. The host applies scales, biases and nonlinearities. These trained weights use Q2. The replay verifies all activations again after the last projection and compares logits, probabilities, embedding, gate probability and decision to the full ONNX graph.
 
 On the three training fixtures, replay also checks the archived INT8 activations against the archived INT32 sums. Changed inputs run separately, so saved answers cannot influence the live decision. The trace and cost must match between archived and live inputs and across all 22 repeated pairs. The CSV identifies the first layer where bytes differ. A changed final action against the archive exits nonzero even when both live paths agree.
 
@@ -44,3 +44,16 @@ The probe exposes the FP32 values entering each division in an in-memory copy. I
 FastConformer clip 0 can exit nonzero even if the conversions pass. At `encoder.layers.7.feed_forward2.linear2`, a live scaled input of −5.5 rounds to −6. The next FP32 value toward zero rounds to −5, the archived code. The archive lacks the original floating-point input, so this alone cannot identify the cause. The recorded action was angry honking and the live action was glass smashing.
 
 Pass `--test-index 73` to select a held-out recording from `test-cohort.npz`. Repeat the option for more recordings. Results under `build/verification/accord/speech/` report projection cycles and wire traffic only. Re-evaluating the host graph at each boundary is a diagnostic and its runtime is excluded.
+
+## Check a feed-forward block
+
+Use `--graph` to check both residual feed-forward blocks in each of the 11 encoder layers. From the silicon repository in `nix develop .#accord`, run
+
+```sh
+UV_PROJECT_ENVIRONMENT="$PWD/build/ml/audio-intent/.venv" uv run --project verification/benchmarks/audio_intent --frozen --with onnx==1.23.2 \
+  python -m verification.benchmarks.audio_intent.speech --model original --clip 0 --graph
+```
+
+The [probe](ffn.py) recognizes the full and split opset 18 exports in the pinned packages. It follows the residual back to the original input, checks the operations and parameters, and exposes intermediate tensors in memory. All original outputs must stay unchanged. For LayerNorm and SiLU, it compares both ONNX executions. The replay independently recomputes row quantization, dot products, scaling, bias and the half-weighted residual.
+
+Each clip checks [two host layouts](../../accord/README.md#check-a-feed-forward-block) per block and tries eight incorrect plans on the first block. Inspect `speech/<model>/clip-<index>/` under the Accord build directory. The reported workspace includes the block's weights and activations. It is independent of the chip's 16 KiB scratchpad. The final decision check against the archive stays strict.

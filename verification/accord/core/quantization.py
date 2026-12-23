@@ -24,7 +24,15 @@ def quantize_k32(x):
     return scale[..., 0], codes.reshape(x.shape)
 
 
-def quantize_rows(x):
+def row_scale(x):
     """The speech exports floor each row scale at 2^-24 and use ties to even."""
-    scale = np.maximum(peak_scale(x).astype(np.float32), np.float32(2**-24))
-    return scale, np.clip(np.rint(x / scale), -127, 127).astype(np.int8)
+    return np.maximum(peak_scale(x).astype(np.float32), np.float32(2**-24))
+
+
+def row_codes(x, scale):
+    return np.clip(np.rint(x / scale), -127, 127).astype(np.int8)
+
+
+def quantize_rows(x):
+    scale = row_scale(x)
+    return scale, row_codes(x, scale)
