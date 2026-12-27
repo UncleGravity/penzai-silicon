@@ -15,7 +15,7 @@ import subprocess
 import os
 
 ROOT = Path(__file__).resolve().parents[3]
-MODELS = Path(os.environ.get("PENZAI_MODELS", ROOT.parent / "penzai/models"))
+MODELS = Path(os.environ.get("SHOHIN_MODELS", ROOT / "artifacts/models"))
 
 from verification.reference import fp32_matmul as m
 from verification.sim.test_fp32_endpoint import WireScript, build_sim, verify_output

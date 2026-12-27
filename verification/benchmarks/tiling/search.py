@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Compare Q2 and Sherry tile depths on Penzai and Shohin's Verilated endpoint."""
+"""Compare Q2 and Sherry tile depths on the runtime and Shohin's Verilated endpoint."""
 import argparse
 import csv
 from typing import NamedTuple
 
 from verification.accord import OUT
 from verification.accord.core.report import run
-from verification.accord.penzai.capture import build_host, pair
+from verification.accord.host.capture import build_host, pair
 from verification.accord.shohin.schedule import prepare_schedule, schedule_command
 
 

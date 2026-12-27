@@ -73,9 +73,13 @@
         in
         {
           core = pkgs.mkShell {
+            shellHook = ''
+              export PATH="$PWD/cli:$PATH"
+            '';
             packages = with pkgs; [
               gnumake
               cmake
+              uv
               iverilog
               verilator
               yosys
@@ -87,7 +91,7 @@
 
           accord = pkgs.mkShell {
             inputsFrom = [ self.devShells.${system}.core ];
-            packages = [ pkgs.lean4 pkgs.uv ];
+            packages = [ pkgs.lean4 ];
           };
 
           memory-link = pkgs.mkShell {

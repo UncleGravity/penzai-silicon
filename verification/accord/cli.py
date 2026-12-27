@@ -14,7 +14,7 @@ from .core.trace import difference
 class Run:
     def __init__(self, folder):
         self.meta = json.loads((folder / "manifest.json").read_text())
-        self.bench = self.meta["schema"] == "penzai.bench.v1"
+        self.bench = self.meta["schema"] in ("shohin.bench.v1", "penzai.bench.v1")
         if self.bench:
             m = self.meta
             n = m["m"] * m["n"] if m["kernel"] == "matmul" else m["frames"] * m["width"]
@@ -26,14 +26,20 @@ class Run:
             return
         self.calls = self.meta["projections"]
         self.backend = self.meta["backend"]
-        if (self.meta["schema"] != "penzai.run.v1" or
-                self.backend not in ("cpu", "cpu-ref", "asic-sim", "asic") or
-                (self.backend == "cpu") != (len(self.calls) == 0)):
+        # Preserve pre-split recordings without propagating old backend names.
+        if self.meta["schema"] == "penzai.run.v1":
+            self.backend = {"cpu": "onnx", "cpu-ref": "ref", "asic-sim": "rtl", "asic": "chip"}[self.backend]
+        if (self.meta["schema"] not in ("shohin.run.v1", "penzai.run.v1") or
+                self.backend not in ("onnx", "ref", "rtl", "chip") or
+                (self.backend == "onnx") != (len(self.calls) == 0)):
             raise ValueError(f"{folder}: unsupported capture or missing projections")
         with np.load(folder / "tensors.npz", allow_pickle=False) as data:
             self.tensors = dict(data)
         keys = [f"{key}{i}" for i in range(len(self.calls)) for key in ("x", "y", "tx", "rx")]
-        required = {"waveform", "action", "probs", "gate_probability", *keys}
+        required = {"action", "probs", "gate_probability", *keys}
+        has_input = self.meta["input"] is not None
+        if has_input != (self.meta["input_sha256"] is not None) or has_input != ("waveform" in self.tensors):
+            raise ValueError(f"{folder}: inconsistent input evidence")
         if missing := required - self.tensors.keys():
             raise ValueError(f"{folder}: missing tensors {sorted(missing)}")
         self.outputs = self.tensors.keys() - {"waveform", *keys}
@@ -53,8 +59,9 @@ def diff(a, b):
     for key in ("model_sha256", "input_sha256"):
         if a.meta[key] != b.meta[key]:
             yield f"{key}: captures refer to different sources"
-    if delta := difference("waveform", a.tensors["waveform"], b.tensors["waveform"]):
-        yield delta
+    if "waveform" in a.tensors and "waveform" in b.tensors:
+        if delta := difference("waveform", a.tensors["waveform"], b.tensors["waveform"]):
+            yield delta
     if a.calls and b.calls:
         if len(a.calls) != len(b.calls):
             yield "different projection counts"
@@ -92,10 +99,10 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "check":
-            from .penzai.offline import verify
+            from .host.offline import verify
             run = Run(args.run)
             if run.bench:
-                raise ValueError("Kernel captures have no model or input evidence. Use accord diff or capture penzai run")
+                raise ValueError("Kernel captures have no model or input evidence. Use accord diff or capture shohin run")
             report = verify(run, args.model, args.input, args.rtl)
             text = f"Passed ({report['backend']}, {report['projections']} projections) · " + ", ".join(report["checks"])
         else:

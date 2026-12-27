@@ -20,7 +20,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-MODELS = Path(os.environ.get("PENZAI_MODELS", ROOT.parent / "penzai/models"))
+MODELS = Path(os.environ.get("SHOHIN_MODELS", ROOT / "artifacts/models"))
 
 from verification.reference import bonsai_scale, fp32_matmul as m
 

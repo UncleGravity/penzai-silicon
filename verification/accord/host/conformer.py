@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A pre-normalized Conformer FFN with two raw ternary Penzai calls."""
+"""A pre-normalized Conformer FFN with two raw ternary Shohin calls."""
 import numpy as np
 
 from ..core.graph import Node, Step, certificate, place

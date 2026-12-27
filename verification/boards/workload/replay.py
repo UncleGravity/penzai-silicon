@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Replay Penzai asic-sim captures on Shohin RTL and count activity on the P4 bus."""
+"""Replay runtime captures on Shohin RTL and count activity on the P4 bus."""
 
 import argparse
 import csv
@@ -86,7 +86,7 @@ def stress():
 
 def capture(path):
     run = Run(path)
-    require(not run.bench and run.backend == "asic-sim", "expected penzai run --backend asic-sim")
+    require(not run.bench and run.backend == "rtl", "expected shohin run --backend rtl")
     calls = []
     for i, call in enumerate(run.calls):
         tx, rx = (run.tensors[f"{d}{i}"] for d in ("tx", "rx"))

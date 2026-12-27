@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Independent V3 capture fixtures. No Penzai build or private inputs required."""
+"""Independent V3 capture fixtures. No the runtime build or private inputs required."""
 import unittest
 from struct import pack
 from types import SimpleNamespace

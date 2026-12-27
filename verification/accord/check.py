@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Check projections and Conformer execution plans with the paired Penzai runtime and Shohin RTL."""
+"""Check projections and Conformer execution plans with the local runtime and Shohin RTL."""
 import argparse
 from functools import partial
 
 from . import OUT, ROOT
 from .core.report import verify
-from .penzai.capture import HOST, PENZAI, build_host
+from .host.capture import HOST, build_host
 from .shohin import bridge, schedule
 from .tests import conformer, controls, numerics, projections
 
@@ -34,7 +34,7 @@ def main():
         steps["chains"] = partial(projections.chains, HOST / "chain", args.controls)
         steps["projections"] = partial(projections.replay, args.controls)
     name = "quick" if args.quick else "stress" if args.controls else "standard"
-    verify(OUT / "report.json", name, steps, {"penzai-silicon": ROOT, "penzai": PENZAI})
+    verify(OUT / "report.json", name, steps, {"shohin": ROOT})
     print(f"Checks passed. Logs and traces in {OUT}")
 
 

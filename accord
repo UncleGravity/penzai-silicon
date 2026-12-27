@@ -1,7 +1,0 @@
-#!/bin/sh
-set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-export PYTHONPATH="$root${PYTHONPATH:+:$PYTHONPATH}"
-export UV_PROJECT_ENVIRONMENT="${UV_PROJECT_ENVIRONMENT:-$root/build/ml/audio-intent/.venv}"
-exec uv run --locked --project "$root/verification/benchmarks/audio_intent" --with onnx==1.23.2 \
-    python -m verification.accord.cli "$@"

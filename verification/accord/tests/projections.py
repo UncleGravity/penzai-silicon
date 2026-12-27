@@ -6,7 +6,7 @@ import subprocess
 
 from .. import OUT
 from ..core.report import run
-from ..penzai.capture import HOST, pair, paired_calls
+from ..host.capture import HOST, pair, paired_calls
 from ..shohin.schedule import LEAN, schedule
 from . import controls
 

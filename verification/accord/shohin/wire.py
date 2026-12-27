@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Check captured V3 streams against a unit-scale Q2 projection, without Penzai."""
+"""Check captured V3 streams against a unit-scale Q2 projection, without the runtime."""
 from io import BytesIO
 from struct import unpack
 
@@ -34,7 +34,7 @@ def frame(stream, size):
 
 
 def jobs(m, n, k, depth):
-    """Label RUNs in Penzai's two-panel wait-first order, including reverse sweeps."""
+    """Label RUNs in the runtime's two-panel wait-first order, including reverse sweeps."""
     rows = range(0, m, min(16, 2048 // min(k, depth)))
     cols = range(0, n, 64)
     if k <= depth and len(rows) > 1:

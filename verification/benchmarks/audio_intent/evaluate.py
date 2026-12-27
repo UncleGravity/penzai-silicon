@@ -10,7 +10,7 @@ import numpy as np
 import onnxruntime as ort
 
 from verification.accord import OUT
-from verification.accord.penzai.capture import build_host
+from verification.accord.host.capture import build_host
 from verification.accord.shohin.schedule import prepare_schedule, schedule
 from verification.benchmarks.audio_intent import cli, speech
 from verification.benchmarks.audio_intent.assets import DEFAULT_MODEL_ROOT, PACKAGE_SHA256
@@ -138,7 +138,7 @@ def main():
     parser.add_argument("--test", action="store_true", help="use the frozen synthetic test set instead of development")
     parser.add_argument("--kr260", action="store_true", help="include saved KR260 CPU decisions (requires --test)")
     parser.add_argument("--check-threads", type=int, help="compare decisions with this many CPU threads")
-    parser.add_argument("--rtl", action="store_true", help="measure representative FFN costs with Penzai and RTL")
+    parser.add_argument("--rtl", action="store_true", help="measure representative FFN costs with the runtime and RTL")
     args = parser.parse_args()
     if args.kr260 and not args.test:
         parser.error("--kr260 requires --test")

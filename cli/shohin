@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cmd=${1:-}
+if [ "$cmd" = --json ]; then cmd=${2:-}; fi
+case "$cmd" in
+    run|eval|inspect) exec uv run --locked --project "$root" python -P -m shohin "$@" ;;
+esac
+# Benchmarks and bring-up work on the KR260 with only the standard library.
+export PYTHONSAFEPATH=1
+export PYTHONPATH="$root/runtime/python${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -B -m shohin "$@"

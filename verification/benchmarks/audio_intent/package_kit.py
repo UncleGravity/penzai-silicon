@@ -12,8 +12,8 @@ ROOT = HERE.parents[2]
 
 
 def main():
-    files = {ROOT / "audio-intent", ROOT / "LICENSE", HERE / "README.md", HERE / "pyproject.toml",
-             HERE / "uv.lock", HERE / "cli.py", HERE / "assets.py", HERE / "inference.py", HERE / "package_kit.py",
+    files = {ROOT / "LICENSE", HERE / "README.md", ROOT / "pyproject.toml",
+             ROOT / "uv.lock", HERE / "__main__.py", HERE / "assets.py", HERE / "inference.py", HERE / "package_kit.py",
              HERE / "data/README.md", HERE / "lean.py", ROOT / "verification/unit/test_audio_lean.py"}
     for name in ("teacher", "original-native"):
         verify_package(DEFAULT_MODEL_ROOT, name)
@@ -22,16 +22,17 @@ def main():
         files.add(manifest)
         with manifest.open(encoding="utf-8", newline="") as stream:
             for row in csv.DictReader(stream):
-                wav = (manifest.parent / row["wav"]).resolve()
-                wav.relative_to(ROOT / "artifacts/ml/datasets/fish-intent/audio")
+                audio = ROOT / "artifacts/ml/datasets/fish-intent/audio"
+                wav = audio / (manifest.parent / row["wav"]).resolve().relative_to(audio.resolve())
                 files.add(wav)
     output = ROOT / "build/ml/audio-intent/hackathon-kit.tar.gz"
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as temp:
         staged = Path(temp) / output.name
         guide = Path(temp) / "README.md"
-        guide.write_text("# Audio intent quickstart\n\nInstall uv and run `./audio-intent compare --smoke`, "
-                         "then `./audio-intent compare`.\n\n"
+        guide.write_text("# Audio intent quickstart\n\nInstall uv and run "
+                         "`uv sync --locked --no-install-project`, then "
+                         "`.venv/bin/python -m verification.benchmarks.audio_intent compare --smoke`.\n\n"
                          "[Full guide](verification/benchmarks/audio_intent/README.md)\n", encoding="utf-8")
         with tarfile.open(staged, mode="w:gz", compresslevel=3) as archive:
             archive.add(guide, arcname="README.md")

@@ -1,30 +1,30 @@
 # Accord · Checking inference on Shohin
 
-Accord checks how Penzai runs inference on Shohin. It follows each matrix multiplication down to individual chip commands and checks how the host combines the results into a Conformer feed-forward block.
+Accord checks how the runtime executes a model on Shohin. It follows each matrix multiplication down to individual chip commands and checks how the host combines the results into a Conformer feed-forward block.
 
 ## Check a recorded decision
 
-First [build the Penzai helpers with Verilator](../../docs/workspace.md#pair-the-hardware-and-runtime). From the silicon repository root, use `uv` to generate a small tone classifier and record the same inference on the CPU and simulated chip. No private model or board is required.
+Run these commands from the repository root. The example generates its own model and three audio clips.
 
 ```sh
-uv run ../penzai/examples/tone.py build/tone
-../penzai/penzai run build/tone build/tone/high.wav --backend cpu-ref --capture build/high-ref
-../penzai/penzai run build/tone build/tone/high.wav --backend asic-sim --capture build/high-rtl
-./accord check build/high-ref
-./accord diff build/high-ref build/high-rtl
-nix develop .#accord --command ./accord check build/high-rtl --rtl
+nix develop .#accord
+make runtime
+uv run --locked --extra export examples/tone.py build/tone
+shohin run build/tone build/tone/high.wav --backend ref --capture build/high-ref
+shohin run build/tone build/tone/high.wav --backend rtl --capture build/high-rtl
+accord check build/high-ref
+accord diff build/high-ref build/high-rtl
+accord check build/high-rtl --rtl
 ```
 
-- `check RUN` reopens the model and WAV recorded in `manifest.json`. Use `--model DIR` and `--input WAV` if you moved them. Their hashes must match. Captures contain audio and weights. Keep them private and check only trusted packages.
+- `check RUN` reopens the model and any input WAV recorded in `manifest.json`. Use `--model DIR` and `--input WAV` if you moved them. Their hashes must match. Captures contain audio and weights. Keep them private and check only trusted packages.
 - CPU checks cover preprocessing, full graph outputs and the decision. Split runs also check each actual matrix operand against the full ONNX graph, reconstruct row rounding and integer sums, and check the recorded V3 frames in `tensors.npz` against the wait-first Q2 schedule. Labels come from the expected tile order and matching bytes. Identical bytes cannot reveal a source swap. Internal host buffer lifetimes are outside this recording.
-- The report lists each completed check. If Lean is on PATH, it also checks the decoded schedule. `--rtl` rebuilds the Penzai observer and replays captured projections on simulated Shohin. Use the Nix shell for both checks.
+- The report lists each completed check. If Lean is on PATH, it also checks the decoded schedule. `--rtl` rebuilds the host observer and replays captured projections on simulated Shohin. Use the Nix shell for both checks.
 - `diff A B` compares common checkpoints without rerunning either model. It stops at the first difference. `--all` shows one difference per changed tensor. For kernel benchmarks it compares command bytes and FP32 output bits, excluding return telemetry. Kernel captures lack a reference model, so only `diff` accepts them.
 
 Both commands support `--json` and return a nonzero exit code for a mismatch or incomplete evidence.
 
 ## Try it
-
-Keep the [Penzai checkout](../../docs/workspace.md#pair-the-hardware-and-runtime) alongside this repository or set `PENZAI` to its absolute path. Use the Penzai revision pinned in the [verification workflow](../../.github/workflows/verification.yml) to reproduce CI. The runtime recorded at tapeout predates the required packing interface.
 
 Run from the silicon repository root. No private models or physical board are needed.
 
@@ -34,7 +34,7 @@ Run from the silicon repository root. No private models or physical board are ne
 | `nix develop .#accord --command make accord` | Lean proofs, hardware assertions, Q2 and Sherry replays, two-layer handoffs and repeated use of packed weights |
 | `nix develop .#accord --command make accord-stress` | Full suite plus 64 seeded projection shapes per schedule, 100 two-layer shapes and deliberate faults that must be caught |
 
-Read `build/verification/accord/report.json` for the outcome of each phase, both source commits and whether either checkout had local changes when the checks started. A source without Git metadata is recorded as `null`. Both repositories run the quick check against a pinned revision of the other project. Update the companion revision in the relevant workflow when adopting a new interface.
+Read `build/verification/accord/report.json` for the outcome of each phase, the source revision and whether the checkout had local changes. Git metadata is optional.
 
 For performance experiments, [compare tile sizes and encodings](../benchmarks/tiling/README.md) with synthetic inputs. With private model files, [compare speech models](../benchmarks/audio_intent/accord.md), [replay a decision](../benchmarks/audio_intent/accord.md#check-a-speech-decision) or [measure Bonsai projections](../benchmarks/bonsai/README.md).
 
@@ -46,7 +46,7 @@ The [runner](check.py) brings together four parts.
 | --- | --- |
 | [core](core/) | Graph and projection proofs, tensor lifetimes, AIGER reader, traces and reports |
 | [shohin](shohin/) | The chip’s command rules, memory map, scheduling checks and hardware proof harnesses |
-| [penzai](penzai/) | C++ capture of the tiler's commands, payloads, destinations and results |
+| [host](host/) | C++ capture of the tiler's commands, payloads, destinations and results |
 | [tests](tests/) | Projection cases and deliberate errors that exercise the checker |
 
 ## Check a feed-forward block
@@ -58,7 +58,7 @@ input (176) ──────────────────────�
    └─ LayerNorm → linear (704) → SiLU → linear (176) → multiply by ½ → add
 ```
 
-Each linear layer quantizes rows, calls Shohin for the integer dot products, then applies row scales, column scales and bias on the host. The [contract](penzai/conformer.py) specifies the graph separately from the operations recorded during replay. The two plans use dedicated buffers or reuse storage after the last read. The latter also loads an independent bias while the projection is pending.
+Each linear layer quantizes rows, calls Shohin for the integer dot products, then applies row scales, column scales and bias on the host. The [contract](host/conformer.py) specifies the graph separately from the operations recorded during replay. The two plans use dedicated buffers or reuse storage after the last read. The latter also loads an independent bias while the projection is pending.
 
 - [Python](core/graph.py) checks byte ranges, live values and completion. Replay writes the captured tensors to a host workspace and checks the bytes consumed at each read. These are proposed layouts. The size excludes runtime internals, kernel scratch and device memory.
 - [Lean](core/Graph.lean) checks that each slot operation resolves to a reference expression and the final slot holds the requested result. `Graph.sound` proves this preserves the result for any pure operators satisfying the graph equations. It relies on the adapter for the operator labels and the connection to the separately checked projection traces. Floating-point primitives are tested on concrete inputs.
@@ -72,7 +72,7 @@ Two programs can agree on every matrix product while sharing the same incorrect 
 
 | Input | Scale | How a half step becomes INT8 |
 | --- | --- | --- |
-| Penzai FP32 activations | One FP16 scale per 32 values. Zero clears the block. | Ties away from zero, so −6.5 becomes −7 |
+| Host FP32 activations | One FP16 scale per 32 values. Zero clears the block. | Ties away from zero, so −6.5 becomes −7 |
 | Speech host graph | One FP16 scale per row, at least 2⁻²⁴ | Ties to even, so −6.5 becomes −6 |
 
 Both divide the peak magnitude by 127 in FP32, store the scale with ties to even, then divide by the stored scale and clamp the codes to ±127. Shohin’s conversion between resident layers uses a separate [hardware rule](shohin/Requant.lean).
@@ -81,7 +81,7 @@ The [public test](tests/numerics.py) exercises both conventions, rejects changed
 
 ## Inspect a projection
 
-Penzai splits a large matrix multiplication into jobs that fit Shohin’s 16 KiB scratchpad. Each job covers a rectangle of outputs and a slice of the inner dimension, K. The first slice sets `FIRST` to start from zero. Later slices reload the partial sums from SRAM. The host can read the rectangle once every group of 32 products has contributed in order.
+The runtime splits a large matrix multiplication into jobs that fit Shohin’s 16 KiB scratchpad. Each job covers a rectangle of outputs and a slice of the inner dimension, K. The first slice sets `FIRST` to start from zero. Later slices reload the partial sums from SRAM. The host can read the rectangle once every group of 32 products has contributed in order.
 
 After `make accord`, enter `nix develop .#accord` to compare two tile sizes for the same 9 × 67 × 320 projection. Each capture must succeed before checking its trace.
 
@@ -117,7 +117,7 @@ A tiler can send the correct commands and still copy columns 0–63 into 64–12
 line 9 (READ 12288 256 0 64): host destination (0,64), expected (0,0)
 ```
 
-[Capture](penzai/trace.hpp) first runs a CPU-only copy of the tiler with labels on each weight tile, each 32-bit activation word and each output word. This catches a repeated row even on silence. Reading the finished matrix reveals the destination of every word, including row strides. A second run uses unaltered data. The command sequences must match, every operand and scale must match its independently constructed wire image at use, and every returned word must match the corresponding host value. Only the second run contributes to the reported cycles and bytes. This assumes indexing is independent of the data values. Scale values are unchanged in the labelled run. Lean checks that enough scale bytes are resident. Capture checks the actual required prefix before each job.
+[Capture](host/trace.hpp) first runs a CPU-only copy of the tiler with labels on each weight tile, each 32-bit activation word and each output word. This catches a repeated row even on silence. Reading the finished matrix reveals the destination of every word, including row strides. A second run uses unaltered data. The command sequences must match, every operand and scale must match its independently constructed wire image at use, and every returned word must match the corresponding host value. Only the second run contributes to the reported cycles and bytes. This assumes indexing is independent of the data values. Scale values are unchanged in the labelled run. Lean checks that enough scale bytes are resident. Capture checks the actual required prefix before each job.
 
 ## What is proved
 
@@ -128,7 +128,7 @@ line 9 (READ 12288 256 0 64): host destination (0,64), expected (0,0)
 - [SymbiYosys](shohin/rtl/transactions.sby) checks the [controller ports](shohin/rtl/transactions.sv) against those policies. Reset safety passes induction. Starting at reset, the bounds are 16 steps for READ/WRITE headers, 34 for RUN and 29 for a two-word WRITE at 0x1ff8. Host words are consecutive, stalls vary within the bounds and eight witnesses exercise acceptance and rejection.
 - The [engine check](shohin/rtl/accumulation.sv) exercises a 2 × 16 × 64 unit-product tile. Each prior sum independently ranges from 64 to 95. FIRST must skip those reads and write 64. Continuation must reload all 32 words and add 64. The [500 half-step bound](shohin/rtl/accumulation.sby) includes completion by cycle 240 with immediate grants and three-cycle memory responses.
 
-These checks leave arbitrary C++ executions, every possible FP32 input and physical hardware behavior outside the proof. Penzai’s GGML plugin tests separately check packed weight reuse and invalidation.
+These checks leave arbitrary C++ executions, every possible FP32 input and physical hardware behavior outside the proof. The ggml plugin tests separately check packed weight reuse and invalidation.
 
 ## Reading a trace
 

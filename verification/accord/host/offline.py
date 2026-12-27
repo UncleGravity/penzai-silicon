@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Validate a Penzai speech record offline. No deployed runtime or board access."""
+"""Validate a classifier recording offline. No deployed runtime or board access."""
 import json
 from pathlib import Path
 import shutil
@@ -106,7 +106,7 @@ def projections(run, model, weights, feeds, ref, rtl):
             actual, replay = raw_projection(capture, x, w)
             equal(name + " RTL sums", actual, y)
             require(trace == replay.trace, f"{name}: RTL command schedule differs")
-            if run.backend == "asic-sim":
+            if run.backend == "rtl":
                 require(run.calls[i]["cycles"] == replay.cycles, f"{name}: RTL cycle count differs")
     for key in ref:
         equal("split graph " + key, observed[key], ref[key])
@@ -116,23 +116,33 @@ def projections(run, model, weights, feeds, ref, rtl):
 def verify(run, model_path, input_path, rtl):
     info = run.meta
     model = model_path or Path(info["model"])
-    audio = input_path or Path(info["input"])
-    _checked_file(audio, info["input_sha256"])
     _checked_file(model / "package.json", info["model_sha256"])
     package = json.loads((model / "package.json").read_text())
-    files = ["frontend.onnx", "full.onnx"]
+    inputs = package.get("inputs", ["wav"])
+    require(inputs in ([], ["wav"]), "unsupported input type")
+    require(bool(inputs) == (info["input"] is not None), "capture and model inputs differ")
+    files = ["full.onnx"]
+    if inputs:
+        files.append("frontend.onnx")
     if run.calls:
         files.extend(["host.onnx", "native-ffns.npz"])
     for file in files:
         _checked_file(model / file, package["artifacts"][file])
-    waveform = read_wav(audio)
-    equal("waveform", run.tensors["waveform"], waveform)
-    frontend = execute((model / "frontend.onnx").read_bytes(), {"audio": waveform})
-    feeds = {"mel": np.ascontiguousarray(frontend["mel/features"].transpose(0, 2, 1)),
-             "lengths": frontend["mel/features_lens"]}
+    checks = ["model hashes"]
+    feeds = {}
+    if inputs:
+        audio = input_path or Path(info["input"])
+        _checked_file(audio, info["input_sha256"])
+        waveform = read_wav(audio)
+        equal("waveform", run.tensors["waveform"], waveform)
+        frontend = execute((model / "frontend.onnx").read_bytes(), {"audio": waveform})
+        feeds = {"mel": np.ascontiguousarray(frontend["mel/features"].transpose(0, 2, 1)),
+                 "lengths": frontend["mel/features_lens"]}
+        checks.extend(["input hash", "waveform"])
+    else:
+        require(input_path is None, "this model takes no input")
     ref = execute((model / "full.onnx").read_bytes(), feeds)
     require(run.outputs == ref.keys(), "output names differ from full graph")
-    checks = ["model and input hashes", "waveform"]
     if run.calls:
         require(len(run.calls) == package["model_metadata"]["native_ffns"], "incomplete projection list")
         with np.load(model / "native-ffns.npz", allow_pickle=False) as weights:

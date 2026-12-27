@@ -1,8 +1,8 @@
 # Replay recorded Bonsai projections
 
-Use [Accord](../../accord/README.md#try-it) with a paired Penzai checkout. This benchmark needs two private inputs.
+Use [Accord](../../accord/README.md#try-it). This benchmark needs two private inputs.
 
-- `$PENZAI_MODELS/Bonsai-2-2B/Ternary-Bonsai-2-2B-Q2_0.gguf`. The model root defaults to the paired checkout’s `models/` directory.
+- `$SHOHIN_MODELS/Bonsai-2-2B/Ternary-Bonsai-2-2B-Q2_0.gguf`. The model root defaults to `artifacts/models/`.
 - Recorded block inputs under `artifacts/ml/runs/bonsai-block-20261118/reference/` in the silicon repository.
 
 From the silicon repository root, run
@@ -17,4 +17,4 @@ nix develop .#accord --command python3 -m verification.benchmarks.bonsai.replay
 
 ## Check a single row against the Python model
 
-Run `nix develop .#core --command make benchmark-bonsai` for the [standalone RTL check](rtl.py). It uses the same private inputs and compares sequential and overlapping uploads on 64 outputs of the key projection. This check drives Verilator directly and needs no Penzai build. Set `PENZAI` to the checkout that holds the GGUF under `models/`.
+Run `nix develop .#core --command make benchmark-bonsai` for the [standalone RTL check](rtl.py). It uses the same private inputs and compares sequential and overlapping uploads on 64 outputs of the key projection. This check drives Verilator directly and takes the same `SHOHIN_MODELS` override.

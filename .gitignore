@@ -13,3 +13,4 @@ __pycache__/
 
 # KiCad rolling project snapshots
 *-backups/
+/.venv/

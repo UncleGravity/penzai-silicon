@@ -12,7 +12,8 @@ from .assets import DEFAULT_MODEL_ROOT
 from .inference import IntentModel, read_wav
 
 HERE = Path(__file__).resolve().parent
-REPORTS = HERE.parents[2] / "build/ml/audio-intent"
+ROOT = HERE.parents[2]
+REPORTS = ROOT / "build/ml/audio-intent"
 PACKAGES = {"teacher": "teacher", "ternary": "original-native"}
 
 
@@ -106,8 +107,8 @@ def compare(args, models):
     report = {
         "created_utc": now.isoformat(),
         "runtime": {k: version(k) for k in ("onnxruntime", "numpy", "scipy", "soundfile")},
-        "source_sha256": {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-                          for name in ("cli.py", "inference.py", "assets.py", "uv.lock")},
+        "source_sha256": {source.name: hashlib.sha256(source.read_bytes()).hexdigest()
+                          for source in (HERE / "__main__.py", HERE / "inference.py", HERE / "assets.py", ROOT / "uv.lock")},
         "manifest": manifest.name, "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
         "models": {name: {"package": PACKAGES[name], "package_sha256": m.package_sha256,
                           "policy": m.policy} for name, m in models.items()},

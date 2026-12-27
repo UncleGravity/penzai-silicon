@@ -4,38 +4,34 @@ Inference requires [model packages and audio](#models-and-collaborator-handoff).
 
 Run a WAV through the car classifier on a laptop. Both baselines return one of 14 named intents or **no action**. The teacher uses its original confidence threshold. The ternary model uses the original encoder architecture with 44 ternary-weight, 8-bit-activation feed-forward projections and a learned rejection gate. This comparison measures the behavior of both complete model packages, including their different rejection policies.
 
-## Penzai and Shohin
+## Compare model packages
 
-For the [public example and hardware-compatible runtime](../../accord/README.md#check-a-recorded-decision),
-use the Penzai CLI. With native helpers built in the adjacent checkout, run
-a trained package from this repository root with
+From the repository root, run the [public example](../../accord/README.md#check-a-recorded-decision) or evaluate local packages on the same labeled clips.
 
 ```sh
 packages=artifacts/ml/runs/car-task-v2/packages
-../penzai/penzai eval "$packages/teacher" "$packages/original-native" "$packages/fast-native" \
+cli/shohin eval "$packages/teacher" "$packages/original-native" "$packages/fast-native" \
     --dataset verification/benchmarks/audio_intent/data/dev.csv
 ```
 
-The standalone `audio-intent` command below is retained for the frozen CPU
-baseline and private collaborator kit. It does not use Penzai.
+## Frozen CPU baseline
 
-## First run
-
-Start in the repository root, or unpack the local collaborator kit into an empty directory and start there. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if needed. The launcher selects Python 3.11 and installs the locked CPU dependencies on first use.
+Use [uv](https://docs.astral.sh/uv/) in the repository root or the unpacked collaborator kit. The kit includes the two original exports and an independent evaluator.
 
 ```sh
-./audio-intent compare --smoke
-./audio-intent predict artifacts/ml/datasets/fish-intent/audio/train/train_crash_barrier_collision_01__train-daniel.wav
-./audio-intent compare
+uv sync --locked --no-install-project
+.venv/bin/python -m verification.benchmarks.audio_intent compare --smoke
+.venv/bin/python -m verification.benchmarks.audio_intent predict artifacts/ml/datasets/fish-intent/audio/train/train_crash_barrier_collision_01__train-daniel.wav
+.venv/bin/python -m verification.benchmarks.audio_intent compare
 ```
 
 The smoke check verifies all six expected decisions on three synthetic training clips. Both models recognize the crash and braking commands. On “My appointment is on Tuesday,” the teacher triggers `acceleration` and the ternary model returns no action. Reproducing that false trigger is part of the check.
 
-For your own clip, run `./audio-intent predict my_clip.wav`. Add `--model teacher` or `--model ternary` to run one model. Audio is mixed to mono, resampled to 16 kHz and cropped to the first three seconds. The shortest supported clip is 20 ms. Each prediction runs the waveform frontend, encoder, adapter, BERT, classifier and decision on CPU.
+For your own clip, run `.venv/bin/python -m verification.benchmarks.audio_intent predict my_clip.wav`. Add `--model teacher` or `--model ternary` to run one model. Audio is mixed to mono, resampled to 16 kHz and cropped to the first three seconds. The shortest supported clip is 20 ms. Each prediction runs the waveform frontend, encoder, adapter, BERT, classifier and decision on CPU.
 
 ## Compare on the same recordings
 
-`./audio-intent compare` runs both models on all 68 Fish v1 validation recordings. It reports how many of the known commands were **correct**, **wrong**, or **rejected**. A **false trigger** is any action on unrelated speech, divided by the number of unrelated clips. The terminal lists disagreements and false triggers. Every clip's label, checksum, top intent, confidence, gate probability where applicable, and final action is in the timestamped JSON under `build/ml/audio-intent/`. The report also identifies the models, policies, manifest, runtime and inference code.
+`.venv/bin/python -m verification.benchmarks.audio_intent compare` runs both models on all 68 Fish v1 validation recordings. It reports how many of the known commands were **correct**, **wrong**, or **rejected**. A **false trigger** is any action on unrelated speech, divided by the number of unrelated clips. The terminal lists disagreements and false triggers. Every clip's label, checksum, top intent, confidence, gate probability where applicable, and final action is in the timestamped JSON under `build/ml/audio-intent/`. The report also identifies the models, policies, manifest, runtime and inference code.
 
 **Development baseline on CPU**
 
@@ -55,7 +51,7 @@ other-01,clips/appointment.wav,unrelated
 ```
 
 ```sh
-./audio-intent compare --manifest clips.csv --output build/ml/my-run.json
+.venv/bin/python -m verification.benchmarks.audio_intent compare --manifest clips.csv --output build/ml/my-run.json
 ```
 
 ## Models and collaborator handoff

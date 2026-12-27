@@ -7,8 +7,8 @@ import numpy as np
 from .. import OUT
 from ..core.graph import certificate
 from ..core.graph import check as check_graph
-from ..penzai.capture import HOST, raw_projection
-from ..penzai.conformer import plans, replay
+from ..host.capture import HOST, raw_projection
+from ..host.conformer import plans, replay
 from ..shohin.schedule import schedule
 
 

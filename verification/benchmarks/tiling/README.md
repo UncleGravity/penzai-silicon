@@ -1,13 +1,13 @@
 # Choosing a tile size for Shohin
 
-Compare the two projections of a 76-frame audio feed-forward layer using [Accord](../../accord/README.md#try-it) and a paired Penzai checkout. Run from the silicon repository root.
+Compare the two projections of a 76-frame audio feed-forward layer using [Accord](../../accord/README.md#try-it). Run from the silicon repository root.
 
 ```sh
 nix develop .#accord --command python3 -m verification.benchmarks.tiling.search \
   --shape 76 704 192 --shape 76 176 704
 ```
 
-Each `--shape M N K` multiplies M input rows by N output channels across K features. Pass the padded K used on the wire (176 becomes 192 for K64 groups). The [search](search.py) tries the distinct K limits of 64, 128, 192 and 256 that fit the projection. Penzai chooses the row count and output width. The same deterministic dense inputs are used for every candidate. No model files are needed.
+Each `--shape M N K` multiplies M input rows by N output channels across K features. Pass the padded K used on the wire (176 becomes 192 for K64 groups). The [search](search.py) tries the distinct K limits of 64, 128, 192 and 256 that fit the projection. The runtime chooses the row count and output width. The same deterministic dense inputs are used for every candidate. No model files are needed.
 
 The search checks CPU and RTL results and command streams, then validates each trace in Lean before ranking. Run [the full suite](../../accord/README.md#try-it) separately when changing the hardware or contract. Results are ordered by endpoint cycles, breaking ties by fewer transferred bytes and then by the default K128. Use `--overlap` for a separate simulation-only comparison. Wait-first remains the hardware recommendation.
 
@@ -16,9 +16,9 @@ The search checks CPU and RTL results and command streams, then validates each t
 | 76 × 704 × 192 | 50.15 ms | K192 · 40.68 ms | 561,587 → 339,526 |
 | 76 × 176 × 704 | 39.85 ms | K256 · 35.76 ms | 383,035 → 538,546 |
 
-K192 covers the full depth of the first projection. Penzai loads two panels into the weight banks, uses each input batch twice and reverses row order between pairs. For the second projection, K256 fits eight rows at a time, so the host reloads weights more often. Penzai uses K192 for that projection. It costs 1.34 ms extra and saves 61,350 bytes compared with K256.
+K192 covers the full depth of the first projection. The runtime loads two panels into the weight banks, uses each input batch twice and reverses row order between pairs. For the second projection, K256 fits eight rows at a time, so the host reloads weights more often. The runtime uses K192 for that projection. It costs 1.34 ms extra and saves 61,350 bytes compared with K256.
 
-The dense test uses unit scales, as in speech replay. Penzai skips a scale upload when the most recent write to that address matches every byte the tile needs. A smaller tile can reuse the beginning of a larger one. A shorter write makes the old tail unavailable for reuse. Each projection starts fresh.
+The dense test uses unit scales, as in speech replay. The runtime skips a scale upload when the most recent write to that address matches every byte the tile needs. A smaller tile can reuse the beginning of a larger one. A shorter write makes the old tail unavailable for reuse. Each projection starts fresh.
 
 Each shape gets a `results.csv` and per-candidate traces in `build/verification/accord/search/MxNxK/`. The byte totals count all request and response frames, including CRCs. The payload columns count padded weights, activations, scales and outputs separately. Times assume 25 MHz, an always-ready return path and statistics disabled. Each measurement starts after reset and INFO. Packing, host operations and FPGA delays are excluded.
 
@@ -30,7 +30,7 @@ For a [single capture](../../accord/README.md#inspect-a-projection) append `spar
 
 ## Keep a hidden layer on Shohin
 
-[The chain test](../../accord/penzai/chain.cpp) runs Sherry → SiLU → INT8 → Q2. The hidden layer has 64 channels. The first projection can write the new activations and scales into Bank 2. The host path reads FP32 outputs and sends those values back after applying the same conversion. A separate pass checks the hidden bytes and FP16 scales without charging the inspection reads to either timing. Both paths must agree on every final FP32 word.
+[The chain test](../../accord/host/chain.cpp) runs Sherry → SiLU → INT8 → Q2. The hidden layer has 64 channels. The first projection can write the new activations and scales into Bank 2. The host path reads FP32 outputs and sends those values back after applying the same conversion. A separate pass checks the hidden bytes and FP16 scales without charging the inspection reads to either timing. Both paths must agree on every final FP32 word.
 
 After `make accord`, run `build/verification/accord/host/chain 6 32 192` for a 6-row, 32-output example with 192 inputs. The full sweep from `make accord-stress` writes `build/verification/accord/chain.csv` and covers K64 groups at K = 64, 128, 192 and 256, N = 32 or 64, and every M that fits the 2 KiB input region and 16-row limit.
 

@@ -5,7 +5,7 @@ import subprocess
 import numpy as np
 
 from ..core.quantization import quantize_k32, quantize_rows
-from ..penzai.capture import HOST, pair, tensor_input
+from ..host.capture import HOST, pair, raw_projection, tensor_input
 from ..shohin.schedule import schedule
 
 
@@ -44,6 +44,11 @@ def check():
     raw = bytes([0, 1] + [0] * 62) + rows.tobytes() + rows[:, 1].astype("<i4").tobytes()
     speech = pair(exe, "seq", ("raw", 1, 64, len(x)), tensors=raw)
     print(schedule("numerics", packed.trace + speech.trace), flush=True)
+
+    # A recording may be wider than the synthetic fixture limit of 8192.
+    wide = np.ones((1, 3, 8193), np.int8)
+    sums, _ = raw_projection(exe, wide, wide[0, :1])
+    np.testing.assert_array_equal(sums, 8193)
 
     # The selected column ignores most values. Check a wrong scale and
     # an unused activation still fail even if the final output would match.

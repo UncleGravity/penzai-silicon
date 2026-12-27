@@ -1,30 +1,26 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Build the Penzai observer and compare CPU and RTL captures."""
-import os
+"""Build the runtime observer and compare CPU and RTL captures."""
 import subprocess
 from pathlib import Path
 
 import numpy as np
 
-from .. import OUT, ROOT
+from .. import OUT
 from ..core.quantization import quantize_k32
 from ..core.report import run
 from ..core.trace import projections
 
 HERE = Path(__file__).resolve().parent
-PENZAI = Path(os.environ.get("PENZAI", ROOT.parent / "penzai")).resolve()
 HOST = OUT / "host"
 
 
 def build_host(controls=False):
-    if not (PENZAI / "runtime/core/asic_tiler.cpp").is_file():
-        raise SystemExit(f"Set PENZAI to the companion checkout. No ASIC tiler in {PENZAI}")
     HOST.mkdir(parents=True, exist_ok=True)
     cache = HOST / "CMakeCache.txt"
     # A source move invalidates CMake's build tree, including its cached Verilator rules.
     fresh = cache.exists() and f"CMAKE_HOME_DIRECTORY:INTERNAL={HERE}" not in cache.read_text().splitlines()
     run(OUT, "configure", ["cmake", *(["--fresh"] if fresh else []), "-S", HERE, "-B", HOST,
-                           f"-DPENZAI={PENZAI}", f"-DPENZAI_WAFERSPACE_DIR={ROOT}",
+                           "-DCMAKE_BUILD_TYPE=Release",
                            f"-DACCORD_CONTROLS={'ON' if controls else 'OFF'}"])
     run(OUT, "build", ["cmake", "--build", HOST, "--parallel", "3"])
     return HOST

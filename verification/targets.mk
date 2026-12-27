@@ -13,14 +13,23 @@ check-release: ## Also verify the locally held submission file and evidence arch
 
 check: test-unit test-fp32 test-engine test-bench ## Run unit, lint, Verilator RTL, and KR260 bench checks (no PDK)
 
-PENZAI ?= ../penzai
-ACCORD = PENZAI="$(abspath $(PENZAI))" python3 -m verification.accord.check
+RUNTIME := build/runtime
+.PHONY: runtime test-runtime
+runtime: ## Build the CPU reference, RTL simulator and diagnostic
+	cmake -S runtime -B $(RUNTIME) -DCMAKE_BUILD_TYPE=Release -DSHOHIN_WITH_VERILATOR=ON
+	cmake --build $(RUNTIME) --parallel 4
+
+test-runtime: runtime ## Exercise the native runtime, Python API and CLI
+	ctest --test-dir $(RUNTIME) --output-on-failure
+	uv run --locked --extra export python -m unittest discover -s verification/runtime -p 'test_*.py'
+
+ACCORD = python3 -m verification.accord.check
 
 .PHONY: accord-quick accord accord-stress
 accord-quick: ## Check quantization, CPU/RTL projections and Conformer execution plans
 	$(ACCORD) --quick
 
-accord: ## Run Accord proofs and Penzai replays on Shohin RTL
+accord: ## Run Accord proofs and runtime replays on Shohin RTL
 	$(ACCORD)
 
 accord-stress: ## Sweep more shapes and require detection of injected faults
@@ -139,12 +148,6 @@ sim-gate: ## Simulate routed powered Profile-2 Rev 3 gate netlist (1 & 2 chips)
 	python3 verification/sim/run_fp32_chip.py --netlist "$(GATE_NETLIST)" --array 2 --output "$(TEST_OUT)"/fp32-rev3-gate-array2
 
 SILU_OUT ?= build/verification/silu
-RUNTIME := build/runtime
-.PHONY: runtime test-runtime
-runtime: ## Build the CPU reference, RTL simulator and diagnostic
-	cmake -S runtime -B $(RUNTIME) -DCMAKE_BUILD_TYPE=Release -DSHOHIN_WITH_VERILATOR=ON
-	cmake --build $(RUNTIME) --parallel 4
-
 .PHONY: check-silu check-silu-host silicon-test
 check-silu: ## Bound SiLU over [-10,10] and replay the revised segment through the RTL
 	python3 -B verification/system/check_silu.py "$(SILU_OUT)"
@@ -161,7 +164,7 @@ silicon-test: runtime ## Rehearse the destructive scratchpad and compute diagnos
 
 .PHONY: benchmark-bonsai
 benchmark-bonsai: ## Replay a captured 2B attention projection with and without overlap
-	PENZAI_MODELS="$(abspath $(PENZAI))/models" python3 -B -m verification.benchmarks.bonsai.rtl
+	python3 -B -m verification.benchmarks.bonsai.rtl
 
 .PHONY: sim-array verify-array
 ARRAY_SIZES ?= 2 4 8
@@ -184,10 +187,14 @@ restore-layout: reproduce-synth ## Prepare fresh library views and verify the ar
 candidate-check: check-release power-check ## Match P4 RTL, synthesis, route, GDS and saved power cases
 	python3 -B verification/physical/release.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)"
 
-legacy-candidate-check: ## Historical two-group board evidence only
-	python3 -B verification/system/candidate.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" --evidence "$(REVIEW_OUT)" --penzai "$(PENZAI)"
+legacy-candidate-check: legacy-input # Historical two-group board evidence only
+	python3 -B verification/system/candidate.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" --evidence "$(REVIEW_OUT)" --penzai "$(LEGACY_PENZAI)"
 
-.PHONY: review-gates legacy-review-link
+.PHONY: review-gates legacy-review-link legacy-input
+legacy-input:
+	@test -n "$(LEGACY_PENZAI)" && test -d "$(LEGACY_PENZAI)/fpga" || \
+		{ echo 'Historical replay requires LEGACY_PENZAI pointing at the original two-group bridge archive'; exit 2; }
+
 review-gates: ## Run powered gates, bridge recovery and equivalence on the selected layout
 	$(MAKE) sim-gate verify-bridge verify-startup verify-equivalence verify-clock-stop \
 		TEST_OUT="$(REVIEW_OUT)/gates" PHASE1_OUT="$(REVIEW_OUT)/gates"
@@ -195,12 +202,12 @@ review-gates: ## Run powered gates, bridge recovery and equivalence on the selec
 LINK_TOOLS = verification/boards/legacy/link
 NATIVE_GEOMETRY ?= build/boards/geometry/native.json
 RESET_CHANNEL ?= $(REVIEW_OUT)/reset/summary.json
-legacy-review-link: ## Historical board only. Combine extracted chip and board timing with a routed Penzai FPGA build
+legacy-review-link: legacy-input # Historical board only. Combine extracted chip and board timing with a routed Penzai FPGA build
 	@test -d "$(BRIDGE_ROUTE)" && test -d "$(STOP_REPORTS)" && test -s "$(RESET_CHANNEL)" || \
 		{ echo 'Set BRIDGE_ROUTE, STOP_REPORTS and RESET_CHANNEL to the matching inputs'; exit 2; }
 	python3 -B $(PROFILE2_FLOW)/pad_pex.py --build "$(PROFILE2_BUILD)" --output "$(REVIEW_OUT)/pad"
 	python3 -B $(LINK_TOOLS)/rev3.py --build "$(PROFILE2_BUILD)" --pad-pex "$(REVIEW_OUT)/pad" --geometry "$(NATIVE_GEOMETRY)" --output "$(REVIEW_OUT)/link"
-	python3 -B hardware/targets/kr260-host/bridge_review.py "$(BRIDGE_ROUTE)" "$(REVIEW_OUT)/link" --penzai "$(PENZAI)" --defer-reset-setup
+	python3 -B hardware/targets/kr260-host/bridge_review.py "$(BRIDGE_ROUTE)" "$(REVIEW_OUT)/link" --penzai "$(LEGACY_PENZAI)" --defer-reset-setup
 	python3 -B $(PROFILE2_FLOW)/reset_timing.py --build "$(PROFILE2_BUILD)" --channel "$(RESET_CHANNEL)" --replay "$(REVIEW_OUT)/link" --out "$(REVIEW_OUT)/reset/as-routed"
 	python3 -B $(PROFILE2_FLOW)/reset_assertion.py --stop "$(REVIEW_OUT)/gates/reset/stop/stop.json" --reports "$(STOP_REPORTS)" --replay "$(REVIEW_OUT)/link" --channel "$(RESET_CHANNEL)" --release "$(REVIEW_OUT)/reset/as-routed/reset.json"
 	$(MAKE) formal-return-release FORMAL_OUT="$(REVIEW_OUT)/formal"

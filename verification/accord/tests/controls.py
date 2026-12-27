@@ -2,9 +2,9 @@
 """Inject faults into test copies. Each must fail for the expected reason."""
 import shutil
 
-from .. import OUT
+from .. import OUT, ROOT
 from ..core.report import run
-from ..penzai.capture import HOST, PENZAI, pair
+from ..host.capture import HOST, pair
 from ..shohin.bridge import BYTE_CHECK, DUT, SBY
 from ..shohin.schedule import LEAN, schedule
 
@@ -112,13 +112,13 @@ def unpack():
 
 def tiler_sources():
     HOST.mkdir(parents=True, exist_ok=True)
-    tiler = PENZAI / "runtime/core/asic_tiler.cpp"
+    tiler = ROOT / "runtime/core/asic_tiler.cpp"
     change(tiler, HOST / "miss_wait.cpp",
-           "if (overlap_weights_) PENZAI_TRY_STATUS(client_.wait_done());",
-           "if (overlap_weights_ && (ti != 0 || desc.m != 3)) PENZAI_TRY_STATUS(client_.wait_done());")
-    upload = "PENZAI_TRY_STATUS(upload_weights(ti + 1u));"
+           "if (overlap_weights_) SHOHIN_TRY_STATUS(client_.wait_done());",
+           "if (overlap_weights_ && (ti != 0 || desc.m != 3)) SHOHIN_TRY_STATUS(client_.wait_done());")
+    upload = "SHOHIN_TRY_STATUS(upload_weights(ti + 1u));"
     change(tiler, HOST / "active_rewrite.cpp", upload,
-           "if (ti == 0 && desc.m == 3) PENZAI_TRY_STATUS(upload_weights(ti));\n            " + upload)
+           "if (ti == 0 && desc.m == 3) SHOHIN_TRY_STATUS(upload_weights(ti));\n            " + upload)
     change(tiler, HOST / "reset_mid.cpp", ".first = (tile.k0 == 0u),", ".first = true,")
     change(tiler, HOST / "swap_columns.cpp", "+ (tile.n0 + c)]", "+ ((tile.n0 ^ 64u) + c)]")
     change(tiler, HOST / "wrong_scale.cpp", "acts.sx[static_cast<size_t>(m0 + r)",

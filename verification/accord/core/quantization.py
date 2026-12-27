@@ -12,7 +12,7 @@ def peak_scale(x):
 
 
 def quantize_k32(x):
-    """Penzai stores one scale per 32 values. A zero scale clears the block."""
+    """The runtime stores one scale per 32 values. A zero scale clears the block."""
     if x.ndim != 2 or not x.size or x.shape[1] % 32:
         raise ValueError("Expected complete K32 blocks in each row")
     blocks = x.reshape(x.shape[0], -1, 32)

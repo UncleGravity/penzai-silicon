@@ -1,7 +1,7 @@
 name: Verify Shohin
 on:
   push:
-    branches: [main, research/accord]
+    branches: [main, self-contained]
   pull_request:
   workflow_dispatch:
 
@@ -23,28 +23,25 @@ jobs:
       - if: github.event_name == 'workflow_dispatch'
         run: nix develop .#core --accept-flake-config --no-update-lock-file --command make stress
 
-  accord:
+  inference:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
-          path: penzai-silicon
-          persist-credentials: false
-      - uses: actions/checkout@v6
-        with:
-          repository: UncleGravity/penzai
-          ref: bcddb0c24d44e300e5a864637a48c52669c1fb4a
-          path: penzai
           persist-credentials: false
       - uses: DeterminateSystems/nix-installer-action@v21
         with:
           determinate: false
+      - name: Check release inputs, bridge, runtime and silicon diagnostic
+        run: nix develop .#accord --accept-flake-config --no-update-lock-file --command make check-design host-check verify-clock-stop check-silu-host test-runtime silicon-test
+      - name: Inject power-good faults into the centered bridge
+        run: nix develop .#core --accept-flake-config --no-update-lock-file --command python3 verification/electrical/startup/bridge.py --out build/tests/bridge-faults
       - name: Check recorded wire traffic and fault cases
-        working-directory: penzai-silicon
         run: nix develop .#accord --accept-flake-config --no-update-lock-file --command python3 -m unittest verification.accord.tests.offline
-      - name: Check Penzai against this Shohin revision
-        working-directory: penzai-silicon
+      - name: Check inference against this revision of the RTL
         run: nix develop .#accord --accept-flake-config --no-update-lock-file --command make accord-quick
+      - if: github.event_name == 'workflow_dispatch'
+        run: nix develop .#accord --accept-flake-config --no-update-lock-file --command make accord-stress
       - if: always()
-        run: cat penzai-silicon/build/verification/accord/report.json
+        run: cat build/verification/accord/report.json

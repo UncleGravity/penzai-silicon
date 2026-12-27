@@ -26,7 +26,7 @@ def _tile_cycles(m, n, k, bits, first):
 
 
 def _projection(frames, inputs, outputs, bits):
-    # Penzai pack_dense_projection and AsicTiler with 16x64x128 tiles.
+    # the runtime pack_dense_projection and AsicTiler with 16x64x128 tiles.
     k_pad = (inputs + 63) // 64 * 64
     n_pad = (outputs + 15) // 16 * 16
     total = Counter(macs=frames * inputs * outputs, padded_macs=frames * k_pad * n_pad)

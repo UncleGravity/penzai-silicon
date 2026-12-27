@@ -9,8 +9,8 @@ import numpy as np
 from verification.accord import OUT
 from verification.accord.core.quantization import quantize_rows
 from verification.accord.core.trace import Replay
-from verification.accord.penzai.capture import build_host
-from verification.accord.penzai.capture import raw_projection as projection
+from verification.accord.host.capture import build_host
+from verification.accord.host.capture import raw_projection as projection
 from verification.accord.shohin.schedule import prepare_schedule, schedule
 from verification.benchmarks.audio_intent.assets import DEFAULT_MODEL_ROOT
 from verification.benchmarks.audio_intent.inference import IntentModel, cpu_session

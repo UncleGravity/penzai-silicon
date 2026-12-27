@@ -6,7 +6,7 @@
 #include <string_view>
 
 namespace {
-using namespace penzai;
+using namespace shohin;
 using accord::require;
 using Bytes = std::vector<uint8_t>;
 
@@ -62,12 +62,12 @@ struct Recorder final : WireTransport {
         : device(rtl ? checked(make_verilator_asic_transport()) : make_cpu_ref_transport()) {}
     Status reset() override { return device->reset(); }
     Status send_words(std::span<const uint32_t> data) override {
-        PENZAI_TRY_STATUS(device->send_words(data));
+        SHOHIN_TRY_STATUS(device->send_words(data));
         wire.tx.insert(wire.tx.end(), data.begin(), data.end());
         return Ok{};
     }
     Status recv_bytes(std::span<uint8_t> data) override {
-        PENZAI_TRY_STATUS(device->recv_bytes(data));
+        SHOHIN_TRY_STATUS(device->recv_bytes(data));
         wire.rx.insert(wire.rx.end(), data.begin(), data.end());
         return Ok{};
     }

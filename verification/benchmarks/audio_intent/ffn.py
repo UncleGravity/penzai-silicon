@@ -132,7 +132,7 @@ class Probe:
 
 
 def verify_block(block, ref, host, weights, calls):
-    from verification.accord.penzai.conformer import plans, replay
+    from verification.accord.host.conformer import plans, replay
 
     def equal(name, a, b):
         np.testing.assert_array_equal(a, b, strict=True, err_msg=f"FFN {block} {name}")

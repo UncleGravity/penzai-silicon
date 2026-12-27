@@ -9,15 +9,15 @@
 using namespace accord;
 
 namespace {
-uint32_t dimension(std::string_view text) {
+uint32_t dimension(std::string_view text, uint32_t limit = 8192) {
     uint32_t v = 0;
     const auto end = text.data() + text.size();
     const auto result = std::from_chars(text.data(), end, v);
-    require(result.ec == std::errc{} && result.ptr == end && v > 0 && v <= 8192, "expected dimension 1..8192");
+    require(result.ec == std::errc{} && result.ptr == end && v > 0 && v <= limit, "invalid or oversized dimension");
     return v;
 }
 
-// Construct Q2_0 source blocks independently of Penzai's GGUF repacker.
+// Construct Q2_0 source blocks independently of Shohin's GGUF repacker.
 std::vector<uint8_t> gguf(const std::vector<int8_t>& w, const std::vector<uint16_t>& sw) {
     std::vector<uint8_t> raw(sw.size() * 18);
     for (size_t b = 0; b < sw.size(); ++b) {
@@ -35,7 +35,7 @@ std::vector<T> read_tensor(size_t count) {
     return data;
 }
 
-// Expected inputs are computed independently of both Penzai transports.
+// Expected inputs are computed independently of both Shohin transports.
 template<typename T>
 void check_quantization(const std::vector<T>& actual, const char* field) {
     const auto expected = read_tensor<T>(actual.size());
@@ -81,7 +81,18 @@ int main(int argc, char** argv) {
     require(!sparse || encoding == "sparse" || sherry, "unknown encoding");
     require(series ? argc >= 7 : probe ? (argc == 4 || argc == 5) : argc == 7 || sparse, "wrong number of arguments");
     require(argc != 5 || std::string_view(argv[4]) == "swap", "unknown control");
-    const uint32_t n = probe ? 1 : dimension(argv[4]), k = probe ? 1024 : dimension(argv[5]);
+    const uint32_t n = probe ? 1 : dimension(argv[4], raw ? 65536 : 8192);
+    const uint32_t k = probe ? 1024 : dimension(argv[5], raw ? 131072 : 8192);
+    std::vector<uint32_t> lengths;
+    if (series) {
+        for (int i = 6; i < argc; ++i) {
+            const auto m = dimension(argv[i], raw ? 65536 : 8192);
+            require(!raw || valid_raw_shape(m, n, k), "invalid or oversized Q2 projection");
+            lengths.push_back(m);
+        }
+    } else {
+        lengths.push_back(probe ? 1 : dimension(argv[3]));
+    }
     auto trace = std::make_unique<Capture>();
     if (backend == "rtl") {
         auto sim = make_verilator_asic_transport();
@@ -156,12 +167,6 @@ int main(int argc, char** argv) {
         baseline = std::move(*ref);
         reference = std::make_unique<AsicClient>(make_cpu_ref_transport());
         require(reference->reset().ok(), "reference reset failed");
-    }
-    std::vector<uint32_t> lengths;
-    if (series) {
-        for (int i = 6; i < argc; ++i) lengths.push_back(dimension(argv[i]));
-    } else {
-        lengths.push_back(probe ? 1 : dimension(argv[3]));
     }
     for (size_t call = 0; call < lengths.size(); ++call) {
         tap.sent = tap.received = 0;

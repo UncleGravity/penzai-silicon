@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Observe the V3 frames sent by Penzai to either transport.
+// Observe the V3 frames sent by Shohin to either transport.
 #pragma once
 
-#include "penzai/device.hpp"
+#include "shohin/device.hpp"
 
 #include <algorithm>
 #include <array>
@@ -12,7 +12,7 @@
 #include <sstream>
 
 namespace accord {
-using namespace penzai;
+using namespace shohin;
 
 inline void require(bool ok, const char* message) {
     if (!ok) {
@@ -141,7 +141,7 @@ public:
 
     // Only the dry run injects tags. The real run sees unchanged response bytes.
     Status recv_bytes(std::span<uint8_t> out) override {
-        PENZAI_TRY_STATUS(device->recv_bytes(out));
+        SHOHIN_TRY_STATUS(device->recv_bytes(out));
         received += out.size_bytes();
         if (addr == kYBase && out.size() == bytes + 4u) {
             require(cols && bytes / 4 % cols == 0, "invalid read geometry");
@@ -200,7 +200,7 @@ public:
 
     Status send_words(std::span<const uint32_t> words) override {
         require(!awaiting_reply, "missing response before next frame");
-        PENZAI_TRY_STATUS(device->send_words(words));
+        SHOHIN_TRY_STATUS(device->send_words(words));
         sent += words.size_bytes();
         awaiting_reply = true;
         if (!payload) {
