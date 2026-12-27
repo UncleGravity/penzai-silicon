@@ -14,19 +14,25 @@ TOP = "penzai/fpga/bridge/kr260_asic_bridge_top.v"
 PROFILES = ROOT / "hardware/targets/kr260-host/shohin"
 
 
-def stage(penzai, out, profile):
-    """Resolve the closed input list. Reuse a stage only if it still matches."""
+def profile_inputs(profile):
+    """Map the original Vivado paths to verified files in this checkout."""
     sources = PROFILES / profile
-    files = []
+    files = {}
     for line in (sources / "sources.sha256").read_text().splitlines():
         digest, path = line.split()
-        relative = Path(path)
-        src = sources / relative.name
+        name = Path(path).name
+        src = sources / name
         if not src.is_file():
-            src = penzai / relative.relative_to("penzai")
+            src = PROFILES / "common" / name
         if hashlib.sha256(src.read_bytes()).hexdigest() != digest:
             raise ValueError(f"Unexpected {profile} bridge source: {src}")
-        files.append((src, out / path))
+        files[path] = src
+    return files
+
+
+def stage(out, profile):
+    """Reuse a stage only if it still matches the selected profile."""
+    files = [(src, out / path) for path, src in profile_inputs(profile).items()]
     if out.exists():
         for src, target in files:
             if not target.is_file() or target.read_bytes() != src.read_bytes():
@@ -68,12 +74,11 @@ def check(out, bringup):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--penzai", type=Path, default=ROOT.parent / "penzai")
     parser.add_argument("--profile", choices=("bringup", "centered"), default="bringup")
     parser.add_argument("--check", action="store_true", help="Run the Icarus pin simulation")
     parser.add_argument("--out", type=Path, help="New or matching stage directory")
     args = parser.parse_args()
     directory = args.out or ROOT / "build/fpga/shohin" / args.profile
-    stage(args.penzai, directory, args.profile)
+    stage(directory, args.profile)
     if args.check:
         check(directory, args.profile == "bringup")

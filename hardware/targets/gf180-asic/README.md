@@ -14,7 +14,7 @@ make signoff-profile2 check-half-rate
 make review-gates verify-array
 ```
 
-Restoration synthesizes the current sources, verifies the mapped netlist and restores the five routed views, extracted parasitics and pre-stamp GDS. It avoids stale absolute paths in archived tool configurations. The viewers open `$PROFILE2_BUILD/candidate`. Bridge checks also need the [paired runtime](../../../docs/workspace.md#pair-the-hardware-and-runtime).
+Restoration synthesizes the current sources, verifies the mapped netlist and restores the five routed views, extracted parasitics and pre-stamp GDS. It avoids stale absolute paths in archived tool configurations. The viewers open `$PROFILE2_BUILD/candidate`. Bridge tests use the [local KR260 sources](../kr260-host/README.md).
 
 ## Generate a new route
 

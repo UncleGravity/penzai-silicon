@@ -129,9 +129,9 @@ verify-reset-release: ## Audit reset release with optional RESET_REPLAY and RESE
 		$(if $(RESET_REPLAY),--replay "$(RESET_REPLAY)") $(if $(RESET_CHANNEL),--channel "$(RESET_CHANNEL)")
 
 verify-clock-stop: host-prepare-centered host-prepare ## Check full final pulses on reset and disable at both rates
-	python3 -B $(PROFILE2_FLOW)/reset_stop.py --profile centered --penzai "$(SHOHIN_CENTERED)/penzai" \
+	python3 -B $(PROFILE2_FLOW)/reset_stop.py --profile centered --bridge "$(SHOHIN_CENTERED)/penzai" \
 		--host-rtl "$(SHOHIN_CENTERED)/penzai-silicon/$(KR260_TOOLS)/rtl" --out "$(PHASE1_OUT)/reset/stop"
-	python3 -B $(PROFILE2_FLOW)/reset_stop.py --profile bringup --penzai "$(SHOHIN_BRINGUP)/penzai" \
+	python3 -B $(PROFILE2_FLOW)/reset_stop.py --profile bringup --bridge "$(SHOHIN_BRINGUP)/penzai" \
 		--host-rtl "$(SHOHIN_BRINGUP)/penzai-silicon/$(KR260_TOOLS)/rtl" --out "$(PHASE1_OUT)/reset/stop-slow"
 
 sim-gate: ## Simulate routed powered Profile-2 Rev 3 gate netlist (1 & 2 chips)

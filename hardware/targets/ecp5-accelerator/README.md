@@ -1,10 +1,12 @@
 # ECP5 interface prototype
 
-**Simulation fixture.** The current two-row engine requires a new FPGA fit and timing review before using any hardware image.
+**Never plug the ECP5 module into the Shohin carrier.** The connector fits,
+but the [historical fixture](../../../verification/boards/legacy/README.md)
+uses a different power map. The current two-row engine also needs a new
+FPGA fit and timing review before using any hardware image.
 
-Use this module to try the [Shohin command interface](../../ip/accelerator/README.md)
-on an FPGA. The module plugs into the same 70-contact socket as the
-chip-on-board carrier. Install one at a time.
+This simulation fixture exercises the
+[Shohin command interface](../../ip/accelerator/README.md) on an FPGA.
 
 The [pin wrapper](rtl/ecp5_stream_top.sv) connects the accelerator RTL
 to a Lattice LFE5U-25F-7BG256I. Eight FPGA memory blocks provide 16 KiB of
@@ -28,7 +30,7 @@ image for a byte-for-byte comparison. It writes `profile2-rev3.bit` and
 Neither command programs the module.
 
 **Before using the board**, check clock duty cycle, hold time, cable delay and
-receiver timing with a matching [polling host](../kr260-host/README.md).
+receiver timing with the matching [historical host](../kr260-host/README.md#historical-fixture).
 The nextpnr estimate covers internal setup only. The ASIC clock and sampling
 settings need separate validation on the FPGA.
 
@@ -44,5 +46,3 @@ make ecp5-image ECP5_RUN=build/fpga/portable-ecp5-run \
   ECPPACK=build/tools/ecp5/bin/yowasp-ecppack \
   ECPUNPACK=build/tools/ecp5/bin/yowasp-ecpunpack
 ```
-
-[Archived PCB and bench procedure](../../../verification/boards/legacy/README.md)

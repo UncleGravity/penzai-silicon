@@ -31,16 +31,11 @@ def check_sources(manifest):
             check_file(ROOT / path, expected)
     sys.path.insert(0, str(ROOT))
     from hardware.boards.shohin.revision import check_inputs
+    from hardware.boards.shohin.stage_host import profile_inputs
 
     check_inputs()
-    # The sibling Penzai sources are checked separately by make host-check.
-    profiles = ROOT / "hardware/targets/kr260-host/shohin"
     for profile in ("bringup", "centered"):
-        directory = profiles / profile
-        hashes = (directory / "sources.sha256").read_text().splitlines()
-        expected = {Path(name).name: sha for sha, name in map(str.split, hashes)}
-        for name in manifest["local_host_files"][profile]:
-            check_file(directory / name, expected[name])
+        profile_inputs(profile)
     print(f"Matched {len(sources)} RTL sources, physical inputs, carrier and host profiles.")
     return sources
 

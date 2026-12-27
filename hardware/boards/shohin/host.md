@@ -78,7 +78,7 @@ The bridge reserves the whole word before launching the four physical bytes at d
 
 Start with one row at 12.5 MHz. Wait for compute to finish before uploading the next weights. Keep that sequential schedule at 25 MHz. The 25 MHz clock has little pulse-width margin at the 85 °C buffer limits and fails the 125 °C stress screen. These limits describe component timing. Measure actual operating temperatures.
 
-From the repository root run `make pcb-host` to [trace the netlist](host.py) and `make pcb-link` to audit both [timing profiles](../../../verification/boards/signal/). With Penzai alongside this checkout, run `make host-check` for the bridges and `make verify-bridge` for the powered ASIC netlist. These checks run offline.
+From the repository root run `make pcb-host` to [trace the netlist](host.py) and `make pcb-link` to audit both [timing profiles](../../../verification/boards/signal/). Run `make host-check` for the bridges and `make verify-bridge` for the powered ASIC netlist. These checks run offline.
 
 ## Bench checks
 

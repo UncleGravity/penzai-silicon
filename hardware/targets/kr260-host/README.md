@@ -11,9 +11,8 @@ Keep the carrier disarmed while changing FPGA configuration.
 
 ## Simulate the bridge
 
-Place [Penzai](../../../docs/workspace.md#pair-the-hardware-and-runtime) beside
-this checkout or set `PENZAI` to its directory. Run these commands from the
-repository root. They never load an image or contact the board.
+Run these commands from the repository root. They use local sources and
+never load an image or contact the board.
 
 | Command | Result |
 | --- | --- |
@@ -24,11 +23,11 @@ repository root. They never load an image or contact the board.
 | `make verify-bridge` | Run both profiles against the powered gate netlist and PDK models, including arithmetic, interruptions and recovery |
 
 The [staging script](../../boards/shohin/stage_host.py) checks every file
-against the selected `sources.sha256` manifest. Each profile contains the
-exact inputs specific to that route. Shared files come from Penzai. The
-stage contains only FPGA build and simulation sources. The Penzai runtime
-stays in its own checkout. Set `SHOHIN_BRINGUP` or `SHOHIN_CENTERED` to use
-a fresh output path if the existing files differ.
+against the selected `sources.sha256` manifest. [Common inputs](shohin/common/)
+are shared by both profiles. The generated `penzai/` and `penzai-silicon/`
+directories preserve the paths recorded by Vivado. They need no other
+checkout. Set `SHOHIN_BRINGUP` or `SHOHIN_CENTERED` to use a fresh output
+path if the existing files differ.
 
 ## Polling and reset
 
@@ -65,5 +64,6 @@ the [single-supply fixture](../../../verification/boards/legacy/README.md). Its 
 applies only to that fixture. Never power Shohin from it.
 
 Use `make host-legacy-prepare` and `make host-legacy-review HOST_RUN=PATH`
-to stage and audit the historical VIO image. `make pcb-fixtures` and
-`make legacy-review-link` use the corresponding historical board evidence.
+to stage and audit the historical VIO image. `make pcb-fixtures` restores
+the old boards. For `make legacy-review-link`, set `LEGACY_PENZAI` to the
+archived two-group bridge that matches the historical measurements.

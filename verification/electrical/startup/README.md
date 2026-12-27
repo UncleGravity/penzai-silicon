@@ -2,13 +2,13 @@
 
 The board and partial-power scripts exercise the single-supply simulation fixture. For the active carrier run [the split-rail checks](../../boards/power/README.md) instead. See [board requirements](../../../releases/gf180mcu/README.md).
 
-Run from the project root in the usual tool shell with Icarus Verilog and ngspice 47. The bridge test uses a sibling Penzai checkout. The DC test needs the three normalized, LVS-matched pads and their extraction manifest. Set `GDS_REVIEW` to the [physical verification](../../physical/README.md) output directory from `make verify-gds` for the same layout.
+Run from the project root in the usual tool shell with Icarus Verilog and ngspice 47. The bridge test runs independently using the local 25 MHz profile. The DC test needs the three normalized, LVS-matched pads and their extraction manifest. Set `GDS_REVIEW` to the [physical verification](../../physical/README.md) output directory from `make verify-gds` for the same layout.
 
 ```sh
 make pcb-fixtures
 out=build/verification/startup
 python3 verification/electrical/startup/board.py --out "$out"
-python3 verification/electrical/startup/bridge.py --out "$out/bridge" --penzai ../penzai
+python3 verification/electrical/startup/bridge.py --out "$out/bridge"
 python3 verification/electrical/startup/partial.py --out "$out/partial" \
   --pex "${GDS_REVIEW:?Select the physical verification output}/direct"
 ```
@@ -16,7 +16,7 @@ python3 verification/electrical/startup/partial.py --out "$out/partial" \
 ## What these checks establish
 
 - `board.py` reads the KiCad pad connections, follows the 52 application signals through their series resistors, checks the switch poles, buffer directions, grounds, CS bias and ECP5 pin supply, and enumerates 32 ideal combinations of power, switch and enable. The input called `requested` is the actual enable pin level. A high request with a dead socket is an injected fault. PG divider outputs include initial resistor tolerance and pin leakage. The single-pole gate estimates cover typical capacitance and two sensitivities.
-- `bridge.py` runs Penzai’s standard pin test and reuses its DUT, simulation clocks, assertions and bus tasks for a separate sweep at the FPGA PG input. It injects 200 disturbances at five startup, reset and transfer stages. The expected revoke time starts at the digital pin, after power detection and the analog switching path. No clock jitter or metastability is modeled.
+- `bridge.py` runs the centered bridge pin test and reuses its DUT, simulation clocks, assertions and bus tasks for a separate sweep at the FPGA PG input. It injects 200 disturbances at five startup, reset and transfer stages. The expected revoke time starts at the digital pin, after power detection and the analog switching path. No clock jitter or metastability is modeled.
 - `partial.py` sweeps the tied core and I/O supplies of one extracted receiver from 0 to 3.45 V. Inspect the ARM and DISARM cases separately from enabled-driver faults. The positive sign of `into_rail_uA` means the forced rail sinks current. The local-bias case represents changing SW2 pin 6 to the socket supply. It exercises only the CS pull, omitting the LED and other socket loads.
 
 ## Operating boundary

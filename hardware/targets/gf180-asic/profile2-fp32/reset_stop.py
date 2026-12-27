@@ -12,7 +12,7 @@ from pathlib import Path
 
 from implement import ROOT, digest
 
-# Reuse Penzai's clock models, production bridge, AXI tasks and 4+4 startup
+# Reuse the clock models, production bridge, AXI tasks and 4+4 startup
 # assertions. Replace the bench scenario so stopped clocks may stay low.
 TEST = r"""
     time rise, width, warm_stop;
@@ -80,7 +80,7 @@ endmodule
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--penzai", type=Path, default=ROOT.parent / "penzai")
+    parser.add_argument("--bridge", type=Path, required=True, help="Staged bridge and tests")
     parser.add_argument("--host-rtl", type=Path, default=ROOT / "hardware/targets/kr260-host/rtl")
     parser.add_argument("--profile", choices=("centered", "bringup", "legacy"), default="legacy")
     parser.add_argument("--legacy-irq-input", action="store_true",
@@ -99,9 +99,8 @@ def main():
     localparam integer MAX_WAIT = {8 if slow else 5}, EARLY_CYCLES = {10 if slow else 7};
     """
     host = args.host_rtl.resolve()
-    penzai = args.penzai.resolve()
-    bridge = penzai / "fpga/bridge"
-    fixture = penzai / "tests/kr260_bridge_pins_tb.sv"
+    bridge = args.bridge.resolve() / "fpga/bridge"
+    fixture = args.bridge.resolve() / "tests/kr260_bridge_pins_tb.sv"
     source = fixture.read_text()
     marker = "    time last_rise = 0,"
     if source.count(marker) != 1:

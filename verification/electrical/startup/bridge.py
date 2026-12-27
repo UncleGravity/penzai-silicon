@@ -1,10 +1,11 @@
-"""Run Penzai's pin test, then inject faults through its simulation harness."""
+"""Run the 25 MHz bridge pin test, then inject power-good faults."""
 
 import argparse
 import hashlib
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -18,19 +19,20 @@ def digest(p):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--penzai", type=Path, default=ROOT.parent / "penzai")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     dst = args.out.resolve()
     dst.mkdir(parents=True, exist_ok=True)
-    host = ROOT / "hardware/targets/kr260-host/rtl"
-    link = args.penzai.resolve() / "fpga/bridge"
-    tb = args.penzai.resolve() / "tests" / (TOP + ".sv")
+    sys.path.insert(0, str(ROOT))
+    from hardware.boards.shohin.stage_host import profile_inputs
+
+    files = {p.name: p for p in profile_inputs("centered").values()}
+    tb = files[TOP + ".sv"]
     sources = [
-        link / "kr260_asic_bridge_top.v",
-        link / "axi_asic_bridge.sv",
-        host / "kr260_sample_clock.sv",
-        host / "stream_link_host.sv",
+        files["kr260_asic_bridge_top.v"],
+        files["axi_asic_bridge.sv"],
+        files["kr260_sample_clock.sv"],
+        files["stream_link_host.sv"],
     ]
     flags = ["-DHOST_PHASE_SWEEP", "-DHOST_DELAYED_CLOCK", "-DHOST_DUTY_CLOCK"]
     marker = "    initial begin\n        #500000000;"

@@ -6,8 +6,8 @@ W=${1:?Provide the prepared scratch directory}
 : "${VIVADO_HOST:?Set VIVADO_HOST to your own Windows VM}"
 vm_dir="sh4_$(date -u +%y%m%d_%H%M%S)"
 opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10)
-if [[ -n "${PENZAI_SSH_IDENTITY:-}" ]]; then
-  opts+=(-o IdentityAgent=none -o IdentitiesOnly=yes -i "$PENZAI_SSH_IDENTITY")
+if [[ -n "${SHOHIN_SSH_IDENTITY:-}" ]]; then
+  opts+=(-o IdentityAgent=none -o IdentitiesOnly=yes -i "$SHOHIN_SSH_IDENTITY")
 fi
 cd "$W/vm"
 printf '%s\n' "$vm_dir" > "$W/vm-dir.txt"

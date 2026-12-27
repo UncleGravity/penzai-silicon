@@ -59,7 +59,7 @@ BOARDS ?= 3
 pcb-stock: pcb-power ## Look up public JLCPCB codes for BOARDS assemblies (online)
 	python3 -B verification/boards/manufacturing/stock.py --boards "$(BOARDS)" $(if $(filter 1,$(HAND_FIT_U11)),--hand-fit-u11)
 
-pcb-fixtures: ## Restore historical control boards under build/ from Git
+pcb-fixtures:
 	@set -e; dst=build/boards/fixtures; mkdir -p build/boards; \
 	test ! -e "$$dst" || { echo "Keep existing $$dst. Use a clean build to restore."; exit 1; }; \
 	tmp=$$(mktemp -d build/boards/restore.XXXXXXXX); \

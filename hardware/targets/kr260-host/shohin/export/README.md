@@ -19,7 +19,7 @@ We reopened the exact routed checkpoints in Vivado 2025.2.1 and generated the bi
 
 ## Reproduce
 
-From the penzai-silicon repository root, use the matching sibling penzai checkout, private P4 study under artifacts/studies, Python 3 with assertions enabled, Icarus, Bash, OpenSSH, dtc with fdtget, and a trusted Windows Vivado 2025.2.1 VM with the Penzai tool layout. Set VIVADO_HOST to the VM's SSH destination. Optionally set PENZAI_SSH_IDENTITY to its local identity file. Host keys must already be trusted. Only the export step contacts the VM. No step programs a board.
+Run from the repository root. You need the private P4 study under `artifacts/studies`, Python 3 with assertions enabled, Icarus, Bash, OpenSSH, dtc with fdtget, and a trusted Windows Vivado 2025.2.1 VM with the Penzai tool layout. Set VIVADO_HOST to the VM's SSH destination. Optionally set SHOHIN_SSH_IDENTITY to its local identity file. Host keys must already be trusted. Only the export step contacts the VM. No step programs a board.
 
 ```sh
 recipe=hardware/targets/kr260-host/shohin/export

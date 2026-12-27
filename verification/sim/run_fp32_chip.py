@@ -69,7 +69,7 @@ def main() -> None:
     parser.add_argument("--waves", action="store_true", help="Save FST waveforms")
     parser.add_argument("--power-activity", action="store_true", help="Trace one busy compute/write burst")
     parser.add_argument("--startup", action="store_true", help="Run single-chip startup and recovery checks")
-    parser.add_argument("--bridge", type=Path, help="Penzai checkout for the full AXI to powered package replay")
+    parser.add_argument("--bridge", type=Path, help="Staged bridge and tests for the full AXI to powered package replay")
     parser.add_argument("--host-rtl", type=Path, help="Override KR260 RTL for a bridge comparison")
     parser.add_argument("--half-rate", action="store_true", help="Run the bridge fixture at 12.5 MHz")
     parser.add_argument("--bridge-recovery", action="store_true",
@@ -126,12 +126,12 @@ def main() -> None:
     if args.bridge:
         top = "kr260_bridge_pins_tb"
         host = ROOT / "hardware/targets/kr260-host"
-        penzai = args.bridge.resolve()
+        bridge = args.bridge.resolve()
         sys.path.insert(0, str(host))
         from matrix_smoke import vectors
 
         defines.update(POWERED_BRIDGE=1, HOST_PHASE_SWEEP=1, HOST_DELAYED_CLOCK=1, HOST_DUTY_CLOCK=1)
-        fixture = penzai / f"tests/{top}.sv"
+        fixture = bridge / f"tests/{top}.sv"
         import bridge_recovery
         if args.half_rate:
             fixture = bridge_recovery.half_rate(fixture, output)
@@ -139,7 +139,7 @@ def main() -> None:
             fixture = bridge_recovery.extend_fixture(fixture, output)
         host_rtl = (args.host_rtl or host / "rtl").resolve()
         bridge_sources = [
-            fixture, penzai / "fpga/bridge/kr260_asic_bridge_top.v", penzai / "fpga/bridge/axi_asic_bridge.sv",
+            fixture, bridge / "fpga/bridge/kr260_asic_bridge_top.v", bridge / "fpga/bridge/axi_asic_bridge.sv",
             host_rtl / "kr260_sample_clock.sv", host_rtl / "stream_link_host.sv",
         ]
         sources += bridge_sources
