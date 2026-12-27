@@ -49,6 +49,9 @@ class Cli(unittest.TestCase):
         manifest.write_text(json.dumps(meta))
 
     def test_mapping_and_rejection(self):
+        unknown = Model.load(self.model, backend="ref").inspect(layers=True)
+        self.assertNotIn("estimated_tiles", unknown)
+        self.assertNotIn("m", unknown["layers"][0])
         plan = command(self.cli, "inspect", self.model, "--layers", "--input", self.wav)
         self.assertEqual(plan["frames"], 1)
         global_json = subprocess.check_output([self.cli, "--json", "run", self.model, self.wav], cwd=self.folder)
@@ -126,7 +129,7 @@ class Cli(unittest.TestCase):
                 self.assertIsNone(result.cycles)
 
     def test_no_external_input(self):
-        # Embed two rows, then classify the first. The tap inputs have fixed shapes.
+        # Project two rows, then keep only the first for the readout.
         fixed = self.folder / "fixed"
         fixed.mkdir()
         meta = json.loads((self.model / "package.json").read_text())
@@ -136,14 +139,16 @@ class Cli(unittest.TestCase):
             del graph.graph.input[:2]
             graph.graph.initializer.append(onnx.numpy_helper.from_array(np.array([[[0.1, 0.9], [0.9, 0.1]]], "f4"), "mel"))
             for port in [*graph.graph.input, *graph.graph.output]:
-                if port.name.startswith(("raw", "a8_")):
+                if port.name in ("raw0", "a8_0"):
                     port.type.tensor_type.shape.dim[1].dim_value = 2
+                elif port.name in ("raw1", "a8_1"):
+                    port.type.tensor_type.shape.dim[1].dim_param = "readout_rows"
             for i, node in enumerate(graph.graph.node):
-                if node.op_type == "Flatten":
-                    graph.graph.initializer.append(onnx.numpy_helper.from_array(np.array(0, "i8"), "row"))
-                    take = onnx.helper.make_node("Gather", [node.input[0], "row"], ["first"], axis=1)
-                    node.input[0] = "first"
-                    graph.graph.node.insert(i, take)
+                if node.op_type == "Relu":
+                    graph.graph.initializer.append(onnx.numpy_helper.from_array(np.array([0], "i8"), "row"))
+                    take = onnx.helper.make_node("Gather", ["rows", "row"], [node.output[0]], axis=1)
+                    node.output[0] = "rows"
+                    graph.graph.node.insert(i + 1, take)
                     break
             onnx.checker.check_model(graph)
             onnx.save(graph, fixed / name)
@@ -154,9 +159,12 @@ class Cli(unittest.TestCase):
         manifest = fixed / "package.json"
         manifest.write_text(json.dumps(meta))
         self.assertEqual(Model.load(fixed).run().action, "high")
-        details = command(self.cli, "inspect", fixed)
+        details = command(self.cli, "inspect", fixed, "--layers")
         self.assertEqual(details["inputs"], [])
         self.assertEqual(details["frames"], 2)
+        self.assertEqual([p["m"] for p in details["layers"]], [2, 1])
+        self.assertEqual(details["products"], 2 * 16 * 2 + 16 * 16)
+        self.assertEqual(details["padded_products"], 2 * 16 * 62 + 16 * 48)
         with self.assertRaisesRegex(ValueError, "WAV model"):
             evaluate([fixed], self.model / "clips.csv")
         self.assertIn("takes no input", command(self.cli, "run", fixed, self.wav, ok=False))
@@ -167,6 +175,9 @@ class Cli(unittest.TestCase):
             run = command(self.cli, "run", fixed, "--backend", backend, "--capture", record)
             self.assertEqual(run["action"], "high")
             self.assertEqual(run["projections"], 0 if backend == "onnx" else 2)
+            if backend == "ref":
+                self.assertEqual(run["tiles"], details["estimated_tiles"])
+                self.assertEqual(run["wire_bytes"], details["estimated_wire_bytes"])
             self.assertIsNone(json.loads((record / "manifest.json").read_text())["input"])
             self.assertEqual(command(self.accord, "check", record)["status"], "passed")
         command(self.accord, "diff", self.folder / "fixed-onnx", record)

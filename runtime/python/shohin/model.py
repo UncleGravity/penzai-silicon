@@ -153,11 +153,11 @@ class Model:
 
     def inspect(self, path=None, *, layers=False):
         """Estimate tile and traffic counts for a concrete input when available."""
-        rows = None
+        feeds = None
         if path is not None or not self.inputs:
             wave = self._input(path)
             if self.layers:
-                rows = self.graph.run(["a8_0"], self._features(wave), self.until_tap)[0].shape[1]
+                feeds = self._features(wave)
         info = dict(model=self.path.name, architecture=self.arch, intents=self.labels, backend=self.backend,
                     native_projections=self.count, selected_projections=len(self.layers),
                     inputs=list(self.inputs), package_sha256=self.digest)
@@ -168,20 +168,31 @@ class Model:
             info["weights"] = "ternary Q2"
             if layers:
                 info["layers"] = notes
-            if rows is not None:
-                info["frames"] = rows
-                info["padded_products"] = rows * sum(a["n"] * (a["padded_k"] - a["k"]) for a in notes)
-                info["products"] = rows * sum(w.size for w in self.layers.values())
+            if feeds is not None:
+                # A host operation can change the row count between projections.
+                # Give later symbolic taps the correct shapes without running the chip.
+                raw_ports = self.graph.get_inputs()[-len(notes):]
+                for i, (port, note) in enumerate(zip(raw_ports, notes, strict=True)):
+                    rows = port.shape[1]
+                    if not isinstance(rows, int):
+                        x, = self.graph.run([f"a8_{i}"], feeds, self.until_tap)
+                        rows = x.shape[1]
+                        feeds[port.name] = np.zeros((1, rows, note["n"]), np.int32)
+                    note["m"] = rows
+                info["frames"] = notes[0]["m"]
+                info["padded_products"] = sum(a["m"] * a["n"] * (a["padded_k"] - a["k"]) for a in notes)
+                info["products"] = sum(a["m"] * a["n"] * a["k"] for a in notes)
                 # The schedule is data independent. Sample each shape once with
                 # the actual CPU tiler rather than duplicating its packing rules.
                 if "ref" in backends():
                     cache = {}
                     with Device("ref") as dev:
                         for w, note in zip(self.layers.values(), notes, strict=True):
-                            if w.shape not in cache:
-                                x = np.zeros((1, rows, w.shape[1]), dtype=np.int8)
-                                cache[w.shape] = dev.project(x, w)[1]
-                            stats = cache[w.shape]
+                            shape = (note["m"], *w.shape)
+                            if shape not in cache:
+                                x = np.zeros((1, note["m"], w.shape[1]), dtype=np.int8)
+                                cache[shape] = dev.project(x, w)[1]
+                            stats = cache[shape]
                             note.update(tiles=stats["tiles"], wire_bytes=stats["sent"]+stats["received"])
                     info["estimated_tiles"] = sum(a["tiles"] for a in notes)
                     info["estimated_wire_bytes"] = sum(a["wire_bytes"] for a in notes)

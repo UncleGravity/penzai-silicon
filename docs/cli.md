@@ -12,7 +12,7 @@ shohin run build/tone build/tone/high.wav --backend rtl --profile
 shohin eval build/tone --dataset build/tone/clips.csv
 ```
 
-`info` lists compiled backends without opening hardware. `inspect` shows where the work runs. `eval` compares one or more packages with identical labels on a CSV of `id,wav,label`. WAV paths are relative to the CSV. An optional `sha256` pins each clip. Label out-of-domain examples `unrelated` to measure false triggers.
+`info` lists compiled backends without opening hardware. `inspect` shows where the work runs. With a concrete input, `--layers` reports the row count at each projection. Traffic estimates account for changes in row count between layers. `eval` compares one or more packages with identical labels on a CSV of `id,wav,label`. WAV paths are relative to the CSV. An optional `sha256` pins each clip. Label out-of-domain examples `unrelated` to measure false triggers.
 
 | `--backend` | What runs |
 | --- | --- |

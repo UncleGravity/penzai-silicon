@@ -134,7 +134,8 @@ def display(command, r):
         if "frames" in r:
             print(f"{r['frames']} frames · {r['products']:,} products + {r['padded_products']:,} padding")
         for layer in r.get("layers", []):
-            print(f"  {layer['name']}  {layer['k']} → {layer['n']}  (K padded to {layer['padded_k']})")
+            rows = f"{layer['m']} rows · " if "m" in layer else ""
+            print(f"  {layer['name']}  {rows}{layer['k']} → {layer['n']}  (K padded to {layer['padded_k']})")
     else:
         print(f"{r['model']} · {r['backend']} · {r['action'] or 'no action'}")
         print(f"Top intent  {r['top_intent']} ({r['confidence']:.1%})")

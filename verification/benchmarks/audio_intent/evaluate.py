@@ -12,7 +12,8 @@ import onnxruntime as ort
 from verification.accord import OUT
 from verification.accord.host.capture import build_host
 from verification.accord.shohin.schedule import prepare_schedule, schedule
-from verification.benchmarks.audio_intent import cli, speech
+from verification.benchmarks.audio_intent import speech
+from verification.benchmarks.audio_intent.__main__ import HERE, read_manifest, score
 from verification.benchmarks.audio_intent.assets import DEFAULT_MODEL_ROOT, PACKAGE_SHA256
 from verification.benchmarks.audio_intent.inference import IntentModel, cpu_session, read_wav
 
@@ -37,7 +38,7 @@ def clips(folder, intents, test, board):
     actions = (*intents, None)
     labels_by_id = (*intents, "unrelated")
     if not test:
-        for row, path in cli.read_manifest(cli.HERE / "data/dev.csv", intents):
+        for row, path in read_manifest(HERE / "data/dev.csv", intents):
             yield {"id": row["id"], "label": row["label"]}, read_wav(path), {}
         return
 
@@ -114,7 +115,7 @@ def evaluate(name, args, capture, rows):
     if not seen or seen != len(rows):
         raise ValueError(f"Unmatched recording count in {name}")
 
-    summary = cli.score(rows, name)
+    summary = score(rows, name)
     summary["policy"] = model.policy
     summary["native_projections"] = meta["native_ffns"]
     summary["disagreements"] = {

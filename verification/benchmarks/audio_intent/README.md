@@ -58,7 +58,7 @@ other-01,clips/appointment.wav,unrelated
 
 This checkout uses `artifacts/ml/runs/car-task-v2/packages/{teacher,original-native}/`. Each baseline needs `package.json`, `frontend.onnx` and `full.onnx`. The launcher verifies their hashes before inference. To use the same exports in another location, pass `--model-root /path/to/packages` **before** `predict` or `compare`. A source-only Git clone needs the private inputs separately.
 
-A private `build/ml/audio-intent/hackathon-kit.tar.gz` can bundle the experiment with the runner, lockfile, six model files and the 71 WAVs referenced by the two manifests. With an authorized copy, extract it into an empty directory and run the first three commands above. Keep this archive private. The repository's software license does not grant rights to redistribute model or voice assets.
+A private `build/ml/audio-intent/hackathon-kit.tar.gz` can bundle the experiment with the runner, lockfile, six model files and the 71 WAVs referenced by the two manifests. With an authorized copy, extract it into an empty directory and follow the [frozen CPU baseline](#frozen-cpu-baseline) instructions. Keep this archive private. The repository's software license does not grant rights to redistribute model or voice assets.
 
 To rebuild the kit from a full checkout, run `uv run --no-project --python 3.11 -m verification.benchmarks.audio_intent.package_kit` from the repository root. All generated files stay under `build/ml/audio-intent/`.
 
