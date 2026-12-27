@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Destructive scratchpad checks. Uses exactly the same wire client for RTL and silicon.
-#include "penzai/device.hpp"
+#include "shohin/device.hpp"
 #include "paired.hpp"
 
 #include <algorithm>
@@ -13,7 +13,7 @@
 #include <thread>
 
 namespace {
-using namespace penzai;
+using namespace shohin;
 using Bytes = std::vector<uint8_t>;
 static_assert(std::endian::native == std::endian::little);
 
@@ -206,15 +206,6 @@ struct Test {
     }
 };
 
-Result<std::unique_ptr<WireTransport>> open_device(std::string_view backend) {
-    if (backend == "cpu-ref") return make_cpu_ref_transport();
-    if (backend == "asic-sim") return make_verilator_asic_transport();
-#if defined(__linux__) && defined(__aarch64__)
-    if (backend == "asic") return make_kr260_asic_transport();
-#endif
-    return Error{ErrorCode::DeviceUnavailable, "Physical diagnosis requires the KR260 Linux target"};
-}
-
 bool number(std::string_view arg, unsigned& value) {
     const auto end = arg.data() + arg.size();
     auto r = std::from_chars(arg.data(), end, value);
@@ -223,11 +214,11 @@ bool number(std::string_view arg, unsigned& value) {
 } // namespace
 
 int main(int argc, char** argv) {
-    using namespace penzai;
+    using namespace shohin;
     constexpr const char* usage =
-        "Usage: shohin-diagnose [--backend cpu-ref|asic-sim|asic] [--paired] [--march]\n"
+        "Usage: shohin-diagnose [--backend ref|rtl|chip] [--paired] [--march]\n"
         "                       [--repeat N] [--dwell-ms N] [--json]\n"
-        "Defaults to cpu-ref. The asic backend resets the chip and overwrites all SRAM.\n";
+        "Defaults to ref. The chip backend resets the chip and overwrites all SRAM.\n";
     std::string_view backend;
     unsigned dwell = 0, repeat = 1;
     bool march = false, paired = false, json = false;
@@ -248,18 +239,18 @@ int main(int argc, char** argv) {
             return 2;
         }
     }
-    if (backend.empty()) backend = "cpu-ref";
-    if (backend != "cpu-ref" && backend != "asic-sim" && backend != "asic") {
+    if (backend.empty()) backend = "ref";
+    if (backend != "ref" && backend != "rtl" && backend != "chip") {
         std::fputs(usage, stderr);
         return 2;
     }
-    auto transport = open_device(backend);
+    auto transport = open_transport(backend);
     if (!transport) {
         std::fprintf(stderr, "%s\n", transport.error().message.c_str());
         if (json) std::printf("{\"backend\":\"%s\",\"pass\":false,\"phase\":\"open\"}\n", backend.data());
         return 1;
     }
-    Test test{AsicClient(std::move(*transport)), backend != "cpu-ref"};
+    Test test{AsicClient(std::move(*transport)), backend != "ref"};
     const bool pass = test.run(dwell, repeat, march, paired);
     if (json) {
         std::printf("{\"backend\":\"%s\",\"pass\":%s,\"phase\":\"%s\",\"dwell_ms\":%u,"

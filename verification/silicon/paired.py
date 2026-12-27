@@ -16,7 +16,7 @@ EXPECTED = struct.pack("<48f", *Y)
 
 
 def header(path):
-    # Only build products contain expanded arrays. Penzai packs its own weights.
+    # Only build products contain expanded arrays. Shohin packs its own weights.
     def array(name, values, kind="uint8_t"):
         return f"constexpr {kind} {name}[] = {{" + ",".join(map(str, values)) + "};\n"
 

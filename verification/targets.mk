@@ -139,22 +139,25 @@ sim-gate: ## Simulate routed powered Profile-2 Rev 3 gate netlist (1 & 2 chips)
 	python3 verification/sim/run_fp32_chip.py --netlist "$(GATE_NETLIST)" --array 2 --output "$(TEST_OUT)"/fp32-rev3-gate-array2
 
 SILU_OUT ?= build/verification/silu
-SILICON_OUT ?= build/silicon
+RUNTIME := build/runtime
+.PHONY: runtime test-runtime
+runtime: ## Build the CPU reference, RTL simulator and diagnostic
+	cmake -S runtime -B $(RUNTIME) -DCMAKE_BUILD_TYPE=Release -DSHOHIN_WITH_VERILATOR=ON
+	cmake --build $(RUNTIME) --parallel 4
+
 .PHONY: check-silu check-silu-host silicon-test
 check-silu: ## Bound SiLU over [-10,10] and replay the revised segment through the RTL
 	python3 -B verification/system/check_silu.py "$(SILU_OUT)"
 	iverilog -g2012 -s silu_tb -o "$(SILU_OUT)/sim" hardware/ip/accelerator/core/fp32_epilogue.sv verification/sim/silu_tb.sv
 	cd "$(SILU_OUT)" && vvp ./sim
 
-check-silu-host: check-silu ## Check the same 8200 SiLU vectors in Penzai
-	$(CXX) -std=c++20 -O2 -I"$(PENZAI)/runtime/include" verification/system/check_silu.cpp "$(PENZAI)/runtime/core/packing.cpp" -o "$(SILU_OUT)/check"
+check-silu-host: check-silu ## Check the same 8200 SiLU vectors in the native runtime
+	$(CXX) -std=c++20 -O2 -I"runtime/include" verification/system/check_silu.cpp "runtime/core/packing.cpp" -o "$(SILU_OUT)/check"
 	"$(SILU_OUT)/check" < "$(SILU_OUT)/vectors.hex"
 
-silicon-test: ## Rehearse the destructive scratchpad and compute diagnostic on CPU and RTL
-	cmake -S verification/silicon -B "$(SILICON_OUT)" -DPENZAI="$(abspath $(PENZAI))" -DPENZAI_WITH_VERILATOR=ON
-	cmake --build "$(SILICON_OUT)" --parallel 4 --target shohin-diagnose
-	"$(SILICON_OUT)/shohin-diagnose" --backend cpu-ref --march --repeat 3 --paired
-	"$(SILICON_OUT)/shohin-diagnose" --backend asic-sim --json --march --repeat 3 --paired
+silicon-test: runtime ## Rehearse the destructive scratchpad and compute diagnostic on CPU and RTL
+	"$(RUNTIME)/shohin-diagnose" --backend ref --march --repeat 3 --paired
+	"$(RUNTIME)/shohin-diagnose" --backend rtl --json --march --repeat 3 --paired
 
 .PHONY: benchmark-bonsai
 benchmark-bonsai: ## Replay a captured 2B attention projection with and without overlap

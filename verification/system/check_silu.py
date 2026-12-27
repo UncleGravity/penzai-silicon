@@ -42,7 +42,7 @@ def main(out):
     print(json.dumps(summary))
     (out / "bounds.json").write_text(json.dumps(summary, indent=2) + "\n")
     # Both signs and interval ends in the revised segment, with one adjacent
-    # interval either side. Check RTL and Penzai against the same bit patterns.
+    # interval either side. Check RTL and Shohin against the same bit patterns.
     with (out / "vectors.hex").open("w") as f:
         for start in range(m.f32_to_bits(4.5) - 256, m.f32_to_bits(4.75) + 256, 256):
             for offset in (0, 255, 1 << 31, (1 << 31) + 255):
