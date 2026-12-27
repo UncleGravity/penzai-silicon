@@ -240,7 +240,7 @@ For every active output `(m, n)` (`0 ≤ m < M`, `0 ≤ n < N`):
        `sig24 = (mag >> (lead - 23))` if `lead >= 23` else `(mag << (23 - lead))`,
        `term_f32 = (sign_t << 31) | (exp_t << 23) | (sig24 & 0x7fffff)`.
    - **Truncating FP32 Accumulation (`acc = fadd_trunc(acc, term_f32)`):**
-     Bit-exact to `penzai/fpga/rtl/lib/fadd.v` (`MANT_W = 23`): flush-zero on `exp == 0`, truncating alignment shift (zero when `exp_diff > 24`), 25-bit add/sub, leading-one normalize, signed zero on underflow, saturate to `±FLT_MAX` (`0x7f7fffff` / `0xff7fffff`) on overflow.
+     The [reference adder](../../verification/reference/fp32_matmul.py) uses a 23-bit mantissa with flush-zero on `exp == 0`, truncating alignment shift (zero when `exp_diff > 24`), 25-bit add/sub, leading-one normalize, signed zero on underflow, saturate to `±FLT_MAX` (`0x7f7fffff` / `0xff7fffff`) on overflow.
 
 3. **Streaming Activation (`ACT_MODE`) & Bank-3 Commit:**
    - `ACT_NONE (0)`: `y = acc`.
@@ -262,7 +262,7 @@ For every active output `(m, n)` (`0 ≤ m < M`, `0 ≤ n < N`):
 ## 6. Host packing
 
 The weight bank expects panel data. A GGUF block also contains scale data and
-uses a different element order. Penzai’s `runtime/core/packing.cpp` separates
+uses a different element order. The [runtime packer](../../runtime/core/packing.cpp) separates
 `Sw` and repacks weights before transmission. Its `repack_gguf_tensor` uses K128
 for `Q1_0`, K64 for `Q2_0` and K32 for `Q4_0` and `Q8_0`. For `SHERRY34`,
 `pack_dense_projection` requires weights that already meet the quartet rule.

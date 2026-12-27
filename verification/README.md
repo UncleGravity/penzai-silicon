@@ -1,6 +1,6 @@
 # Verifying Shohin
 
-Run `nix develop .#core --command make test` from the repository root. This is the portable CI suite. It needs no PDK, board, model weights or Penzai checkout.
+Run `nix develop .#core --command make test` from the repository root. This is the portable CI suite. It needs no PDK, board or model weights.
 
 ## Choose a test
 
@@ -11,7 +11,7 @@ Run `nix develop .#core --command make test` from the repository root. This is t
 | Control logic | `make formal` | The [proof harnesses](formal) satisfy their assertions under the stated assumptions |
 | Clock enables | `make test-phase-gates` | Gated and ungated simulations agree through reset at both phases in all 15 states |
 | Model or documentation | `make check-docs` | The example, guide data, diagram and local links agree |
-| Penzai or bench software | `make check-silu-host silicon-test` | The [diagnostic](silicon/README.md) runs on CPU and RTL, including March C− and the second compute row |
+| Runtime or bench software | `make test-runtime check-silu-host silicon-test` | The [diagnostic](silicon/README.md) runs on CPU and RTL, including March C− and the second compute row |
 | New board | [Carrier checks](boards/README.md) and [supply replay](electrical/power/README.md) | Evidence applies only to the specified geometry, sources and load assumptions |
 
 Use `make check` for the digital regression subset during development. The full `make test` adds the [design fingerprint](physical/release.py), gate comparisons, proofs, SiLU sweep and documentation checks. A fingerprint failure means the sources differ from the manufacturing record. Investigate it separately from a functional failure. Never regenerate expected hashes just to pass CI.
@@ -30,15 +30,15 @@ The [bench executable](silicon/diagnose.cpp) sends identical jobs to the CPU, RT
 - [Bank ownership](formal/fp32_bank_overlap.sv) checks outstanding requests and response accounting. [Bank 2](formal/fp32_bank2_phase.sv) permits compute reads during scaling while restricting other accesses.
 - [Operand fetch](formal/fp32_fetch.sv) and [scaling](formal/fp32_scale.sv) check ordering and retirement. Simulation separately exercises loads, faults and reset recovery. Cover traces show that the interesting cases are reachable.
 
-## Checking Penzai with Accord
+## Checking inference with Accord
 
-With a paired Penzai checkout, run `nix develop .#accord --command make accord-quick` for a CPU/RTL comparison and Lean schedule checks. The [full suite](accord/README.md#try-it) adds hardware proofs and two-layer handoffs. These checks run separately from the portable suite.
+Run `nix develop .#accord --command make accord-quick` for a CPU/RTL comparison and Lean schedule checks. The [full suite](accord/README.md#try-it) adds hardware proofs and two-layer handoffs. These checks run separately from the portable suite.
 
 [Compare tile sizes](benchmarks/tiling/README.md) without model files. With the private exports, [check speech decisions](benchmarks/audio_intent/accord.md) or [replay Bonsai projections](benchmarks/bonsai/README.md).
 
 ## Powered and routed tests
 
-Use the [physical shell](../nix/README.md), the pinned PDK and a matching [Penzai](../docs/workspace.md#pair-the-hardware-and-runtime) checkout for bridge tests. Select the [build and layout](../hardware/targets/gf180-asic/README.md#choose-a-layout) explicitly. Use separate output paths for simultaneous runs.
+Use the [physical shell](../nix/README.md), the pinned PDK and the local [bridge](../hardware/targets/kr260-host/README.md) for bridge tests. Select the [build and layout](../hardware/targets/gf180-asic/README.md#choose-a-layout) explicitly. Use separate output paths for simultaneous runs.
 
 | Command | Coverage |
 | --- | --- |
@@ -46,7 +46,7 @@ Use the [physical shell](../nix/README.md), the pinned PDK and a matching [Penza
 | `make sim-array` | Distinct jobs on 2, 4 and 8 chips sharing the link, read back in reverse order |
 | `make verify-array` | Compare these RTL runs with the powered gates, including output hashes, cycles and second-row clock edges. Use `ARRAY_SIZES=2` for a quick run |
 | `make verify-equivalence` | RTL versus mapped and routed logic at state boundaries, plus supply connectivity |
-| `make verify-bridge` | Penzai AXI replay at 25 and 12.5 MHz, five-format accumulation and startup interruptions |
+| `make verify-bridge` | KR260 AXI replay at 25 and 12.5 MHz, five-format accumulation and startup interruptions |
 | `make verify-startup` | Random boots, powered RTL and gate resets, plus full-rate transaction interruptions |
 | `make review-gates` | Gate simulation, both bridge suites, equivalence and stopped-clock checks |
 | `make candidate-check` | Match the checkout, synthesized netlist, routed views, upload file and saved P4 power cases |

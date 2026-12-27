@@ -1,6 +1,6 @@
 # Working on Shohin
 
-Run commands from the root of `penzai-silicon`. A normal checkout includes the chip design, the FPGA bridge and module, the P4 KiCad carrier, a Python reference model and tests. You can learn the architecture and change the logic without installing foundry tools.
+Run commands from the repository root. A normal checkout includes the chip design, the host runtime, the FPGA bridge, the P4 KiCad carrier, a Python reference model and tests. You can learn the architecture and change the logic without installing foundry tools.
 
 ## Pick a starting point
 
@@ -10,32 +10,33 @@ Run commands from the root of `penzai-silicon`. A normal checkout includes the c
 | Explore memory and arithmetic | A browser | Open [docs/viz/index.html](viz/index.html) locally |
 | Compare the model and RTL | Nix with flakes enabled | `nix develop .#core --command make test-fp32` |
 | Run the portable test suite | Same core shell | `nix develop .#core --command make test` |
-| Run the host diagnostic on CPU and RTL | Compatible Penzai source | [Pair the hardware and runtime](#pair-the-hardware-and-runtime) |
+| Run the host diagnostic on CPU and RTL | Core shell | `make silicon-test` |
 | Turn RTL into a layout | Full [Nix environment](../nix/README.md) and the GF180 process design kit | [ASIC build guide](../hardware/targets/gf180-asic/README.md) |
 
 Use `nix develop .#core` to stay in the digital design shell. Run `make help` for individual tasks. The [verification guide](../verification/README.md) explains when to use simulation, formal proofs or electrical analysis.
 
-## Pair the hardware and runtime
-
-Use `main` in both repositories for development. To reproduce CI, check out the [Penzai](https://github.com/UncleGravity/penzai) commit pinned in the [Accord job](../.github/workflows/verification.yml). The [tapeout record](../releases/gf180mcu/README.md) preserves the older runtime used for manufacturing review. It predates the current CLI.
-
-Put the two directories next to each other as `penzai/` and `penzai-silicon/`. The diagnostic selects the current hardware checkout automatically. To use another runtime location, replace `../penzai` here.
+## Build the runtime
 
 ```sh
-nix develop .#core --command make check-silu-host silicon-test PENZAI="$PWD/../penzai"
+nix develop .#core
+make runtime
+shohin info
+shohin bench matmul --backend rtl --format q2 --m 1 --n 16 --k 64
 ```
 
-Penzai locates a sibling named `penzai-silicon` automatically. The CMake example sets the path explicitly so you can also use it with a differently named checkout. From the Penzai directory, run
+The core and Accord shells put [cli/](../cli/) on PATH. Outside either shell, use `cli/shohin` or `cli/accord`. The [CLI guide](cli.md) covers model packages and remote runs. Add Lean with `nix develop .#accord` for [Accord](../verification/accord/README.md).
 
-```sh
-cmake -S . -B build/quick -DPENZAI_WITH_VERILATOR=ON \
-  -DPENZAI_SANITIZERS=OFF -DPENZAI_WAFERSPACE_DIR="$PWD/../penzai-silicon"
-cmake --build build/quick --target penzai_bench penzai_project audio_ffn test_asic_wire --parallel 3
-ctest --test-dir build/quick -R asic_wire --output-on-failure
-./penzai bench matmul --backend asic-sim --format q2 --m 1 --n 16 --k 64
-```
+## Source map
 
-The CMake option keeps its original spelling for compatibility. The Vivado bridge scripts use the same sibling layout. Follow the [KR260 instructions](../hardware/targets/kr260-host/README.md) and [board precautions](../hardware/boards/shohin/README.md) before connecting hardware.
+| Directory | Responsibility |
+| --- | --- |
+| [runtime](../runtime/) | Model execution in Python, C++ tiling, packing, transports and optional ggml support |
+| [hardware](../hardware/) | SystemVerilog, ASIC implementation, FPGA bridge and KiCad board |
+| [verification](../verification/) | Independent [numerical reference](../verification/reference/), Accord, hardware tests and benchmarks |
+| [examples](../examples/) | Runnable examples and a [20-candidate sweep](architecture-search.md) |
+| [releases](../releases/) | Manufacturing identity and checksums |
+
+For the physical link, follow the [KR260 instructions](../hardware/targets/kr260-host/README.md) and [board precautions](../hardware/boards/shohin/README.md).
 
 ## What lives outside Git
 

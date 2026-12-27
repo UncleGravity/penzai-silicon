@@ -7,7 +7,7 @@ Run from the repository root. The [board](../../hardware/boards/shohin/README.md
 | Fresh checkout | `make pcb-power pcb-link power-check` | Source hashes, DC budget, saved lane and rail limits. Python only. |
 | After layout or schematic edits | `make pcb-check` | KiCad 10 ERC, BOM, 46 paths, refilled DRC and schematic parity, plus the two carrier screens. |
 | Power changes | `make pcb-power-replay` | [Startup, fault, stop, retry and unplug](power/README.md) with NumPy and ngspice. |
-| Host or scheduling changes | `make host-check pcb-workload` | Two bridge pin tests and a separate repeatable workload against the ASIC endpoint. Requires Penzai for the bridge, Icarus, Verilator, NumPy and C++. |
+| Host or scheduling changes | `make host-check pcb-workload` | Two bridge pin tests and a separate repeatable workload against the ASIC endpoint. Requires Icarus, Verilator, NumPy and C++. |
 | Fabrication review | `make pcb-order` | Local KiCad 10.0.7 export, layer and drill hashes, placement, BOM and paste agreement. See [assembly options](../../hardware/boards/shohin/assembly.md). |
 | Source parts | `make pcb-stock BOARDS=3` | Online lookup by public part number. Review any factory line that needs allocation confirmation. Stock can change before ordering. |
 
@@ -28,7 +28,7 @@ For regression tests run `python3 -m unittest verification.boards.manufacturing.
 
 The [per-lane data](signal/margins.json) use the outer envelope of the 85 °C buffer screen. Each pin entry gives the physical and logical signal, then worst steady setup and hold in ns. [The audit](signal/screen.py) checks all 44 payload and handshake pins at each speed. Clock pulse width and reset are separate. At 25 MHz the shorter clock margin is 0.333 ns. The 125 °C stress fails. The 35 immediate-sample misses during reset are covered only by the [controlled sequence](../../hardware/boards/shohin/host.md#link-timing).
 
-The [workload replay](workload/replay.py) checks transmitted frames, returned bytes, clocks, stalls and toggling. Run `make pcb-workload CAPTURE=/path/to/asic-sim-capture` for a Penzai capture, or omit CAPTURE for a model-free stress test. The [U17 estimate](workload/returns.py) tests a hypothetical local feed and capacitor C78. It does not solve the whole board or predict supply peaks at the die. Compare the same charge pulses with ngspice using `python3 -B -m verification.boards.workload.replay --spice`.
+The [workload replay](workload/replay.py) checks transmitted frames, returned bytes, clocks, stalls and toggling. Run `make pcb-workload CAPTURE=/path/to/capture` for a `shohin run --backend rtl` recording, or omit CAPTURE for a model-free stress test. The [U17 estimate](workload/returns.py) tests a hypothetical local feed and capacitor C78. It does not solve the whole board or predict supply peaks at the die. Compare the same charge pulses with ngspice using `python3 -B -m verification.boards.workload.replay --spice`.
 
 ## Reproducing the lab studies
 

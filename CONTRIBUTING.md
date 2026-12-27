@@ -4,7 +4,7 @@ Try [one tile](docs/architecture.md), then choose the smallest [test](verificati
 
 | Changing | Include in the change |
 | --- | --- |
-| Arithmetic or commands | Update the [contract](docs/spec/fp32-block-matmul.md), reference model and RTL together. Include an example and check stalls, faults and reset. Identify any matching Penzai change. |
+| Arithmetic or commands | Update the [contract](docs/spec/fp32-block-matmul.md), reference model and RTL together. Include an example and check stalls, faults and reset. Check the matching runtime code with `make test-runtime accord-quick`. |
 | Hardware integration | Keep process-specific cells in the target wrapper. Verify both the shared logic and the affected target. |
 | Layout | Use a fresh run directory. Record inputs, commands, worst margins and exclusions in a new [review](releases/gf180mcu/README.md). Preserve earlier evidence. |
 | Boards | Run the [KiCad checks](hardware/boards/README.md). Recheck mechanical fit and affected channels when changing components or geometry. |

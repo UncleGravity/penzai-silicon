@@ -20,11 +20,25 @@ The [example](examples/matmul.py) prints the memory writes and commands for a si
 
 **Why is the sixth value 2.0?** [Follow the calculation](docs/architecture.md) or open [the interactive guide](docs/viz/index.html) in a local browser. Select a memory bank on the die, inspect each output and see the bytes that cross the link. The guide runs offline.
 
+## Run a model
+
+This repository contains the host runtime, the KR260 bridge, the chip and its carrier board. You can run the same matrix operations on a CPU or on the simulated chip. Start with a small classifier that distinguishes two tones.
+
+```sh
+nix develop .#accord
+make runtime
+uv run --locked --extra export examples/tone.py build/tone
+shohin run build/tone build/tone/high.wav --backend rtl --capture build/high
+accord check build/high --rtl
+```
+
+Expect `high`. [Accord](verification/accord/README.md) checks the decision against the original graph and replays the recorded projections on the RTL. No board or private model is needed.
+
 ## Where Shohin fits
 
-[Penzai](https://github.com/UncleGravity/penzai) keeps the model in host memory and divides large layers into small multiplications called tiles. The Kria KR260 FPGA carries commands, tile data and results between the host and Shohin.
+The host keeps the model in memory and splits large matrix multiplications into tiles. The KR260 FPGA sends tiles to Shohin and returns the results.
 
-![Penzai schedules tiles. The KR260 moves them to and from Shohin, where two rows of 16 lanes share weights and a scaler.](docs/diagrams/architecture.svg)
+![The host schedules tiles. The KR260 moves them to and from Shohin, where two rows of 16 lanes share weights and a scaler.](docs/diagrams/architecture.svg)
 
 **Hardware status.** The P4 layout meets 25 MHz in simulation. Silicon measurements are pending. Use the [five-pair carrier](hardware/boards/shohin/README.md), four write groups and [controlled startup](docs/project-status.md). Start at 12.5 MHz. The three-pair carrier has a different power pinout.
 
@@ -35,7 +49,7 @@ The [example](examples/matmul.py) prints the memory writes and commands for a si
 | Understand the chip | [Architecture](docs/architecture.md) · [SystemVerilog source map](hardware/ip/accelerator/README.md) |
 | Write a driver | [Commands and arithmetic](docs/spec/fp32-block-matmul.md) · [Pins and reset](docs/spec/physical-link.md) |
 | Run tests and simulations | [Development setup](docs/workspace.md) · [Verification](verification/README.md) |
-| Check a WAV from a clean checkout | [Public classifier and Accord replay](verification/accord/README.md#check-a-recorded-decision) |
+| Run inference or compare model shapes | [CLI and Python](docs/cli.md) · [Architecture search](docs/architecture-search.md) |
 | Check inference on Shohin | [Accord](verification/accord/README.md) · [Tile selection](verification/benchmarks/tiling/README.md) · [Bonsai replay](verification/benchmarks/bonsai/README.md) |
 | Estimate an audio workload | [Speech encoder cost model](verification/benchmarks/audio_intent/README.md#estimate-the-encoder-cost) |
 | Explore the hardware | [ASIC](hardware/targets/gf180-asic/README.md) · [KR260 bridge](hardware/targets/kr260-host/README.md) |

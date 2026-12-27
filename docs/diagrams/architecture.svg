@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 418" width="1080" height="418" role="img" aria-labelledby="title desc">
-  <title id="title">How a tile moves between Penzai and Shohin</title>
-  <desc id="desc">Penzai on a Kria KR260 sends weights, inputs and scales through the FPGA bridge. In Shohin, four banks of SRAM feed two rows of sixteen lanes and a shared scaler. Results can be reused on chip or returned to Penzai.</desc>
+  <title id="title">How a tile moves between the host and Shohin</title>
+  <desc id="desc">The host runtime on a Kria KR260 sends weights, inputs and scales through the FPGA bridge. In Shohin, four banks of SRAM feed two rows of sixteen lanes and a shared scaler. Results can be reused on chip or returned to Penzai.</desc>
   <defs>
     <style>
       text { font: 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #f6f5ef }
@@ -22,7 +22,7 @@
   <text x="1027" y="63" class="small" text-anchor="end">16 KiB SRAM · 32 lanes</text>
   <rect x="27" y="91" width="181" height="231" rx="9" fill="#20363c"/>
   <g text-anchor="middle">
-    <text x="118" y="141" class="title">Penzai</text>
+    <text x="118" y="141" class="title">Host CPU</text>
     <text x="118" y="172" class="small">Model in DRAM</text>
     <path d="M48 205H187" stroke="#426065"/>
     <text x="118" y="251">FPGA bridge</text>

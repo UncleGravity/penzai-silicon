@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 
 root = Path(__file__).resolve().parents[1]
 pages = list(root.glob("*.md"))
-for name in ("docs", "hardware", "nix", "releases", "verification", "model"):
+for name in ("docs", "hardware", "nix", "releases", "verification", "runtime", "examples", "cli"):
     pages.extend((root / name).rglob("*.md"))
 pages.append(root / "docs/viz/index.html")
 ElementTree.parse(root / "docs/diagrams/architecture.svg")

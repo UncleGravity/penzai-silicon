@@ -4,7 +4,7 @@ A model can be much larger than Shohin’s 16 KiB of on-chip memory. The host ke
 
 ![The host sends weights and inputs over a 32-bit link and receives results over an 8-bit link. Shohin computes tiles in local memory.](diagrams/architecture.svg)
 
-- **Penzai** schedules layers, packs numbers into bytes and handles operations such as attention and normalization.
+- **The host runtime** schedules layers, packs numbers into bytes and handles operations such as attention and normalization.
 - **The KR260 FPGA** translates host requests into transfers on the chip’s pins.
 - **Shohin** multiplies tiles, applies scales and can prepare the next layer’s inputs.
 
@@ -71,7 +71,7 @@ For this tile, the host waits and reads 64 bytes from bank 3. There are two usef
 
 ## From commands to pins
 
-The host sends 32 bits per transfer and receives eight. Each direction has a ready/valid handshake and CRC-32C error detection. Penzai polls the bridge for the reply to `WAIT`. The host can use polling without an interrupt wire.
+The host sends 32 bits per transfer and receives eight. Each direction has a ready/valid handshake and CRC-32C error detection. The runtime polls the bridge for the reply to `WAIT`. The host can use polling without an interrupt wire.
 
 [Follow a command through the RTL](../hardware/ip/accelerator/README.md) · [Physical link and reset](spec/physical-link.md) · [Timing and power](project-status.md)
 
