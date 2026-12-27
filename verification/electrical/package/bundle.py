@@ -23,7 +23,9 @@ def check(path, expected):
 def verify(bundle, pdk=DEFAULT_PD, archive=None):
     manifest = json.loads((HERE / "sources.json").read_text())
     for key, digest in manifest["checkout"].items():
-        check(ROOT / key, digest)
+        # The signed record uses the path in the historical checkout.
+        path = key.replace("hardware/boards/motherboard/", "build/boards/fixtures/motherboard/")
+        check(ROOT / path, digest)
     for key, digest in manifest["pdk"].items():
         check(pdk / key, digest)
     for name, item in manifest["models"].items():

@@ -4241,7 +4241,7 @@
 		)
 		(symbol "TPS25940A_1_1"
 			(pin input line
-				(at -17.78 -16.51 0)
+				(at -17.78 -13.97 0)
 				(length 3.81)
 				(name "DEVSLP"
 					(effects

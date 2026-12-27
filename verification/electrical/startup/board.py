@@ -14,7 +14,7 @@ from itertools import product
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-BOARDS = ROOT / "hardware/boards"
+BOARDS = ROOT / "build/boards/fixtures"
 MB = BOARDS / "motherboard/kr260-motherboard.kicad_pcb"
 FP = BOARDS / "ecp5-module/ecp5-module.kicad_pcb"
 LPF = ROOT / "hardware/targets/ecp5-accelerator/constraints/ecp5u25-cabga256-draft.lpf"

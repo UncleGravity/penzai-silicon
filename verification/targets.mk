@@ -1,7 +1,7 @@
 # Run from the repository root. Only the powered and physical suites use a PDK.
 .PHONY: test check formal formal-ingress formal-fp32-overlap formal-bank2-phase test-fp32 test-unit test-bench sim-chip sim-gate
 
-test: check-design check test-phase-gates formal check-silu check-docs ## Run the complete portable suite
+test: pcb-link pcb-power check test-phase-gates formal check-silu check-docs ## Run the complete portable suite
 
 .PHONY: check-design check-release
 check-design: ## Match the RTL and physical inputs to the manufacturing record
@@ -189,7 +189,7 @@ review-gates: ## Run powered gates, bridge recovery and equivalence on the selec
 	$(MAKE) sim-gate verify-bridge verify-startup verify-equivalence verify-clock-stop \
 		TEST_OUT="$(REVIEW_OUT)/gates" PHASE1_OUT="$(REVIEW_OUT)/gates"
 
-LINK_TOOLS = hardware/boards/sim/link
+LINK_TOOLS = verification/boards/legacy/link
 NATIVE_GEOMETRY ?= build/boards/geometry/native.json
 RESET_CHANNEL ?= $(REVIEW_OUT)/reset/summary.json
 legacy-review-link: ## Historical board only. Combine extracted chip and board timing with a routed Penzai FPGA build

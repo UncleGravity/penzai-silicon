@@ -1,6 +1,6 @@
 # Optional manufacturer files
 
-You can open the schematics, inspect the layout and run electrical checks without these files. The two Würth headers need STEP files for a complete KiCad 3D view and `make pcb-legacy-fit`. The PDFs are for reference only.
+You can open the schematics, inspect the layout and run electrical checks without these files. The two Würth headers need STEP files for a complete KiCad 3D view and `make pcb-fit`. The PDFs are for reference only.
 
 ## Restore the headers
 
@@ -25,4 +25,4 @@ These two project footprints are modified for this board. The original library m
 - [61204021621](../../footprints/Waferspace.pretty/Wurth_61204021621_2x20_P2.54mm_Vertical.kicad_mod) uses the manufacturer's pad numbering and drill sizes with project-specific references and a local model link.
 - [61301221021](../../footprints/Waferspace.pretty/Wurth_61301221021_2x06_P2.54mm_Horizontal_KR260.kicad_mod) uses KR260 mating-contact numbering and a local model link. Preserve the pin order when comparing it with the [original footprint](https://github.com/WurthElektronik/KiCad-Library/blob/ddb5a9ea669b907f009f764b245e39d32ac15bd1/footprints/Connector_THT_Wurth.pretty/J_Wurth_WR-PHD_61301221021.kicad_mod).
 
-Three footprints adapt the [KiCad 10 footprint library](https://gitlab.com/kicad/libraries/kicad-footprints). The [USB4105](../../footprints/Waferspace.pretty/USB_C_GCT_USB4105_16P_Horizontal.kicad_mod) changes the outer ground pad corners. The [M2](../../footprints/Waferspace.pretty/MountingHole_2.2mm_M2_Courtyard6mm.kicad_mod) and [M3](../../footprints/Waferspace.pretty/MountingHole_3.2mm_M3_Courtyard7mm.kicad_mod) mounting holes add hardware courtyards on both sides. See the [KiCad library license](https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/LICENSE.md).
+The [M3 mounting hole](../../footprints/Waferspace.pretty/MountingHole_3.2mm_M3_Courtyard7mm.kicad_mod) adapts the [KiCad 10 footprint library](https://gitlab.com/kicad/libraries/kicad-footprints) with a hardware courtyard. See the [KiCad library license](https://gitlab.com/kicad/libraries/kicad-footprints/-/blob/master/LICENSE.md).

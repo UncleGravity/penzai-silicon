@@ -241,7 +241,10 @@ def check_wiring(design, rows):
             forward = role == "forward"
             source, load = (header, socket) if forward else (socket, header)
             filtered = header.endswith((".1", ".2")) and not header.startswith("J7.")
-            rin = "22R" if filtered else None
+            rin = "5R1" if signal == "link_clk" else "22R" if filtered else None
+            if signal == "link_clk":
+                on("K_CLK_SRC", "J6.3", "R143.1")
+                on("K_CLK", "R143.2", "RN17.1", "U12.2")
             rout = "47R"
             if not forward:
                 rin, rout = "68R", "28R" if filtered else "62R"

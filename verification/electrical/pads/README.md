@@ -22,7 +22,7 @@ outputs at each process, voltage and temperature point. Where a ramp falls
 below the first Liberty point, it also replays that table boundary. The
 10–90% measurements use ideal supplies and the retained lumped load for
 each pin. Use the [package study](../package/README.md) for simultaneous
-switching and the [channel analysis](../../../hardware/boards/sim/README.md)
+switching and the [channel analysis](../../../hardware/boards/shohin/routing.md)
 for receiver timing.
 
 In `pad-sweep/summary.json`, `strict_pad_sweep_pass` preserves the original

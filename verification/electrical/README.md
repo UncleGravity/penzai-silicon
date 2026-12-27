@@ -18,6 +18,6 @@ The two gate replays need private inputs. The other power commands can run witho
 
 ## When the board or model changes
 
-- Check the [host wiring](../../hardware/boards/shohin/host.md), [reset and isolation](startup/README.md) with the new geometry, then test each power sequence.
+- Check the [host wiring](../../hardware/boards/shohin/host.md), [split-rail sequencing and isolation](../boards/power/README.md) with the new geometry, then test each power sequence.
 - Check [supply margins](power/README.md) at the die, [SRAM reads and writes](sram/README.md) at the lowest local voltage, and [pad transitions](pads/README.md) and [coupling](package/README.md) at the receivers.
 - Use the matching layout, channel and FPGA timing to check the link. Keep legacy fixture results separate from measurements of the active board.

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "hardware/boards/sim/link"))
+sys.path.insert(0, str(ROOT / "verification/boards/legacy/link"))
 from extract import checked_graphs, inventory
 from reset_channel import COB, MB, check_reset_route, sha
 

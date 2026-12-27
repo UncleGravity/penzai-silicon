@@ -16,7 +16,7 @@ from pathlib import Path
 from implement import DEFAULT_BUILD, ROOT, digest, read_json, routed_layout
 from signoff import run_openroad
 
-sys.path.insert(0, str(ROOT / "hardware/boards/sim/link"))
+sys.path.insert(0, str(ROOT / "verification/boards/legacy/link"))
 import rev3_sta as sta
 
 RELEASE = ROOT / "artifacts/releases/sherry-2026-11-27"

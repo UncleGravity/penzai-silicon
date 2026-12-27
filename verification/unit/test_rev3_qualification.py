@@ -10,7 +10,7 @@ from zipfile import ZipFile
 TARGETS = Path(__file__).resolve().parents[2] / "hardware/targets"
 sys.path.insert(0, str(TARGETS / "kr260-host"))
 sys.path.insert(0, str(TARGETS / "gf180-asic/profile2-fp32"))
-sys.path.insert(0, str(TARGETS.parent / "boards/sim/link"))
+sys.path.insert(0, str(TARGETS.parents[1] / "verification/boards/legacy/link"))
 
 import bridge_review
 import reset_assertion

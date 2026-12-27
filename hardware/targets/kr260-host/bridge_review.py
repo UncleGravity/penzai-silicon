@@ -25,7 +25,7 @@ def read(path):
 
 def exported_image(directory, penzai):
     """Match a bitstream build to its live sources and Bootgen export."""
-    sys.path.insert(0, str(ROOT / "hardware/boards/sim/link"))
+    sys.path.insert(0, str(ROOT / "verification/boards/legacy/link"))
     from compare import bit_payload
 
     manifest = {r["key"]: r["value"] for r in table(directory / "manifest.tsv")}

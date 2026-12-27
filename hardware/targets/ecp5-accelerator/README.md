@@ -45,4 +45,4 @@ make ecp5-image ECP5_RUN=build/fpga/portable-ecp5-run \
   ECPUNPACK=build/tools/ecp5/bin/yowasp-ecpunpack
 ```
 
-[Native ECP5 PCB](../../boards/ecp5-module/ecp5-module.kicad_pro) · [Bench procedure](../../boards/bringup.md)
+[Archived PCB and bench procedure](../../../verification/boards/legacy/README.md)

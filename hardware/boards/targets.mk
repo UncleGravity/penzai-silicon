@@ -1,13 +1,13 @@
 PCB_DIR = hardware/boards
 KICAD_CLI ?= kicad-cli
-KICAD_PYTHON ?= /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/3.9/bin/python3
 export KICAD_CLI
 
 .PHONY: pcb-check pcb-power pcb-power-replay
-pcb-check: pcb-placement pcb-power ## Check the P4 carrier with KiCad and review its saved electrical results
+pcb-check: pcb-placement pcb-power pcb-link ## Check the P4 carrier with KiCad and review its saved electrical results
 
-pcb-power-replay: ## Rerun all 84 P4 startup and rail fault cases in ngspice (NumPy)
+pcb-power-replay: pcb-power ## Run startup, skew, shutdown and feedback screens (NumPy, ngspice)
 	python3 -B $(PCB_DIR)/shohin/power.py --replay
+	python3 -B verification/boards/power/replay.py
 
 pcb-power: ## Check the P4 lab setpoints and saved board results without ngspice
 	python3 -B $(PCB_DIR)/shohin/power.py
@@ -29,55 +29,44 @@ pcb-placement: pcb-host ## Check Shohin board DRC, connectivity and schematic pa
 pcb-host: pcb-power-check ## Trace the buffered host paths between the KR260 and the Shohin socket
 	python3 -B $(PCB_DIR)/shohin/host.py
 
-# Archived fixed-supply fixtures.
-.PHONY: pcb-legacy-check pcb-legacy-baseline pcb-legacy-sim pcb-legacy-review pcb-legacy-assembly
-pcb-legacy-check: ## Run native electrical, parity, socket and population checks on the fixed 3.3 V pair
-	python3 -B $(PCB_DIR)/check.py
+.PHONY: pcb-link pcb-link-replay pcb-host-replay pcb-workload pcb-fit pcb-models
+pcb-link: check-design ## Audit both saved P4 link profiles against all 44 active lane assignments
+	python3 -B -m verification.boards.signal.screen
 
-pcb-legacy-baseline: ## Require the exact reviewed native boards and complete native endpoint hashes
-	python3 -B $(PCB_DIR)/check.py --baseline
+pcb-link-replay: pcb-link ## Recompose both profiles and verify the archived firmware (local studies)
+	bash verification/boards/signal/replay.sh
 
-pcb-legacy-sim: host-legacy-prepare ## Extract actual signal routes and compare with the retained Sherry link inputs
-	"$(KICAD_PYTHON)" -B $(PCB_DIR)/sim/link/extract.py --output build/boards/geometry
-	python3 -B $(PCB_DIR)/sim/link/compare.py --host "$(HOST_RUN)"
+pcb-host-replay: pcb-link ## Rerun host channel simulations (local models, KiCad, ngspice)
+	bash verification/boards/signal/replay.sh --host
 
-pcb-legacy-review: pcb-legacy-check pcb-legacy-routing ## Render both schematic hierarchies
-	"$(KICAD_CLI)" sch export pdf -o build/boards/checks/motherboard/schematic.pdf $(PCB_DIR)/motherboard/kr260-motherboard.kicad_sch
-	"$(KICAD_CLI)" sch export pdf -o build/boards/checks/ecp5-module/schematic.pdf $(PCB_DIR)/ecp5-module/ecp5-module.kicad_sch
+pcb-workload: pcb-link ## Replay public stress or CAPTURE=... against RTL (Verilator, NumPy)
+	python3 -B -m verification.boards.workload.replay $(if $(CAPTURE),"$(CAPTURE)") $(if $(LINK_STUDY),--link "$(LINK_STUDY)")
 
-pcb-legacy-assembly: ## Generate a checked local fabrication, paste and PCBA draft for the 3.3 V pair
-	python3 -B $(PCB_DIR)/assembly.py
-
-.PHONY: pcb-legacy-routing
-pcb-legacy-routing: ## Audit both routed layouts and the module USB differential pair
-	mkdir -p build/boards/routing
-	"$(KICAD_PYTHON)" -B $(PCB_DIR)/tools/check_routing.py --board $(PCB_DIR)/motherboard/kr260-motherboard.kicad_pcb --output build/boards/routing/motherboard.json
-	"$(KICAD_PYTHON)" -B $(PCB_DIR)/tools/check_routing.py --board $(PCB_DIR)/ecp5-module/ecp5-module.kicad_pcb --output build/boards/routing/ecp5-module.json
-	"$(KICAD_PYTHON)" -B $(PCB_DIR)/tools/check_usb_geometry.py --board $(PCB_DIR)/ecp5-module/ecp5-module.kicad_pcb --output build/boards/routing/usb.json
-
-EM_ARGS ?= --help
-.PHONY: pcb-em
-pcb-em: ## Prepare or review the pinned optional gerber2ems/openEMS calibration fixture
-	python3 -B $(PCB_DIR)/sim/em/run.py $(EM_ARGS)
-
-PCB_FIT_OUT ?= build/boards/mechanical
-KR260_STEP ?= artifacts/boards/KR260-A02.stp
-COB_PCB ?= artifacts/boards/mezzanine-1x0p5.kicad_pcb
-FREECAD_PYTHON ?= /Applications/FreeCAD.app/Contents/Resources/bin/python
-.PHONY: pcb-models pcb-legacy-fit
 pcb-models: ## Verify the Würth STEP files or restore them from PCB_VENDOR_DIR
 	python3 -B $(PCB_DIR)/tools/restore_parts.py $(if $(PCB_VENDOR_DIR),--from-dir "$(PCB_VENDOR_DIR)")
 
-pcb-legacy-fit: pcb-models ## Check nominal mated bodies using the pinned AMD STEP and FreeCAD
-	"$(KICAD_PYTHON)" -B $(PCB_DIR)/mechanical/review_assembly.py prepare --output "$(PCB_FIT_OUT)" $(if $(KR260_STEP_ARCHIVE),--host-archive "$(KR260_STEP_ARCHIVE)",--host-step "$(KR260_STEP)")
-	"$(FREECAD_PYTHON)" -B $(PCB_DIR)/mechanical/review_assembly.py check --output "$(PCB_FIT_OUT)"
-	"$(FREECAD_PYTHON)" -B $(PCB_DIR)/mechanical/check_bodies.py --directory "$(PCB_FIT_OUT)"
+pcb-fit: pcb-models ## Recheck mated CoB, headers, ribbon and clearances (local models, Mac)
+	bash verification/boards/mechanical/fit.sh
 
-.PHONY: pcb-legacy-link-baseline
-pcb-legacy-link-baseline: pcb-legacy-sim host-legacy-review ## Compare the fresh routed host configuration and timing against the retained board/link study
-	python3 -B $(PCB_DIR)/sim/link/compare.py --host "$(HOST_RUN)" --routed --summary build/boards/host-link-comparison.json
+.PHONY: pcb-order pcb-order-hand-fit-u11 pcb-stock pcb-fixtures
+pcb-order: pcb-check pcb-dfm ## Export and verify Gerbers, drill, stencil, BOM and placements locally
+	python3 -B -m verification.boards.manufacturing.export
 
-.PHONY: pcb-legacy-fit-cob
-pcb-legacy-fit-cob: ## Check the selected Run 2 CoB against a completed pcb-legacy-fit assembly (COB_PCB supplies its native board)
-	"$(KICAD_PYTHON)" -B $(PCB_DIR)/mechanical/prepare_cob.py --board "$(COB_PCB)" --directory "$(PCB_FIT_OUT)"
-	"$(FREECAD_PYTHON)" -B $(PCB_DIR)/mechanical/check_cob.py --directory "$(PCB_FIT_OUT)"
+pcb-order-hand-fit-u11: pcb-check pcb-dfm ## Separate package for fitting exact U11 by hand before power
+	python3 -B -m verification.boards.manufacturing.export --hand-fit-u11
+
+BOARDS ?= 3
+pcb-stock: pcb-power ## Look up public JLCPCB codes for BOARDS assemblies (online)
+	python3 -B verification/boards/manufacturing/stock.py --boards "$(BOARDS)" $(if $(filter 1,$(HAND_FIT_U11)),--hand-fit-u11)
+
+pcb-fixtures: ## Restore historical control boards under build/ from Git
+	@set -e; dst=build/boards/fixtures; mkdir -p build/boards; \
+	test ! -e "$$dst" || { echo "Keep existing $$dst. Use a clean build to restore."; exit 1; }; \
+	tmp=$$(mktemp -d build/boards/restore.XXXXXXXX); \
+	git archive -o "$$tmp/fixtures.tar" a2ead43ae4b5fec66944528ecd454c12192cba16 -- hardware/boards; \
+	tar -xf "$$tmp/fixtures.tar" -C "$$tmp"; mv "$$tmp/hardware/boards" "$$dst"; \
+	rm "$$tmp/fixtures.tar"; rmdir "$$tmp/hardware" "$$tmp"
+
+.PHONY: pcb-dfm
+pcb-dfm: ## Check the Shohin carrier against fresh KiCad manufacturing plots (Shapely 2)
+	python3 -B -m verification.boards.manufacturing.dfm

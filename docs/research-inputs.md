@@ -4,20 +4,14 @@ The [digital tests](workspace.md) run without these files. Keep models, recordin
 
 ## Populated PCB fit
 
-The [board guide](../hardware/boards/README.md) distinguishes the P4 carrier from the legacy board pair. These fit tests apply to the legacy pair only. Restore the two optional connector models using the [part inventory](../hardware/boards/shared/references/parts/README.md) before running the populated fit checks.
+Restore the two Würth header models from the [part inventory](../hardware/boards/shared/references/parts/README.md). Install the [AMD KR260 A02 STEP](../hardware/boards/shared/references/mechanical/kr260-mechanics.json) at `artifacts/boards/KR260-A02.stp` and the [Run 2 half-slot native board](../hardware/boards/shared/references/cob/README.md) at `artifacts/boards/mezzanine-1x0p5.kicad_pcb`.
 
 ```sh
 make pcb-models PCB_VENDOR_DIR=/path/to/downloaded/models
-make pcb-legacy-fit
-make pcb-legacy-fit-cob
+make pcb-fit
 ```
 
-The fit checks verify the source geometry against tracked hashes and write to `build/boards/mechanical/`.
-
-| Source | Default path | Override |
-| --- | --- | --- |
-| [AMD KR260 A02](../hardware/boards/shared/references/mechanical/kr260-mechanics.json) | `artifacts/boards/KR260-A02.stp` | `KR260_STEP` or `KR260_STEP_ARCHIVE` for the XTP744 ZIP |
-| [wafer.space Run 2 carrier](../hardware/boards/shared/references/cob/manifest.json) | `artifacts/boards/mezzanine-1x0p5.kicad_pcb` | `COB_PCB` |
+The full [P4 replay](../verification/boards/README.md#reproducing-the-lab-studies) requires macOS with KiCad 10, FreeCAD and the local fit archives. Results go to `build/boards/shohin/fit/`.
 
 ## Model experiments
 

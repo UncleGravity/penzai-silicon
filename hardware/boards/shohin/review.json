@@ -1,0 +1,91 @@
+{
+  "inputs": {
+    "Shohin.kicad_sym": "17193201d2eca09e4815b341e6179b215a73fcb88ba73e3030d39076f7574a3a",
+    "bom.csv": "8842f4f2e39f33b1dac3848dfb898f9cce224c18d8972f0c027bca5124c5be4e",
+    "connectors.kicad_sch": "acc2d58cf3e825443f007408e88897caa1397e4b1921b711d56b327614dce862",
+    "enable.kicad_sch": "46b90b0907f4c22c4d0bc40d48536a4bdb68af0a5198ffa7522d8cb77922e7af",
+    "forward-high.kicad_sch": "3fa19f41efe8991541a2a3a284724b0223c05cf0ace9c7651db734f165cd049a",
+    "forward-low.kicad_sch": "074d5d8c71b5bc3447a536704b97fbe2117783127778b4fdf148a2aff57e1757",
+    "fp-lib-table": "016d52cd16cc208a7e34bf4059d1d6ab3b753baac43a14cfd0d967a68f2dbd4a",
+    "host.csv": "896d44b76056c87902b7d5ee80f96341aa4f1866b691e4026cafa649d991b1c4",
+    "link.kicad_sch": "126444515a589f84e1417fdaba72afa26eaf01d3c3f62cea64705f6328ff44fa",
+    "protection.kicad_sch": "3d84f8e9c00f32f4c1e6bae60f6889d5e7f8b289df8577d592f61134e079e88d",
+    "rails.kicad_sch": "ce33321bd35a25f61b02f060dc8155c32175aa0430bfa631b3fe35d5b46f5f97",
+    "shohin.kicad_pcb": "07a41554f18f03f42f9e43529f1875d144bf6eb46e4163648ac28d8edc692fab",
+    "shohin.kicad_pro": "aa8fbffc0e2f3c839ddcba8569bd715581d7aede9f4a7d102d74f77570b5c25c",
+    "shohin.kicad_sch": "db97d47ba449be7ad9c1b5e1397d456218a3367ad9965cb9291e3dc30cd69834",
+    "socket.kicad_sch": "2bd75a95e9f3914542175598f0818225ac5caeff79e70dcb4ebd68778646adaf",
+    "sym-lib-table": "07d4c156d776ab39104a3984cd3dab3624e907242028552fef99ec99d8d9dd2c"
+  },
+  "startup": {
+    "normal_pass_36": 36,
+    "tracking_min_dynamic_mV": 18.78,
+    "latest_UV_ms": 14.559,
+    "faults_48": 48,
+    "latest_fault_us": 81.92,
+    "dV_min_mV": -82.93,
+    "dV_max_mV": 60.641
+  },
+  "dc": {
+    "activity": {
+      "J2_mA": 270.965,
+      "AUX_mA": 163.765,
+      "J2_to_regulator_inputs_mV": {
+        "U7": 1.854552,
+        "U8": 1.616035,
+        "U3": 2.145077
+      },
+      "AUX_drop_mV": 1.460541,
+      "AUX_IC": "U17"
+    },
+    "stronger": {
+      "J2_mA": 273.54706,
+      "AUX_mA": 166.34706,
+      "J2_to_regulator_inputs_mV": {
+        "U7": 1.869882,
+        "U8": 1.630913,
+        "U3": 2.169407
+      },
+      "AUX_drop_mV": 1.483865,
+      "AUX_IC": "U17"
+    },
+    "elevated": {
+      "J2_mA": 366.0,
+      "AUX_mA": 180.0,
+      "J2_to_regulator_inputs_mV": {
+        "U7": 2.47154,
+        "U8": 2.279774,
+        "U3": 2.740203
+      },
+      "AUX_drop_mV": 1.62424,
+      "AUX_IC": "U17"
+    },
+    "full": {
+      "J2_mA": 384.81628,
+      "AUX_mA": 198.81628,
+      "J2_to_regulator_inputs_mV": {
+        "U7": 2.582877,
+        "U8": 2.388,
+        "U3": 2.917584
+      },
+      "AUX_drop_mV": 1.76455,
+      "AUX_IC": "U17"
+    }
+  },
+  "channels": {
+    "stimuli": 660,
+    "resolved": 660,
+    "all_finite": true,
+    "midpoint_repeats": [],
+    "clock_repeats": 0,
+    "clock_pulse_issues": 0,
+    "ground_gaps": 0,
+    "peak_clamp_mA": 3.4954987704951,
+    "low_level_repeats": {
+      "H": 5,
+      "D": 0,
+      "B": 21,
+      "R": 0
+    }
+  }
+}

@@ -56,12 +56,14 @@ device tree and actual hardware still need verification. Keep SW1 off
 during configuration and verify the byte order and guard before enabling
 the link. Do not use the legacy R80 removal procedure.
 
+The [firmware recipe](shohin/export/README.md) audits the two archived P4 checkpoints before exporting images.
+
 ## Historical fixture
 
 The standalone VIO exerciser and straight-through tops in [rtl/](rtl/) target
-the [single-supply fixture](../../boards/bringup.md). Its R80 removal procedure
+the [single-supply fixture](../../../verification/boards/legacy/README.md). Its R80 removal procedure
 applies only to that fixture. Never power Shohin from it.
 
 Use `make host-legacy-prepare` and `make host-legacy-review HOST_RUN=PATH`
-to stage and audit the historical VIO image. `make pcb-legacy-sim` and
+to stage and audit the historical VIO image. `make pcb-fixtures` and
 `make legacy-review-link` use the corresponding historical board evidence.

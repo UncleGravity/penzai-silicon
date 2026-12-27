@@ -1,0 +1,31 @@
+**Local package for quoting. Confirm part matches and process options in the live preview.** Check `shasum -a 256 -c SHA256SUMS` in this directory. For a quote use only `shohin-fab.zip`, `shohin-bom.csv` and `shohin-cpl.csv`. Keep the remaining files for inspection. Quantities are per board.
+
+## Fabricator
+
+- Request 100 × 100 mm **routed** outline with R2 corners. Use the profile centerline. The 0.05 mm plotting pen extends beyond it. Copper reaches 0.3005 mm from the edge. Avoid V-cuts.
+- Confirm six-layer [JLC06161H-1080C](https://jlcpcb.com/impedance/), 1.6 mm, ENIG, green mask and white silk on both faces. L1–L6 carry signals, GND, VIO, VCORE/AUX, GND and signals/V5 respectively. Request tented vias on both faces.
+- Confirm 587 vias, 48 Pmod bores **finished at 1.02 ±0.05 mm**, 40 IDC bores at 1.10 mm, four plated J2 slots and eight unplated holes. J2 slot width is 0.60 mm with two lengths each of 1.40 and 1.70 mm. Confirm the 0.15 mm end rings and both 0.65 mm USB locator holes.
+- Review the 0.20 mm wide J1 and U1 lands, 0.15 mm mask webs and any clipped polarity marks against [process limits](https://jlcpcb.com/capabilities/pcb-capabilities). Separate copper islands have at least 0.13 mm clearance. Review four local branch junctions on EN_HOST_N, K_RREADY, D24 and D27 under the same-net spacing rule. Confirm 0.2005 mm clearance around the USB locator holes.
+- Use Standard PCBA with [tooling and fiducials on removable rails](https://jlcpcb.com/help/article/how-to-add-edge-rails-fiducials-for-pcb-assembly-order) at least 5 mm wide above and below. Keep tabs off J2 and SW1. Preserve the finished Pmod edge and mounting holes.
+
+## Assembler
+
+- Confirm all **{factory_top} top placements across {factory_codes} codes** against the [BOM and CPL](https://jlcpcb.com/help/article/how-to-generate-the-bom-and-centroid-file-from-kicad). Recheck actual allocation, part minimums and feeder losses. Review substitutions before acceptance, especially R26 and the exact HCTL socket. Fit J2 including all four shield tabs. Leave TP1–TP14 bare.
+- Inspect {paste_windows:,} top stencil windows. Four USB contact pairs share apertures. Check two windows on U1's exposed pad (62.5% nominal coverage), four each on U7/U8 (63.6%) and solder volume on the plated slots. At J1 a 100 µm foil gives an area ratio of 0.778 versus 0.648 at 120 µm. Agree on a fine-pitch process and any supplemental J2 solder. The bottom paste layer is empty. Preserve both legends.
+- The plots, drills and [placement file](https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly) share the **upper-left** origin in mm. X increases right and Y increases up, so Y is negative on the board. Rotation is KiCad counterclockwise in degrees. Verify each distinct angle and origin against library bodies in the live preview, particularly J2 and SW1. No reel-specific shifts are assumed.
+- `orientation.csv` identifies individual **pads** on the top copper. With Pmods north, J1, U1 and U7 pin 1 are southeast. U8 and U11 pin 1 are northwest. U12–U16 pin 1 is northeast, U17 and U18 southwest. J2 opens west. SW1 terminal 1 is north. D1/D3/D5 cathodes face south, D4 north and D6 common cathode east. Check the actual package marks.
+
+## Hand assembly
+
+Use `hand-fit.csv` for J3–J7. Dry-fit all four Pmods together with pin 1 southeast. J7 pin 1 is southwest with its notch toward J1. Confirm SW1 continuity unpowered. North closes 1–2 for OFF and south closes 2–3 for RUN. USB can still power auxiliary circuitry. Keep the module out until dummy-load testing and independent confirmation of the five-core, three-I/O bond map. Follow the assembly and first-power guides in `hardware/boards/shohin/`.
+
+### Probe pairs with Pmods north
+
+| Sense | Left pad | Right pad | Y from top edge |
+| --- | --- | --- | --- |
+| Core | TP8 positive | TP9 GND | 64.25 mm |
+| I/O | TP10 positive | TP11 GND | 49.75 mm |
+| REF33 | TP6 positive | TP13 GND | 88.00 mm |
+| SET_BUS | TP7 positive | TP14 GND | 86.00 mm |
+
+Probe raw VBUS at J2 and protected V5 at TP1. TP3 is RUN and TP12 is PG_ASIC.

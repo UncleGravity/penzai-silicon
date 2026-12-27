@@ -12,7 +12,7 @@ Run `nix develop .#core --command make test` from the repository root. This is t
 | Clock enables | `make test-phase-gates` | Gated and ungated simulations agree through reset at both phases in all 15 states |
 | Model or documentation | `make check-docs` | The example, guide data, diagram and local links agree |
 | Penzai or bench software | `make check-silu-host silicon-test` | The [diagnostic](silicon/README.md) runs on CPU and RTL, including March C− and the second compute row |
-| New board | [Carrier checks](../hardware/boards/shohin/README.md) and [supply replay](electrical/power/README.md) | Evidence applies only to the specified geometry, sources and load assumptions |
+| New board | [Carrier checks](boards/README.md) and [supply replay](electrical/power/README.md) | Evidence applies only to the specified geometry, sources and load assumptions |
 
 Use `make check` for the digital regression subset during development. The full `make test` adds the [design fingerprint](physical/release.py), gate comparisons, proofs, SiLU sweep and documentation checks. A fingerprint failure means the sources differ from the manufacturing record. Investigate it separately from a functional failure. Never regenerate expected hashes just to pass CI.
 

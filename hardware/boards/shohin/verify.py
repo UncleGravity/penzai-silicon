@@ -74,6 +74,8 @@ def check_power(root):
     ):
         sys.exit("R26 substitution needs review. The 5.5 V SET fault exceeds 100 mW.")
 
+    connect("TP9.1 TP11.1 TP13.1 TP14.1", "GND")
+
     # Use the die bonds. The generic CoB supply names cross our domain boundary.
     for net, pins_j1 in [
         ("VCORE", (9, 19, 46, 54, 62)),

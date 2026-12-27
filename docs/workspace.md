@@ -1,6 +1,6 @@
 # Working on Shohin
 
-Run commands from the root of `penzai-silicon`. A normal checkout includes the chip design, the FPGA bridge and module, both KiCad boards, a Python reference model and tests. You can learn the architecture and change the logic without installing foundry tools.
+Run commands from the root of `penzai-silicon`. A normal checkout includes the chip design, the FPGA bridge and module, the P4 KiCad carrier, a Python reference model and tests. You can learn the architecture and change the logic without installing foundry tools.
 
 ## Pick a starting point
 

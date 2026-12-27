@@ -4,6 +4,8 @@ These tests use the single-supply motherboard as a control for pad transitions, 
 
 ## Inputs
 
+Restore the [single-supply control](../../boards/legacy/README.md) once with `make pcb-fixtures`.
+
 The external model bundle consists of `models/` and `geometry.json`. Keep it with the verification artifacts. [sources.json](sources.json) pins every input, including the TI models, output circuits, extracted receivers, supply mesh, bond geometry, transistor inventory, two reviewed channel helpers and relevant PDK files. Changes to the carrier, motherboard or I/O library require a new extraction and review.
 
 Use the verified fixture bundle under `POWER_INPUTS` alongside the [CoB board input](../../../docs/research-inputs.md#populated-pcb-fit) and pinned PDK. The archive checksum below pins the tied-supply geometry. Re-extract that geometry for any PCB change.

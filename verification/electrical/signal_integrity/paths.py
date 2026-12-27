@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "hardware/boards/sim/link"))
+sys.path.insert(0, str(ROOT / "verification/boards/legacy/link"))
 import reset_channel as reset
 
 

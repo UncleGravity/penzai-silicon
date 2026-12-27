@@ -4,6 +4,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,9 +29,10 @@ def check_sources(manifest):
     for group in ("rtl", "physical_inputs", "integration"):
         for path, expected in manifest[group].items():
             check_file(ROOT / path, expected)
-    carrier = ROOT / "hardware/boards/shohin"
-    for name, expected in json.loads((carrier / "carrier.json").read_text())["inputs"].items():
-        check_file(carrier / name, expected)
+    sys.path.insert(0, str(ROOT))
+    from hardware.boards.shohin.revision import check_inputs
+
+    check_inputs()
     # The sibling Penzai sources are checked separately by make host-check.
     profiles = ROOT / "hardware/targets/kr260-host/shohin"
     for profile in ("bringup", "centered"):

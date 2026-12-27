@@ -2,8 +2,6 @@
 
 import argparse
 import csv
-import hashlib
-import json
 import math
 import subprocess
 import tempfile
@@ -61,10 +59,9 @@ def check_static():
 
 
 def check_saved():
-    review = json.loads((HERE / "carrier.json").read_text())
-    for path, digest in review["inputs"].items():
-        if hashlib.sha256((HERE / path).read_bytes()).hexdigest() != digest:
-            raise SystemExit(f"{path} changed. Review the board results before reuse.")
+    from revision import check_inputs
+
+    review = check_inputs()
     ramp = review["startup"]
     if (
         ramp["normal_pass_36"] != 36
@@ -75,18 +72,11 @@ def check_saved():
     print(
         f"Saved startup guard {ramp['tracking_min_dynamic_mV']:.2f} mV across 36 ramps, 48 faults detected."
     )
-    for group, corners in (("matched", 3), ("limits", 6)):
-        for leg, count in (("H", 36), ("B", 10)):
-            stats = review["receiver"][group][leg]
-            if (
-                stats["cases"] != count * corners
-                or stats["midpoint_repeats"]
-                or stats["clock_repeats"]
-            ):
-                raise SystemExit(f"Channel failure in {group} {leg}")
-            print(
-                f"Saved {leg} {group} cases {stats['cases']}, repeated pin thresholds {stats['pin_repeats']}"
-            )
+    full = review["dc"]["full"]
+    drops = [*full["J2_to_regulator_inputs_mV"].values(), full["AUX_drop_mV"]]
+    if not all(math.isfinite(v) and v > 0 for v in drops):
+        raise SystemExit("Check the full-load carrier drop")
+    print(f"Full load {full['J2_mA']:.1f} mA, worst modeled copper drop {max(drops):.3f} mV.")
     return ramp
 
 
@@ -184,6 +174,7 @@ def replay(settings, reference):
     cases = product(product((-1, 1), repeat=2), profiles, delays)
     with ThreadPoolExecutor(3) as pool:
         rows = list(pool.map(run, cases))
+    OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / "startup.csv"
     with path.open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")

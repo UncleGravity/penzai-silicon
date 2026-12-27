@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build representative preview models into build/models; no PCB changes.
+"""Build representative preview models into build/boards/models; no PCB changes.
 
 Use FreeCAD's bundled Python. The default preserves the accepted library;
 --out explicitly selects another output directory.
@@ -18,8 +18,6 @@ SOURCE = Path(__file__).resolve().parent
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',type=Path,default=SOURCE.parents[4]/'build/boards/models')
-    parser.add_argument('--kicad-models',type=Path,default=Path(os.environ.get(
-        'KICAD10_3DMODEL_DIR','/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels')))
     parser.add_argument('--freecad-lib',type=Path,default=Path(os.environ.get(
         'FREECAD_LIB','/Applications/FreeCAD.app/Contents/Resources/lib')))
     args=parser.parse_args()
@@ -57,43 +55,6 @@ def main():
                       'bounds_mm':[b.XMin,b.XMax,b.YMin,b.YMax,b.ZMin,b.ZMax],
                       'solids':len(shape.Solids),'valid':shape.isValid(),
                       'sha256':hashlib.sha256(path.read_bytes()).hexdigest()}
-
-    # Preserve KiCad's complete embedded CC-BY-SA-4.0 / library-exception notice.
-    source=args.kicad_models/'Package_SO.3dshapes/TSSOP-20_4.4x6.5mm_P0.65mm.step'
-    target=HERE/'TSSOP-20_4.4x6.5mm_P0.65mm_KiCad_generic.step'
-    shutil.copyfile(source,target)
-    shape=Part.read(str(target));b=shape.BoundBox
-    models[target.stem]={'file':target.name,'kind':'unmodified generic KiCad package model',
-        'sources':[str(source),'https://gitlab.com/kicad/libraries/kicad-packages3D'],
-        'notes':'JEDEC MO-153 AC representative package, matching PW0020A body/pitch. Embedded KiCad licence retained. Not exact TI manufacturer CAD.',
-        'bounds_mm':[b.XMin,b.XMax,b.YMin,b.YMax,b.ZMin,b.ZMax],
-        'solids':len(shape.Solids),'valid':shape.isValid(),'sha256':hashlib.sha256(target.read_bytes()).hexdigest()}
-
-    # SOT523: maximum body and lead-span dimensions; simple straight lead prisms.
-    # KiCad library pad orientation is two leads on -X, one on +X.
-    body=box(.85,1.70,.80,z0=.10)
-    leads=[box(.55,.30,.10,x0=-.875,y0=y-.15) for y in (-.5,.5)]
-    leads.append(box(.55,.30,.10,x0=.325,y0=-.15))
-    save('SOT523_Diodes_dimensional',Part.makeCompound([body]+leads),
-         'simplified dimensioned package model',
-         ['https://www.diodes.com/assets/Package-Files/SOT523.pdf',
-          'https://www.diodes.com/datasheet/download/DMN26D0UT.pdf'],
-         'Maximum body .85 x1.70 mm, 1.75 mm lead span, conservative total .90 mm (A2 .80 + A1 .10). Lead bends, taper and internal geometry simplified. Not an exact manufacturer solid.')
-
-    # Switch body, narrow A actuator in one end position, and nominal straight pins.
-    # Actuator travel/shape and soldered tail length are not assembly qualifications.
-    body=box(11.4,12.7,7.6)
-    actuator=box(3.8,3.8,5.1,y0=-3.8,z0=7.6)
-    pins=[box(1.17,.5,6.35,x0=x-.585,y0=y-.25,z0=-6.35)
-          for x in (-2.4,2.4) for y in (-4.7,0,4.7)]
-    save('NKK_MSN22ANG03_dimensional',Part.makeCompound([body,actuator]+pins),
-         'simplified dimensioned switch model',
-         ['../../references/parts/NKK_MSN_SlidesNonillum_DP.pdf'],
-         'Nominal 11.4 x12.7 x7.6 mm body, narrow A 3.8 mm actuator raised5.1 mm, terminals6.35 mm below seating plane. Shows one actuator end position; does not prove switch state, actuator swept volume or worst-case manufacturing tolerance. Pin shape is approximate.')
-
-    save('Murata_DFE201210U_housing_envelope',box(2.2,1.4,1.0),
-         'maximum housing envelope', ['../../references/parts/Murata-DFE201210U.pdf'],
-         '2.0 +/- .2 x1.2 +/- .2 mm; height1.0 mm max. Outer envelope only, no terminal or winding detail.')
 
     # HRO's current land drawing has no accompanying vendor STEP. Model a
     # dimensioned shell/tongue and approximate leads; do not imply exact mating

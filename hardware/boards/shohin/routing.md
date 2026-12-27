@@ -1,28 +1,29 @@
 # Shohin power routing
 
-Use the [P4 pin map and lab acceptance windows](README.md#where-the-power-goes). J1.19 and J1.54 feed L4 VCORE through 0.23 mm necks and individual through vias. Their 470 nF bypass parts C42 and C45 also connect to core. L2 and L5 remain ground.
+The outer signal layers reference ground on L2 and L5. L3 supplies VIO. L4 supplies VCORE, including J1.19 and J1.54 with local 470 nF capacitors C42 and C45. Check the [bond map and rail targets](README.md) before fitting a module.
 
-The [stored review](carrier.json) identifies the P4 extraction input. The lab trim changes three resistor values and adds a board marking. All six copper plots, both masks, both paste layers and the outline match the extracted P4 carrier after excluding generation timestamps. The copper extraction still applies. The [link timing check](host.md#link-timing) uses fresh channel simulations at the lab trim. The [coupled workload checks](../../../verification/electrical/power/README.md) cover a separate set of power cases.
+U3 uses 0.50 mm copper on both sides of the regulator through the drops to its vias. Each of the seven buffers connects to a local 100 nF capacitor through 0.36 mm copper. The 16 soldered ground pins each have four 0.30 mm thermal spokes on both ground planes.
 
 ## Carrier checks
 
-- **Copper.** The two 38-branch extractions use independent 0.75 and 0.55 mesh scales. Both resistance and inductance matrices are passive. Nominal core loops from the sense point to a single J1 land and back through its paired ground measure 7.45–8.24 mΩ and 1.22–1.28 nH in the model. I/O gives 6.03–6.60 mΩ and 0.61–0.64 nH. J1.19 and J1.54 reach 1.233 and 1.218 nH respectively.
-- **Input and AUX.** At 271 mA total, including 164 mA AUX, 70 °C copper drops 1.965 mV to U7, 1.711 mV to U8 and 2.436 mV to U3. At the 385 mA stress setting the worst input copper drop is 3.291 mV to U3. Cable, connector, eFuse and regulator response must be added separately.
-- **Contacts.** The [socket](https://jlcpcb.com/partdetail/C19089262) and [plug](https://jlcpcb.com/partdetail/C19089236) drawings specify 0.3 A rated current and 90 mΩ maximum contact resistance. The regulator limits are 200 mA nominal each. Use the coupled replay to check individual contact currents, including ground. The copper-only model cannot predict them.
-- **Host signals.** All 92 traces between active devices match the routed profile. The 138 matched IBIS runs covered each of the 36 FPGA-to-buffer and 10 buffer-to-FPGA channels at three corners. There were no repeated midpoint or clock crossings. At the fast corner the falling data on host lanes D1 and D2 crossed 0.8 V more than once at the buffer pins. Eleven modeled buffer inputs showed this rebound. A 5 ps recheck peaked at 0.810 V on the package and 0.825 V in the receiver, settling across 0.8 V in less than 0.94 ns. A separate 276-case screen paired ±1% series and snubber variations with 0.2 and 0.5 pF bias capacitance. Seven host-to-buffer pin traces and 23 receiver model traces recrossed 0.8 V. At the finer step their worst rebounds were 0.815 and 0.831 V respectively. Verify that the receiver treats this as a single edge on hardware. All 414 cases crossed the midpoint once per edge. Check data settling on the assembled unit.
+The modeled drops at 70 °C include via barrels and the ground return. U17 has the largest AUX drop. Budget separately for the cable, contacts, eFuse and regulators.
+
+| Total input / AUX load | J2 → U3 | U3 → U17 |
+| --- | ---: | ---: |
+| 271 / 164 mA | 2.145 mV | 1.461 mV |
+| 385 / 199 mA | 2.918 mV | 1.765 mV |
+
+| At the J1 lands | VCORE | VIO |
+| --- | ---: | ---: |
+| Worst supply and return loop | 7.87 mΩ | 7.04 mΩ |
+| Nominal driving impedance at 25 MHz | 17.28 mΩ | 24.66 mΩ |
+
+The impedance model ends at J1. It excludes the module’s eight assumed 1 µF capacitors, package, die and regulator response. Check individual [socket](https://jlcpcb.com/partdetail/C19089262) and [plug](https://jlcpcb.com/partdetail/C19089236) contacts, including grounds, against 0.3 A per contact and 90 mΩ maximum contact resistance.
+
+Start with dummy loads. Check for repeated starts, rail separation at shutdown and [host isolation](host.md#bench-checks) during supply loss. Run `make pcb-check` for design and saved electrical checks, `make pcb-dfm` for manufacturing plots and `make pcb-power-replay` for startup and fault simulations.
 
 ### Signal margin
 
-The 126 buffer-to-chip and 75 chip-to-buffer cases used the routed P4 loads
-and the final rail settings. Every tested edge crossed the timing threshold
-once. The separate [5 ns output-pad check](../../../verification/electrical/pads/README.md)
-still has only 21 ps to spare.
+Across 92 routed legs, none of 126,910 sampled points crossed an unrelated ground opening. The 660 distinct waveform cases each crossed the timing midpoint once. Some edges still rebound through 0.8 V. **Probe return VALID at J6.2**, even with quiet neighbors. Check Q0, Q4 and Q2 at J5.1, J5.2 and J5.5, plus D10 with D9 and D11 switching.
 
-On the host side, varying driver and trace corners independently and
-shifting the ground reference by up to 20 mV tightened the clock budget.
-One fast falling edge rebounded to 0.801 V inside the modeled receiver.
-The buffer pin rebounded to 0.769 V and never crossed 0.8 V again.
-Keep the damping. Check for extra pulses on both sides of the clock
-buffer and verify the first return on J5.1, J5.2 and J6.2.
-
-Run `make pcb-check` for the native checks and the source-bound [carrier summary](carrier.json). These checks do not imply that the assembled regulators are stable or that die voltage and link timing pass.
+Check both sides of U12 and follow the [reset sequence](host.md#link-timing). See the [timing checks](../../../verification/boards/signal/) for both rates. The separate [ASIC output-pad check](../../../verification/electrical/pads/README.md) leaves just 21 ps against the 5 ns transition limit.

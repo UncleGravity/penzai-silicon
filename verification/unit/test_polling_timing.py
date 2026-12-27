@@ -4,14 +4,13 @@ import json
 import unittest
 from copy import deepcopy
 
-from hardware.boards.sim.link.polling_timing import (
+from verification.boards.legacy.link.polling_timing import (
     ROOT,
     STUDY,
     apply,
     controlled_setup,
-    digest,
 )
-from hardware.boards.sim.link.rev3_sta import CORNERS, byte_launch, check_pulses
+from verification.boards.legacy.link.rev3_sta import CORNERS, byte_launch, check_pulses
 
 
 class PollingTimingTests(unittest.TestCase):
@@ -34,9 +33,10 @@ class PollingTimingTests(unittest.TestCase):
         ]
 
     def test_reset_revision_keeps_the_original_ribbon_study_identifiable(self):
-        board = ROOT / "hardware/boards/motherboard/kr260-motherboard.kicad_pcb"
+        key = "hardware/boards/motherboard/kr260-motherboard.kicad_pcb"
+        record = json.loads((ROOT / "verification/electrical/package/sources.json").read_text())
         study = json.loads(STUDY.read_text())
-        self.assertEqual(study["board"], digest(board))
+        self.assertEqual(study["board"], record["checkout"][key])
         self.assertEqual(study["measured_board"], "0e124654b724751719a22fc919d0f347afa1cb84b9e433eb779f64b8f088d781")
         self.assertEqual(study["study_sha256"], "e56fe7741ae892e769c593fb5602fde898b38722a480217be16c2765316bc9b2")
 

@@ -297,7 +297,7 @@ def verify(build, layout, evidence, penzai, *, replay=False):
     )
     require(
         channel["study_sha256"]
-        == sha(ROOT / "hardware/boards/sim/link/polling-300mm.json"),
+        == sha(ROOT / "verification/boards/legacy/link/polling-300mm.json"),
         "Stale cable replay",
     )
     checks = {
