@@ -4,6 +4,21 @@ Inference requires [model packages and audio](#models-and-collaborator-handoff).
 
 Run a WAV through the car classifier on a laptop. Both baselines return one of 14 named intents or **no action**. The teacher uses its original confidence threshold. The ternary model uses the original encoder architecture with 44 ternary-weight, 8-bit-activation feed-forward projections and a learned rejection gate. This comparison measures the behavior of both complete model packages, including their different rejection policies.
 
+## Penzai and Shohin
+
+For the [public example and hardware-compatible runtime](../../accord/README.md#check-a-recorded-decision),
+use the Penzai CLI. With native helpers built in the adjacent checkout, run
+a trained package from this repository root with
+
+```sh
+packages=artifacts/ml/runs/car-task-v2/packages
+../penzai/penzai eval "$packages/teacher" "$packages/original-native" "$packages/fast-native" \
+    --dataset verification/benchmarks/audio_intent/data/dev.csv
+```
+
+The standalone `audio-intent` command below is retained for the frozen CPU
+baseline and private collaborator kit. It does not use Penzai.
+
 ## First run
 
 Start in the repository root, or unpack the local collaborator kit into an empty directory and start there. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if needed. The launcher selects Python 3.11 and installs the locked CPU dependencies on first use.

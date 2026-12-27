@@ -87,7 +87,7 @@
 
           accord = pkgs.mkShell {
             inputsFrom = [ self.devShells.${system}.core ];
-            packages = [ pkgs.lean4 ];
+            packages = [ pkgs.lean4 pkgs.uv ];
           };
 
           memory-link = pkgs.mkShell {

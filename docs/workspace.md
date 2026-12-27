@@ -30,9 +30,9 @@ Penzai locates a sibling named `penzai-silicon` automatically. The CMake example
 ```sh
 cmake -S . -B build/quick -DPENZAI_WITH_VERILATOR=ON \
   -DPENZAI_SANITIZERS=OFF -DPENZAI_WAFERSPACE_DIR="$PWD/../penzai-silicon"
-cmake --build build/quick --target penzai_bench test_asic_wire --parallel 3
+cmake --build build/quick --target penzai_bench penzai_project audio_ffn test_asic_wire --parallel 3
 ctest --test-dir build/quick -R asic_wire --output-on-failure
-./build/quick/penzai_bench --backend asic-sim --format q2 --m 1 --n 16 --k 64
+./penzai bench matmul --backend asic-sim --format q2 --m 1 --n 16 --k 64
 ```
 
 The CMake option keeps its original spelling for compatibility. The Vivado bridge scripts use the same sibling layout in Penzai commit `dfdad83`. Follow the [KR260 instructions](../hardware/targets/kr260-host/README.md) and [board precautions](../hardware/boards/shohin/README.md) before connecting hardware.

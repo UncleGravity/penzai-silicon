@@ -2,6 +2,26 @@
 
 Accord checks how Penzai runs inference on Shohin. It follows each matrix multiplication down to individual chip commands and checks how the host combines the results into a Conformer feed-forward block.
 
+## Check a recorded decision
+
+Use the paired Penzai CLI and its native build. From this repository root, generate a small tone classifier and two recordings of the same inference. These commands require `uv` and no private model or board.
+
+```sh
+uv run ../penzai/examples/tone.py build/tone
+../penzai/penzai run build/tone build/tone/high.wav --backend cpu-ref --capture build/high-ref
+../penzai/penzai run build/tone build/tone/high.wav --backend asic-sim --capture build/high-rtl
+./accord check build/high-ref
+./accord diff build/high-ref build/high-rtl
+nix develop .#accord --command ./accord check build/high-rtl --rtl
+```
+
+- `check RUN` reopens the model and WAV recorded in `manifest.json`. Use `--model DIR` and `--input WAV` if you moved them. Their hashes must match. Captures contain audio and weights. Keep them private and check only trusted packages.
+- CPU checks cover preprocessing, full graph outputs and the decision. Split runs also check each actual matrix operand against the full ONNX graph, reconstruct row rounding and integer sums, and check the recorded V3 frames in `tensors.npz` against the wait-first Q2 schedule. Labels come from the expected tile order and matching bytes. Identical bytes cannot reveal a source swap. Internal host buffer lifetimes are outside this recording.
+- The report lists each completed check. If Lean is on PATH, it also checks the decoded schedule. `--rtl` rebuilds the Penzai observer and replays captured projections on simulated Shohin. Use the Nix shell for both checks.
+- `diff A B` compares common checkpoints without rerunning either model. It stops at the first difference. `--all` shows one difference per changed tensor. For kernel benchmarks it compares command bytes and FP32 output bits, excluding return telemetry. Kernel captures lack a reference model, so only `diff` accepts them.
+
+Both commands support `--json` and return a nonzero exit code for a mismatch or incomplete evidence.
+
 ## Try it
 
 Keep the [Penzai checkout](../../docs/workspace.md#pair-the-hardware-and-runtime) alongside this repository or set `PENZAI` to its absolute path. Use the Penzai revision pinned in the [verification workflow](../../.github/workflows/verification.yml) to reproduce CI. The runtime recorded at tapeout predates the required packing interface.

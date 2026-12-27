@@ -40,6 +40,9 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@v21
         with:
           determinate: false
+      - name: Check recorded wire traffic and fault cases
+        working-directory: penzai-silicon
+        run: nix develop .#accord --accept-flake-config --no-update-lock-file --command python3 -m unittest verification.accord.tests.offline
       - name: Check Penzai against this Shohin revision
         working-directory: penzai-silicon
         run: nix develop .#accord --accept-flake-config --no-update-lock-file --command make accord-quick
