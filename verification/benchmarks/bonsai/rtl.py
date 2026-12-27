@@ -17,7 +17,7 @@ import os
 ROOT = Path(__file__).resolve().parents[3]
 MODELS = Path(os.environ.get("PENZAI_MODELS", ROOT.parent / "penzai/models"))
 
-from model import fp32_matmul as m
+from verification.reference import fp32_matmul as m
 from verification.sim.test_fp32_endpoint import WireScript, build_sim, verify_output
 from verification.benchmarks.validate_fp32_models import index_gguf, rel_l2
 

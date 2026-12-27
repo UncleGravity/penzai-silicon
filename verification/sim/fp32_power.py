@@ -9,7 +9,7 @@ from cocotb.handle import Force, Release
 from cocotb.triggers import Timer
 from test_fp32_chip import Profile2PinHost, f16_bits, pack_i8_mat, pack_u16_mat
 
-from model.fp32_matmul import (
+from verification.reference.fp32_matmul import (
     ACT_NONE,
     ACT_SILU,
     BANK0_BASE,

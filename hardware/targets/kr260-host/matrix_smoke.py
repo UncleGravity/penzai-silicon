@@ -11,8 +11,8 @@ import prototype
 
 ROOT = prototype.ROOT
 sys.path.insert(0, str(ROOT))
-from model import fp32_matmul as m2
-from model import memory_transfer as wire
+from verification.reference import fp32_matmul as m2
+from verification.reference import memory_transfer as wire
 
 
 def vectors():
@@ -105,7 +105,7 @@ def stage(directory):
     manifest_path = target / "prepare-manifest.json"
     manifest = json.loads(manifest_path.read_text())
     for name in ["hardware/targets/kr260-host/rtl/matrix_smoke_player.sv", "hardware/targets/kr260-host/matrix_smoke.py",
-                 "model/fp32_matmul.py", "model/memory_transfer.py"]:
+                 "verification/reference/fp32_matmul.py", "verification/reference/memory_transfer.py"]:
         source = ROOT / name
         snapshot = directory / "source" / name
         snapshot.parent.mkdir(parents=True, exist_ok=True)

@@ -13,11 +13,11 @@ control bits 15–17 clear and remain valid. Check the profile and revision in
 `INFO` before sending a job. See the [physical link](physical-link.md) for pin
 timing and reset.
 
-Use [`model/fp32_matmul.py`](../../model/fp32_matmul.py) for the V3 header
+Use [`verification/reference/fp32_matmul.py`](../../verification/reference/fp32_matmul.py) for the V3 header
 (`proto_request`), job (`FP32Descriptor`), packing and numerical result
 (`execute_tile`). Some frozen RTL and Python headers still say Rev 2. The
 controller's `INFO` word 7 and the model's `PROFILE2_REV` both report Rev 3.
-[`memory_transfer.py`](../../model/memory_transfer.py) supplies shared CRC
+[`memory_transfer.py`](../../verification/reference/memory_transfer.py) supplies shared CRC
 and byte utilities. Its legacy `request()` defaults to V1 and lacks
 `STATS` and `WAIT`. The accelerator accepts V3 only.
 
@@ -255,7 +255,7 @@ For every active output `(m, n)` (`0 ≤ m < M`, `0 ≤ n < N`):
      - For a normal FP16 scale, let `d = max_abs[30:23] − y[30:23]` and `mant8 = 128 + y[22:16]`.
        Quantize the magnitude as `min(127, (mant8 * recip + (1 << (10+d))) >> (11+d))`.
        Restore the sign. An exponent of zero or `d ≥ 8` gives zero.
-       See `requant_k32_block` in the [reference model](../../model/fp32_matmul.py)
+       See `requant_k32_block` in the [reference model](../../verification/reference/fp32_matmul.py)
        for the lookup tables and scale underflow and saturation cases.
    - Bank 3 retains the FP32 result. Check [completion](#completion) before using either bank.
 

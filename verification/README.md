@@ -20,7 +20,7 @@ Run `make stress` before a release or after changes to memory scheduling. It exp
 
 ## Replaying a failure
 
-Start with [one tile](../model/example.py). The [endpoint driver](sim/test_fp32_endpoint.py) exercises the same example over the wire. For an engine failure, isolate a seed with `python3 verification/sim/test_fp32_engine.py --seeds 803`. Reduce the failure to the first mismatching word, record its inputs and expected bytes, and keep that case in the cheapest test that catches it.
+Start with [one tile](../examples/matmul.py). The [endpoint driver](sim/test_fp32_endpoint.py) exercises the same example over the wire. For an engine failure, isolate a seed with `python3 verification/sim/test_fp32_engine.py --seeds 803`. Reduce the failure to the first mismatching word, record its inputs and expected bytes, and keep that case in the cheapest test that catches it.
 
 The [bench executable](silicon/diagnose.cpp) sends identical jobs to the CPU, RTL and eventually silicon. Its three-row tile compares all 48 results and checks that sharing weights actually reduces SRAM accesses. Model accuracy, false triggers and throughput belong in [benchmarks](benchmarks). They answer different questions from bit-exact correctness.
 

@@ -11,7 +11,7 @@ import cocotb
 from cocotb.triggers import FallingEdge, Timer
 from cocotb.utils import get_sim_time
 
-from model.fp32_matmul import (
+from verification.reference.fp32_matmul import (
     BANK0_BASE,
     BANK1_BASE,
     SW_BASE,

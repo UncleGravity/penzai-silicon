@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from model.memory_transfer import crc32c
+from verification.reference.memory_transfer import crc32c
 from ..cli import diff
 from ..shohin import wire
 

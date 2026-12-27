@@ -6,7 +6,7 @@ Run commands from the root of `penzai-silicon`. A normal checkout includes the c
 
 | Goal | Requirements | Command |
 | --- | --- | --- |
-| See one multiplication | Python 3.10+ | `python3 -m model.example` |
+| See one multiplication | Python 3.10+ | `python3 -m examples.matmul` |
 | Explore memory and arithmetic | A browser | Open [docs/viz/index.html](viz/index.html) locally |
 | Compare the model and RTL | Nix with flakes enabled | `nix develop .#core --command make test-fp32` |
 | Run the portable test suite | Same core shell | `nix develop .#core --command make test` |

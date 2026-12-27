@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 MODELS = Path(os.environ.get("PENZAI_MODELS", ROOT.parent / "penzai/models"))
 
-from model import bonsai_scale, fp32_matmul as m
+from verification.reference import bonsai_scale, fp32_matmul as m
 
 
 # ==================== MINIMAL GGUF v3 READER (STDLIB) ====================

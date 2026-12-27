@@ -13,10 +13,10 @@ The lanes work in two rows of 16. Both rows can use the same weights at once, so
 From the repository root, run this with Python 3.10 or newer. It needs only the standard library.
 
 ```sh
-python3 -m model.example
+python3 -m examples.matmul
 ```
 
-The [example](model/example.py) prints the memory writes and commands for a single input row, then 16 results. The first six should be `-0.5  0.0  0.5  1.0  1.5  2.0`.
+The [example](examples/matmul.py) prints the memory writes and commands for a single input row, then 16 results. The first six should be `-0.5  0.0  0.5  1.0  1.5  2.0`.
 
 **Why is the sixth value 2.0?** [Follow the calculation](docs/architecture.md) or open [the interactive guide](docs/viz/index.html) in a local browser. Select a memory bank on the die, inspect each output and see the bytes that cross the link. The guide runs offline.
 

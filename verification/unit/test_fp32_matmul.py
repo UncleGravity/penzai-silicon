@@ -4,7 +4,7 @@ import math
 import random
 import unittest
 
-from model import fp32_matmul as m
+from verification.reference import fp32_matmul as m
 
 
 class TestFP32MatmulRev2(unittest.TestCase):

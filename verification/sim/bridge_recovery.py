@@ -1,19 +1,19 @@
-"""Interrupt the powered Penzai fixture through its existing vector interface."""
+"""Interrupt the powered KR260 bridge through its existing vector interface."""
 
 import subprocess
 from pathlib import Path
 
-from model import fp32_matmul as m
-from model import memory_transfer as wire
+from verification.reference import fp32_matmul as m
+from verification.reference import memory_transfer as wire
 
 
 def extend_fixture(source, output):
-    # Only extend vector dispatch in a build-local copy. Preserve Penzai's AXI,
+    # Only extend vector dispatch in a build-local copy. Preserve the AXI,
     # MMCM, clock, package wiring, reset monitors and watchdog unchanged.
     text = source.read_text()
     anchor = 'if (op == "TX") begin'
     if text.count(anchor) != 1:
-        raise ValueError(f"Unexpected Penzai vector dispatcher in {source}")
+        raise ValueError(f"Unexpected bridge vector dispatcher in {source}")
     inject = Path(__file__).with_suffix(".svh").read_text()
     target = output / source.name
     target.write_text(text.replace(anchor, inject + anchor))
@@ -89,7 +89,7 @@ def half_rate(source, output):
         ("111 ns", "121 ns"),
     ]:
         if old not in fixture:
-            raise ValueError(f"Unexpected Penzai clock fixture, missing {old!r}")
+            raise ValueError(f"Unexpected bridge clock fixture, missing {old!r}")
         fixture = fixture.replace(old, new)
     target = output / ("slow_" + source.name)
     target.write_text(fixture)

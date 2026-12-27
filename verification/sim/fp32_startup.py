@@ -6,7 +6,7 @@ import cocotb
 from cocotb.triggers import Timer
 from test_fp32_chip import Profile2PinHost
 
-from model import fp32_matmul as m
+from verification.reference import fp32_matmul as m
 
 
 async def restart(host, lead_ns, pause_ns):

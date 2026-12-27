@@ -2,7 +2,7 @@
 
 import unittest
 
-from model.memory_transfer import (
+from verification.reference.memory_transfer import (
     ACCEPT, BAD_CRC, COMPUTE_FAULT, DONE, INFO, READ, RUN, WRITE, IntegrityError, ProtocolError,
     bytes_to_words, crc32c, decode_data, decode_info, decode_status,
     encode_copy_job, encode_write_data, request, words_to_bytes,

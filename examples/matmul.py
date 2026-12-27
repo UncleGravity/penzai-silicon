@@ -1,8 +1,8 @@
-"""One row times sixteen columns. Run with python3 -m model.example."""
+"""One row times sixteen columns. Run with python3 -m examples.matmul."""
 
 from struct import unpack_from
 
-from . import fp32_matmul as chip
+from verification.reference import fp32_matmul as chip
 
 
 def example():

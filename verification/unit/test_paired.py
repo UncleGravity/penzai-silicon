@@ -3,7 +3,7 @@
 import struct
 import unittest
 
-from model import fp32_matmul as m
+from verification.reference import fp32_matmul as m
 from verification.silicon import paired
 
 

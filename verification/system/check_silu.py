@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from model import fp32_matmul as m
+from verification.reference import fp32_matmul as m
 
 LIMIT = 0.004
 

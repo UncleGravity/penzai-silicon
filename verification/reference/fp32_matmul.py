@@ -175,7 +175,7 @@ def scale_dot_to_fp32_bits(dot: int, sx_bits: int, sw_bits: int) -> int:
 
 
 def penzai_fadd_bits(a_bits: int, b_bits: int) -> int:
-    """Bit-exact model of penzai/fpga/rtl/lib/fadd.v (EXP_W=8, MANT_W=23, truncating)."""
+    """Bit-exact model of the Shohin floating-point adder (EXP_W=8, MANT_W=23, truncating)."""
     a_bits &= 0xFFFFFFFF
     b_bits &= 0xFFFFFFFF
     sa = (a_bits >> 31) & 1

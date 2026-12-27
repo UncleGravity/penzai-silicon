@@ -13,8 +13,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from model import fp32_matmul as m, memory_transfer as wire
-from model.example import example
+from verification.reference import fp32_matmul as m, memory_transfer as wire
+from examples.matmul import example
 
 RTL_SOURCES = [
     "hardware/ip/accelerator/core/fp32_weight_unpack.sv",
@@ -580,7 +580,7 @@ def main() -> None:
             f"(cmp={st['cycles_compute']:5d}, wait={st['cycles_wait']:4d}, util={util:5.1f}%, "
             f"sram_ops={st['sram_ops']:5d}) | wire_wall={wall_cyc:5d} clk"
         )
-    print(f"PASS: Verified {len(sc.expected_rx):,} wire response bytes + live STATS bit-exact against model/fp32_matmul.py!")
+    print(f"PASS: Verified {len(sc.expected_rx):,} wire response bytes + live STATS bit-exact against verification/reference/fp32_matmul.py!")
 
 
 if __name__ == "__main__":

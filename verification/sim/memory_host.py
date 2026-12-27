@@ -11,7 +11,7 @@ from typing import NamedTuple
 
 from cocotb.triggers import ReadOnly, Timer
 
-from model.memory_transfer import (
+from verification.reference.memory_transfer import (
     ACCEPT, DONE, INFO, READ, WRITE, decode_data, decode_info, decode_status,
     encode_write_data, request,
 )

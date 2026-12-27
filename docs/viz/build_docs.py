@@ -9,8 +9,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from model import fp32_matmul as chip
-from model.example import example
+from verification.reference import fp32_matmul as chip
+from examples.matmul import example
 
 FLOW = ROOT / "hardware/targets/gf180-asic/profile2-fp32"
 

@@ -18,4 +18,4 @@ A full 16-column panel with two available input rows and no fused activation use
 
 While the engine works, the host can fill the idle weight bank. Send `WAIT` and check for `DONE` before reading the results. The [platform guide](platform/README.md) explains memory ownership and the clock interface.
 
-Run `make test-fp32` in the [core shell](../../../docs/workspace.md) to check the endpoint against the [numerical model](../../../model/fp32_matmul.py).
+Run `make test-fp32` in the [core shell](../../../docs/workspace.md) to check the endpoint against the [numerical model](../../../verification/reference/fp32_matmul.py).

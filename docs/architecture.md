@@ -24,7 +24,7 @@ In all three cases the host only needs to send the weights once. The engine hand
 
 ## Follow one output
 
-Run `python3 -m model.example` or open the [interactive guide](viz/index.html) locally. The [example](../model/example.py) multiplies **one row of 64 inputs by 16 columns of weights**. The result is a row of 16 numbers. Only the first row of lanes is active.
+Run `python3 -m examples.matmul` or open the [interactive guide](viz/index.html) locally. The [example](../examples/matmul.py) multiplies **one row of 64 inputs by 16 columns of weights**. The result is a row of 16 numbers. Only the first row of lanes is active.
 
 In the [command format](spec/fp32-block-matmul.md) this shape is `M=1, N=16, K=64`. The inputs are signed bytes. Each weight takes two bits and represents −1, 0 or +1. The word *ternary* refers to those three choices.
 

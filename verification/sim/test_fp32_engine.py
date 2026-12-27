@@ -57,7 +57,7 @@ def cases(m):
 
 def write_vectors(root, path):
     sys.path.insert(0, str(root))
-    from model import fp32_matmul as m
+    from verification.reference import fp32_matmul as m
     from verification.sim.test_fp32_endpoint import make_weights
 
     rng = random.Random(803)

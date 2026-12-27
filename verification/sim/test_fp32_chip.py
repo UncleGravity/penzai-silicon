@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import cocotb
 from cocotb.triggers import Timer
 
-from model.fp32_matmul import (
+from verification.reference.fp32_matmul import (
     BANK0_BASE, BANK1_BASE, SX_BASE, SW_BASE, X_BASE, Y_BASE,
     OP_INFO, OP_READ, OP_RUN, OP_STATS, OP_WAIT, OP_WRITE,
     STATUS_ACCEPT, STATUS_BAD_CRC, STATUS_BAD_HEADER, STATUS_BUSY, STATUS_DONE,
@@ -15,7 +15,7 @@ from model.fp32_matmul import (
     WSCALE_K32, WSCALE_K64, WSCALE_K128,
     FP32Descriptor, decode_stats, execute_tile, pack_weights, proto_request, v3_info_words,
 )
-from model.memory_transfer import (
+from verification.reference.memory_transfer import (
     bytes_to_words, crc32c, decode_data, encode_write_data, request, words_to_bytes,
 )
 from verification.sim.memory_host import MemoryHost

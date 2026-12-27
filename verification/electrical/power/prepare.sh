@@ -33,8 +33,9 @@ src="$L/capture/src"
 mkdir -p "$src"/{artifacts,hardware/targets,verification}
 cp -R "$R/hardware/targets/gf180-asic" "$src/hardware/targets/"
 cp -R "$R/hardware/ip" "$src/hardware/"
-cp -R "$R/model" "$src/"
-cp -R "$R/verification/"{sim,silicon,electrical} "$src/verification/"
+cp -R "$R/verification/"{reference,sim,silicon,electrical} "$src/verification/"
+# The archived stimulus and pin checker still import the reference as model.
+ln -s verification/reference "$src/model"
 cp "$J/gates/fp32_power.py" "$src/verification/sim/"
 ln -s "$PDK_ROOT" "$src/artifacts/pdk-18519922"
 R="$src" bash "$D/thermal/replay.sh" "$@"

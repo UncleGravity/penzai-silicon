@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from model import fp32_matmul as m
-from model import memory_transfer as wire
+from verification.reference import fp32_matmul as m
+from verification.reference import memory_transfer as wire
 
 
 def workload(rows):
