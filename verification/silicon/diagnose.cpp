@@ -206,6 +206,15 @@ struct Test {
     }
 };
 
+Result<std::unique_ptr<WireTransport>> open_device(std::string_view backend) {
+    if (backend == "cpu-ref") return make_cpu_ref_transport();
+    if (backend == "asic-sim") return make_verilator_asic_transport();
+#if defined(__linux__) && defined(__aarch64__)
+    if (backend == "asic") return make_kr260_asic_transport();
+#endif
+    return Error{ErrorCode::DeviceUnavailable, "Physical diagnosis requires the KR260 Linux target"};
+}
+
 bool number(std::string_view arg, unsigned& value) {
     const auto end = arg.data() + arg.size();
     auto r = std::from_chars(arg.data(), end, value);
@@ -215,36 +224,61 @@ bool number(std::string_view arg, unsigned& value) {
 
 int main(int argc, char** argv) {
     using namespace penzai;
-    std::string_view backend = "cpu";
+    constexpr const char* usage =
+        "Usage: shohin-diagnose [--backend cpu-ref|asic-sim|asic] [--paired] [--march]\n"
+        "                       [--repeat N] [--dwell-ms N] [--json]\n"
+        "Defaults to cpu-ref. The asic backend resets the chip and overwrites all SRAM.\n";
+    std::string_view backend;
     unsigned dwell = 0, repeat = 1;
-    bool march = false, paired = false;
-    for (int i=1; i<argc; ++i) {
-        std::string_view arg = argv[i];
-        if (arg == "--march") march = true;
-        else if (arg == "--paired") paired = true;
-        else if (arg == "--backend" && i+1<argc) backend = argv[++i];
-        else if (arg == "--dwell-ms" && i+1<argc && number(argv[++i], dwell)) continue;
-        else if (arg == "--repeat" && i+1<argc && number(argv[++i], repeat) && repeat) continue;
-        else return 2;
-    }
-    std::unique_ptr<WireTransport> t;
-    if (backend == "cpu") t = make_cpu_ref_transport();
-    else if (backend == "rtl" || backend == "kr260") {
-        auto r = backend == "rtl" ? make_verilator_asic_transport() : make_kr260_asic_transport();
-        if (!r) {
-            std::fprintf(stderr,"%s\n",r.error().message.c_str());
-            std::puts("{\"pass\":false,\"phase\":\"open\"}");
-            return 1;
+    bool march = false, paired = false, json = false;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view arg = argv[i];
+        if (arg == "-h" || arg == "--help") {
+            std::fputs(usage, stdout);
+            return 0;
         }
-        t = std::move(*r);
-    } else return 2;
-    Test test{AsicClient(std::move(t)), backend != "cpu"};
-    const bool pass = test.run(dwell,repeat,march,paired);
-    std::printf("{\"backend\":\"%s\",\"pass\":%s,\"phase\":\"%s\",\"dwell_ms\":%u,"
-                "\"paired\":%s,\"serial_sram_ops\":%u,\"paired_sram_ops\":%u,"
-                "\"march\":%s,\"iteration\":%u,\"format\":%u,\"address\":%u,"
-                "\"expected\":%u,\"observed\":%u}\n",backend.data(),pass?"true":"false",test.phase,
-                dwell,paired?"true":"false",test.serial_ops,test.paired_ops,
-                march?"true":"false",test.iteration,test.format,test.address,test.expected,test.observed);
+        if (arg == "--json") json = true;
+        else if (arg == "--march") march = true;
+        else if (arg == "--paired") paired = true;
+        else if (arg == "--backend" && backend.empty() && i+1 < argc && argv[i+1][0]) backend = argv[++i];
+        else if (arg == "--dwell-ms" && i+1 < argc && number(argv[++i], dwell)) continue;
+        else if (arg == "--repeat" && i+1 < argc && number(argv[++i], repeat) && repeat) continue;
+        else {
+            std::fputs(usage, stderr);
+            return 2;
+        }
+    }
+    if (backend.empty()) backend = "cpu-ref";
+    if (backend != "cpu-ref" && backend != "asic-sim" && backend != "asic") {
+        std::fputs(usage, stderr);
+        return 2;
+    }
+    auto transport = open_device(backend);
+    if (!transport) {
+        std::fprintf(stderr, "%s\n", transport.error().message.c_str());
+        if (json) std::printf("{\"backend\":\"%s\",\"pass\":false,\"phase\":\"open\"}\n", backend.data());
+        return 1;
+    }
+    Test test{AsicClient(std::move(*transport)), backend != "cpu-ref"};
+    const bool pass = test.run(dwell, repeat, march, paired);
+    if (json) {
+        std::printf("{\"backend\":\"%s\",\"pass\":%s,\"phase\":\"%s\",\"dwell_ms\":%u,"
+                    "\"paired\":%s,\"serial_sram_ops\":%u,\"paired_sram_ops\":%u,"
+                    "\"march\":%s,\"iteration\":%u,\"format\":%u,\"address\":%u,"
+                    "\"expected\":%u,\"observed\":%u}\n",backend.data(),pass?"true":"false",test.phase,
+                    dwell,paired?"true":"false",test.serial_ops,test.paired_ops,
+                    march?"true":"false",test.iteration,test.format,test.address,test.expected,test.observed);
+    } else if (pass) {
+        std::printf("PASS  %s  |  4 SRAM banks%s  |  5 weight formats%s  |  %u arithmetic pass%s\n",
+                    backend.data(), march ? " + March C-" : "", paired ? " + paired rows" : "",
+                    repeat, repeat == 1 ? "" : "es");
+        if (paired && test.has_rtl_counters)
+            std::printf("SRAM word accesses: %u separate, %u paired\n", test.serial_ops, test.paired_ops);
+    } else {
+        std::fprintf(stderr, "FAIL  %s  |  %s\n", backend.data(), test.phase);
+        if (test.expected != test.observed)
+            std::fprintf(stderr, "Byte at 0x%04x expected %u, observed %u\n",
+                         test.address, test.expected, test.observed);
+    }
     return pass ? 0 : 1;
 }

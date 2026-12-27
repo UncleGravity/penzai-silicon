@@ -16,6 +16,6 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_custom_command(OUTPUT paired.hpp
     COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/paired.py" paired.hpp
     DEPENDS paired.py VERBATIM)
-add_executable(diagnose diagnose.cpp paired.hpp)
-target_include_directories(diagnose PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(diagnose PRIVATE penzai_runtime penzai_warnings)
+add_executable(shohin-diagnose diagnose.cpp paired.hpp)
+target_include_directories(shohin-diagnose PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_link_libraries(shohin-diagnose PRIVATE penzai_runtime penzai_warnings)

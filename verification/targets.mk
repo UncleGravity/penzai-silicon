@@ -152,9 +152,9 @@ check-silu-host: check-silu ## Check the same 8200 SiLU vectors in Penzai
 
 silicon-test: ## Rehearse the destructive scratchpad and compute diagnostic on CPU and RTL
 	cmake -S verification/silicon -B "$(SILICON_OUT)" -DPENZAI="$(abspath $(PENZAI))" -DPENZAI_WITH_VERILATOR=ON
-	cmake --build "$(SILICON_OUT)" --parallel 4 --target diagnose
-	"$(SILICON_OUT)/diagnose" --backend cpu --march --repeat 3 --paired
-	"$(SILICON_OUT)/diagnose" --backend rtl --march --repeat 3 --paired
+	cmake --build "$(SILICON_OUT)" --parallel 4 --target shohin-diagnose
+	"$(SILICON_OUT)/shohin-diagnose" --backend cpu-ref --march --repeat 3 --paired
+	"$(SILICON_OUT)/shohin-diagnose" --backend asic-sim --json --march --repeat 3 --paired
 
 .PHONY: benchmark-bonsai
 benchmark-bonsai: ## Replay a captured 2B attention projection with and without overlap
