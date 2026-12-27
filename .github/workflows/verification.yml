@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: UncleGravity/penzai
-          ref: e2c69d5277315f5af67e4dd30bfda88f1ffe9e41
+          ref: bcddb0c24d44e300e5a864637a48c52669c1fb4a
           path: penzai
           persist-credentials: false
       - uses: DeterminateSystems/nix-installer-action@v21

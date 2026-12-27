@@ -4,7 +4,7 @@ Accord checks how Penzai runs inference on Shohin. It follows each matrix multip
 
 ## Check a recorded decision
 
-Use the paired Penzai CLI and its native build. From this repository root, generate a small tone classifier and two recordings of the same inference. These commands require `uv` and no private model or board.
+First [build the Penzai helpers with Verilator](../../docs/workspace.md#pair-the-hardware-and-runtime). From the silicon repository root, use `uv` to generate a small tone classifier and record the same inference on the CPU and simulated chip. No private model or board is required.
 
 ```sh
 uv run ../penzai/examples/tone.py build/tone
