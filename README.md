@@ -13,10 +13,10 @@ simulated Shohin with just a laptop.
 The design [passed timing analysis at 25 MHz](docs/project-status.md).
 Silicon measurements are pending.
 
-[![Shohin’s die layout. Four teal memory banks sit inside a ring of gold bond pads.](docs/diagrams/shohin.webp)](releases/gf180mcu/README.md)
+[![Shohin’s 100 × 100 mm carrier board with the chip-on-board module installed. A gold line points to an enlarged view of the 3.932 × 2.531 mm die.](docs/diagrams/carrier-and-die.webp)](releases/gf180mcu/README.md)
 
-*Shohin’s layout in false color, 3.932 × 2.531 mm. Each teal bank holds
-4 KiB. Look for the seal in the upper left.*
+*Carrier render with the chip-on-board module installed. Each teal region
+in the enlarged [die layout](docs/diagrams/shohin.webp) holds 4 KiB.*
 
 ## How it works
 
@@ -26,16 +26,15 @@ each tile to Shohin and brings the results back.
 
 ![The KR260 sends tiles over a 32-bit link. Shohin’s four memory banks feed 32 lanes and a shared scaler. Results return over an 8-bit link.](docs/diagrams/architecture.svg)
 
-Each lane computes a [dot product](docs/architecture.md#follow-one-output).
-A **ternary weight** tells it to add the input (+1), subtract it (−1) or
-skip it (0). With both rows active, one memory read gives 16 weights to
-32 lanes.
+Each lane multiplies its row’s input by the weight above it. A ternary
+weight of **+1** keeps the input, **−1** flips its sign and **0** contributes
+nothing to the [sum](docs/architecture.md#follow-one-output).
 
-![One word holds 16 ternary weights. The two rows apply the same signs to different inputs. A weight of −1 contributes −2 in row A and −5 in row B when the inputs are 2 and 5.](docs/diagrams/row-pairing.svg)
+![Rows A and B share 16 weights. In the first column, 2 × (+1) = 2 and 5 × (+1) = 5. The next two columns show multiplication by −1 and 0.](docs/diagrams/row-pairing.svg)
 
-For a [tile with 64 inputs and 16 columns](docs/architecture.md#where-the-32-lanes-go),
-one row produces 16 outputs. Two rows produce **32 outputs from the same
-64 weight reads**. Both share the hardware that scales and sums the results.
+All 16 columns work in parallel. Both rows share the same weights, so one
+memory read feeds 32 lanes. For a [tile with 64 inputs per row](docs/architecture.md#where-the-32-lanes-go),
+two rows produce **32 outputs from the same 64 weight reads** as one row.
 
 ## Designing models for Shohin
 
