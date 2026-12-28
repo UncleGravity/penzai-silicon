@@ -152,8 +152,7 @@ def verify(run, model_path, input_path, rtl):
             trace = projections(run, model, weights, feeds, ref, rtl)
         checks.extend(projection_checks)
         if shutil.which("lean"):
-            schedule.prepare_schedule()
-            schedule.schedule("recorded", trace)
+            schedule.check_recording(trace)
             checks.append("Lean schedule")
         else:
             skipped["Lean schedule"] = "lean unavailable on PATH"

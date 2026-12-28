@@ -6,8 +6,6 @@ from pathlib import Path
 import sys
 
 from . import recording
-# Existing board replay and wire fixtures use the decoded captures directly.
-from .recording import Run, differences as diff
 
 
 def main():

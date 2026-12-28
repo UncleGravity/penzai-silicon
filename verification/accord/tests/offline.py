@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Independent V3 capture fixtures. No the runtime build or private inputs required."""
-import unittest
+"""Independent V3 capture fixtures. No runtime build or private inputs required."""
+from concurrent.futures import ThreadPoolExecutor
 from struct import pack
+from threading import Barrier
 from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
 
 import numpy as np
 
 from verification.reference.memory_transfer import crc32c
-from ..cli import diff
-from ..shohin import wire
+from ..recording import differences
+from ..shohin import schedule, wire
 
 
 def frame(data):
@@ -54,6 +57,22 @@ class Offline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "trailing"):
             check(tx, rx + b"\0")
 
+    def test_concurrent_recordings(self):
+        # Make both checks finish writing before either Lean reader opens its trace.
+        ready = Barrier(2)
+        seen = {}
+
+        def read(folder, label, args, **kwargs):
+            if label == "recorded":
+                ready.wait(timeout=5)
+                seen[folder] = (folder / args[-1]).read_text()
+            return SimpleNamespace(stdout="")
+
+        with patch.object(schedule, "run", read), ThreadPoolExecutor(2) as pool:
+            list(pool.map(schedule.check_recording, ["first", "second"]))
+        self.assertCountEqual(seen.values(), ["first", "second"])
+        self.assertFalse(any(folder.exists() for folder in seen))
+
     def test_diff(self):
         def capture(scale):
             return SimpleNamespace(bench=False, calls=[dict(name="layer", cycles=scale)],
@@ -62,7 +81,7 @@ class Offline(unittest.TestCase):
                                    tensors={k: np.zeros((1, 2, 3), np.int8)
                                             for k in ("waveform", "action", "x0", "tx0", "y0", "rx0")})
         a, b = capture(0), capture(100)
-        self.assertFalse(list(diff(a, b)))
+        self.assertFalse(list(differences(a, b)))
         b.tensors["x0"][0, 1, 2] = 1
         b.tensors["y0"][0, 0, 1] = -1
-        self.assertEqual(list(diff(a, b)), ["layer codes[0,1,2]: 0 vs 1", "layer sums[0,0,1]: 0 vs -1"])
+        self.assertEqual(list(differences(a, b)), ["layer codes[0,1,2]: 0 vs 1", "layer sums[0,0,1]: 0 vs -1"])
