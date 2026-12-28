@@ -1,28 +1,62 @@
 # Shohin
 
-Shohin is a **32-lane neural network accelerator** designed for the GF180MCU 180 nm process. It runs matrix multiplications with low-bit weights and 16 KiB of on-chip memory.
+Shohin is a **32-lane neural network accelerator** with **16 KiB of on-chip
+memory**. It handles matrices much larger than that by working on a few rows
+and columns at a time.
 
-The lanes work in two rows of 16. Both rows can use the same weights at once, so one read from memory does twice the work. With ternary weights, each lane only has to add, subtract or skip an input. A shared floating-point unit scales the integer sums.
+The [chip design](hardware/targets/gf180-asic/README.md), [carrier board](hardware/boards/shohin/README.md),
+[FPGA bridge](hardware/targets/kr260-host/README.md) and [inference engine](docs/cli.md)
+are all in this repository. You can [run a classifier](#try-it) on
+simulated Shohin with just a laptop.
 
-[![Shohin die layout with four teal memory banks surrounded by copper-colored routing and gold bond pads](docs/diagrams/shohin.webp)](docs/architecture.md)
+**Submitted for fabrication** on GlobalFoundries’ 180 nm process (GF180MCU).
+The design [passed timing analysis at 25 MHz](docs/project-status.md).
+Silicon measurements are pending.
 
-*Selected layers of the [manufacturing layout](releases/gf180mcu/README.md) in false color. The die measures 3.932 × 2.531 mm. Look for the Shohin seal in the top left.*
+[![Shohin’s die layout. Four teal memory banks sit inside a ring of gold bond pads.](docs/diagrams/shohin.webp)](releases/gf180mcu/README.md)
 
-## Try one multiplication
+*Shohin’s layout in false color, 3.932 × 2.531 mm. Each teal bank holds
+4 KiB. Look for the seal in the upper left.*
 
-From the repository root, run this with Python 3.10 or newer. It needs only the standard library.
+## How it works
 
-```sh
-python3 -m examples.matmul
-```
+The full model stays in memory on an AMD Kria KR260. Its Arm CPU splits
+large matrix multiplications into pieces called **tiles**. The FPGA sends
+each tile to Shohin and brings the results back.
 
-The [example](examples/matmul.py) prints the memory writes and commands for a single input row, then 16 results. The first six should be `-0.5  0.0  0.5  1.0  1.5  2.0`.
+![The KR260 sends tiles over a 32-bit link. Shohin’s four memory banks feed 32 lanes and a shared scaler. Results return over an 8-bit link.](docs/diagrams/architecture.svg)
 
-**Why is the sixth value 2.0?** [Follow the calculation](docs/architecture.md) or open [the interactive guide](docs/viz/index.html) in a local browser. Select a memory bank on the die, inspect each output and see the bytes that cross the link. The guide runs offline.
+Each lane computes a [dot product](docs/architecture.md#follow-one-output).
+A **ternary weight** tells it to add the input (+1), subtract it (−1) or
+skip it (0). With both rows active, one memory read gives 16 weights to
+32 lanes.
 
-## Run a model
+![One word holds 16 ternary weights. The two rows apply the same signs to different inputs. A weight of −1 contributes −2 in row A and −5 in row B when the inputs are 2 and 5.](docs/diagrams/row-pairing.svg)
 
-This repository contains the host runtime, the KR260 bridge, the chip and its carrier board. You can run the same matrix operations on a CPU or on the simulated chip. Start with a small classifier that distinguishes two tones.
+For a [tile with 64 inputs and 16 columns](docs/architecture.md#where-the-32-lanes-go),
+one row produces 16 outputs. Two rows produce **32 outputs from the same
+64 weight reads**. Both share the hardware that scales and sums the results.
+
+## Designing models for Shohin
+
+These two speech encoder designs each have **5,406,720 ternary weights**
+in their feed-forward layers. The first fits into fewer tiles and takes
+**9% fewer cycles**.
+
+| Layer shape | Tiles | Simulated time |
+| --- | ---: | ---: |
+| 192 → 640 → 192 | 1,452 | 598 ms |
+| 160 → 768 → 160 | 1,584 | 657 ms |
+
+The simulation assumes 25 MHz and covers only the feed-forward projections
+in 11 encoder blocks over 28 frames. [Compare 20 shapes](docs/architecture-search.md)
+before training a model.
+
+## Try it
+
+With [Nix and flakes](docs/workspace.md), run a classifier that distinguishes
+high and low tones. The [example](examples/tone.py) generates the model and
+audio locally. Shohin’s simulated logic runs both matrix multiplications.
 
 ```sh
 nix develop .#accord
@@ -32,33 +66,7 @@ shohin run build/tone build/tone/high.wav --backend rtl --capture build/high
 accord check build/high --rtl
 ```
 
-Expect `high`. [Accord](verification/accord/README.md) checks the decision against the original graph and replays the recorded projections on the RTL. No board or private model is needed.
+Expect **`high`**. [Accord](verification/accord/README.md) replays both
+multiplications and checks the decision against the original model.
 
-## Where Shohin fits
-
-The host keeps the model in memory and splits large matrix multiplications into tiles. The KR260 FPGA sends tiles to Shohin and returns the results.
-
-![The host schedules tiles. The KR260 moves them to and from Shohin, where two rows of 16 lanes share weights and a scaler.](docs/diagrams/architecture.svg)
-
-**Hardware status.** The P4 layout meets 25 MHz in simulation. Silicon measurements are pending. Use the [five-pair carrier](hardware/boards/shohin/README.md), four write groups and [controlled startup](docs/project-status.md). Start at 12.5 MHz. The three-pair carrier has a different power pinout.
-
-## Explore the project
-
-| Goal | Start here |
-| --- | --- |
-| Understand the chip | [Architecture](docs/architecture.md) · [SystemVerilog source map](hardware/ip/accelerator/README.md) |
-| Write a driver | [Commands and arithmetic](docs/spec/fp32-block-matmul.md) · [Pins and reset](docs/spec/physical-link.md) |
-| Run tests and simulations | [Development setup](docs/workspace.md) · [Verification](verification/README.md) |
-| Run inference or compare model shapes | [CLI and Python](docs/cli.md) · [Architecture search](docs/architecture-search.md) |
-| Check inference on Shohin | [Accord](verification/accord/README.md) · [Tile selection](verification/benchmarks/tiling/README.md) · [Bonsai replay](verification/benchmarks/bonsai/README.md) |
-| Estimate an audio workload | [Speech encoder cost model](verification/benchmarks/audio_intent/README.md#estimate-the-encoder-cost) |
-| Explore the hardware | [ASIC](hardware/targets/gf180-asic/README.md) · [KR260 bridge](hardware/targets/kr260-host/README.md) |
-| Review the evidence | [Engineering limits](docs/project-status.md) · [Layout record](releases/gf180mcu/README.md) · [First-silicon tests](verification/silicon/README.md) |
-
-To check the digital design against the model, including the multiplication above, run the portable suite with Nix and flakes enabled.
-
-```sh
-nix develop .#core --command make test
-```
-
-[Contributing](CONTRIBUTING.md) · [Credits](AUTHORS.md) · [Apache 2.0](LICENSE)
+[Architecture](docs/architecture.md) · [Development](docs/workspace.md) · [Verification](verification/README.md) · [First power-up](docs/project-status.md#first-power-up) · [Contributing](CONTRIBUTING.md) · [Credits](AUTHORS.md) · [Apache 2.0](LICENSE)

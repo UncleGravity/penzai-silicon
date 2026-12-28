@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="248" viewBox="0 0 1080 248" role="img" aria-labelledby="title desc">
+  <title id="title">Two rows of lanes share each ternary weight</title>
+  <desc id="desc">The first two steps of one tile. Each column shows a ternary weight above the two terms it contributes. With inputs 2 and 5, a weight of minus one contributes minus 2 and minus 5. The next word is applied to inputs 3 and 4. All sixteen columns work in parallel.</desc>
+  <defs>
+    <style>
+      text { font: 26px Menlo, Consolas, monospace; text-anchor: middle; fill: #85e3cf }
+      .label { font: 23px "Helvetica Neue", Arial, sans-serif; text-anchor: start; fill: #fff5df }
+      .word, .w { fill: #ffc277 }
+      .x { fill: #fff5df; font-weight: bold }
+      .zero { fill: #87a2a4 }
+      .next { opacity: 0 }
+      @media (prefers-reduced-motion: no-preference) {
+        .first { animation: frame 9s -1.5s infinite }
+        .next { animation: frame 9s 3s infinite }
+        .drop { animation: drop 4.5s -1.5s infinite }
+        .terms { animation: terms 4.5s -1.5s infinite }
+      }
+      @keyframes frame {
+        0%, 47% { opacity: 1 }
+        49%, 98% { opacity: 0 }
+        100% { opacity: 1 }
+      }
+      @keyframes drop {
+        0% { transform: translateY(-9px); opacity: 0 }
+        10% { transform: translateY(-9px); opacity: 1 }
+        24%, 89% { transform: translateY(0); opacity: 1 }
+        95%, 100% { opacity: 0 }
+      }
+      @keyframes terms {
+        0%, 12% { opacity: 0 }
+        24%, 92% { opacity: 1 }
+        97%, 100% { opacity: 0 }
+      }
+    </style>
+    <path id="arrow" d="M0 0V15M-6 9L0 15L6 9" stroke="#ffc277" stroke-width="2" fill="none"/>
+    <g id="four">
+      <use href="#arrow"/><use href="#arrow" x="49"/><use href="#arrow" x="98"/><use href="#arrow" x="147"/>
+    </g>
+    <g id="skip">
+      <text class="w" y="54">0</text>
+      <g class="terms"><text class="zero" y="141">0</text><text class="zero" y="209">0</text></g>
+    </g>
+    <g id="add1">
+      <text class="w" y="54">+1</text>
+      <g class="terms"><text y="141">+2</text><text y="209">+5</text></g>
+    </g>
+    <g id="sub1">
+      <text class="w" y="54">−1</text>
+      <g class="terms"><text y="141">−2</text><text y="209">−5</text></g>
+    </g>
+    <g id="add2">
+      <text class="w" y="54">+1</text>
+      <g class="terms"><text y="141">+3</text><text y="209">+4</text></g>
+    </g>
+    <g id="sub2">
+      <text class="w" y="54">−1</text>
+      <g class="terms"><text y="141">−3</text><text y="209">−4</text></g>
+    </g>
+  </defs>
+  <rect width="1080" height="248" fill="#0c1b23"/>
+  <path d="M210 19H1056V70H210Z" fill="#402e24"/>
+  <path d="M210 106H1056V159H210ZM210 174H1056V227H210Z" fill="#14363b"/>
+  <path d="M416 19V227M633 19V227M850 19V227" stroke="#0c1b23" stroke-width="12"/>
+  <g transform="translate(234 81)">
+    <g class="drop"><use href="#four"/><use href="#four" x="217"/><use href="#four" x="434"/><use href="#four" x="651"/></g>
+  </g>
+  <text class="label" x="29" y="141">Row A</text>
+  <text class="label" x="29" y="209">Row B</text>
+  <path d="M156 133H191L182 125M191 133L182 141M156 201H191L182 193M191 201L182 209" fill="none" stroke="#85e3cf" stroke-width="2.5"/>
+  <g class="first">
+    <text class="label word" x="29" y="53">Weight word 1</text>
+    <text class="x" x="127" y="141">2</text><text class="x" x="127" y="209">5</text>
+    <use href="#add1" x="234"/><use href="#sub1" x="283"/><use href="#skip" x="332"/><use href="#add1" x="381"/>
+    <use href="#skip" x="451"/><use href="#add1" x="500"/><use href="#sub1" x="549"/><use href="#sub1" x="598"/>
+    <use href="#sub1" x="668"/><use href="#skip" x="717"/><use href="#add1" x="766"/><use href="#skip" x="815"/>
+    <use href="#add1" x="885"/><use href="#add1" x="934"/><use href="#skip" x="983"/><use href="#sub1" x="1032"/>
+  </g>
+  <g class="next">
+    <text class="label word" x="29" y="53">Weight word 2</text>
+    <text class="x" x="127" y="141">3</text><text class="x" x="127" y="209">4</text>
+    <use href="#skip" x="234"/><use href="#add2" x="283"/><use href="#sub2" x="332"/><use href="#add2" x="381"/>
+    <use href="#sub2" x="451"/><use href="#skip" x="500"/><use href="#add2" x="549"/><use href="#add2" x="598"/>
+    <use href="#skip" x="668"/><use href="#sub2" x="717"/><use href="#sub2" x="766"/><use href="#add2" x="815"/>
+    <use href="#add2" x="885"/><use href="#skip" x="934"/><use href="#sub2" x="983"/><use href="#skip" x="1032"/>
+  </g>
+</svg>

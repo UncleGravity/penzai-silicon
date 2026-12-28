@@ -1,63 +1,76 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 418" width="1080" height="418" role="img" aria-labelledby="title desc">
-  <title id="title">How a tile moves between the host and Shohin</title>
-  <desc id="desc">The host runtime on a Kria KR260 sends weights, inputs and scales through the FPGA bridge. In Shohin, four banks of SRAM feed two rows of sixteen lanes and a shared scaler. Results can be reused on chip or returned to Penzai.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 340" width="1080" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">How the Kria KR260 and Shohin share a layer</title>
+  <desc id="desc">The Arm CPU selects a tile from the model in DRAM. The FPGA sends it to Shohin over a 32-bit bus. Four memory banks supply two rows of 16 lanes. A shared scaler accumulates the results in memory. An 8-bit bus carries them back through the FPGA.</desc>
   <defs>
     <style>
-      text { font: 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #f6f5ef }
-      .title { font-weight: 650; font-size: 25px; letter-spacing: -0.6px }
-      .small { font-size: 16px; fill: #bbc9c9 }
-      .num { font: bold 16px monospace; fill: #72e1c4 }
-      .in { fill: #72e1c4 } .out { fill: #ffba77 }
-      path { fill: none; stroke-width: 2.5; stroke-linejoin: round }
+      text { font: 22px "Helvetica Neue", Arial, sans-serif; text-anchor: middle; fill: #f9f4e5 }
+      .head { font: 34px Georgia, "Times New Roman", serif; text-anchor: start }
+      .name { font-size: 25px; font-weight: 600 }
+      .note { font-size: 20px; fill: #b4c9cc }
+      .send, .back { fill: none; stroke-width: 3; stroke-linejoin: round }
+      .send { stroke: #ffc277; marker-end: url(#gold) }
+      .back { stroke: #70d6be; marker-end: url(#teal) }
     </style>
-    <marker id="in" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#72e1c4"/></marker>
-    <marker id="out" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#ffba77"/></marker>
-    <rect id="lane" width="10" height="18" rx="2" fill="#72e1c4"/>
-    <g id="four"><use href="#lane"/><use href="#lane" x="15"/><use href="#lane" x="30"/><use href="#lane" x="45"/></g>
+    <marker id="gold" orient="auto" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5">
+      <path d="M0 0 5 2.5 0 5Z" fill="#ffc277"/>
+    </marker>
+    <marker id="teal" orient="auto" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5">
+      <path d="M0 0 5 2.5 0 5Z" fill="#70d6be"/>
+    </marker>
+    <pattern id="weights" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#67858a"/>
+    </pattern>
+    <pattern id="memory" width="7" height="7" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" fill="#1a665e"/>
+      <path d="M2 0V7" stroke="#63c5ac" stroke-width="3"/>
+    </pattern>
+    <g id="bank">
+      <rect width="65" height="42" fill="url(#memory)" stroke="#75d3b7" stroke-width="1.6"/>
+      <path d="M0 21H65M32.5 0V42" stroke="#122833" stroke-width="3"/>
+    </g>
+    <path id="lanes" d="M0 0v19m11-19v19m11-19v19m11-19v19m14-19v19m11-19v19m11-19v19m11-19v19m14-19v19m11-19v19m11-19v19m11-19v19m14-19v19m11-19v19m11-19v19m11-19v19" stroke="#ffc277" stroke-width="8"/>
   </defs>
-  <rect width="1080" height="418" rx="14" fill="#102126"/>
-  <rect x="350" y="22" width="706" height="373" rx="12" fill="#192e33" stroke="#426065"/>
-  <text x="27" y="64" class="title">Kria KR260</text>
-  <text x="379" y="64" class="title">Shohin</text>
-  <text x="1027" y="63" class="small" text-anchor="end">16 KiB SRAM · 32 lanes</text>
-  <rect x="27" y="91" width="181" height="231" rx="9" fill="#20363c"/>
-  <g text-anchor="middle">
-    <text x="118" y="141" class="title">Host CPU</text>
-    <text x="118" y="172" class="small">Model in DRAM</text>
-    <path d="M48 205H187" stroke="#426065"/>
-    <text x="118" y="251">FPGA bridge</text>
-    <text x="118" y="277" class="small">Moves tiles</text>
-    <text x="287" y="104" class="in">32 bits in</text>
-    <text x="287" y="213" class="small">25 MHz target</text>
-    <text x="287" y="278" class="out">8 bits out</text>
+
+  <rect width="1080" height="340" fill="#0c1b23"/>
+  <path d="M490 0H1080V310L1050 340H490Z" fill="#132932"/>
+  <path d="M490 0V90M490 235V340M28 77H1052" fill="none" stroke="#4b656a" stroke-width="1.5"/>
+  <text x="29" y="54" class="head">Kria KR260</text>
+  <text x="523" y="54" class="head">Shohin</text>
+
+  <!-- A tile in host memory and the two directions through the bridge. -->
+  <g transform="translate(46 118)">
+    <rect width="130" height="94" fill="url(#weights)"/>
+    <path d="M48 12h9v9h-9zM60 12h9v9h-9zM72 12h9v9h-9zM84 12h9v9h-9zM48 24h9v9h-9zM60 24h9v9h-9zM72 24h9v9h-9zM84 24h9v9h-9z" fill="#ffc277"/>
+    <rect x="44" y="8" width="53" height="29" fill="none" stroke="#ffc277" stroke-width="2"/>
   </g>
-  <path d="M208 116H375" stroke="#72e1c4" marker-end="url(#in)"/>
-  <path d="M379 296H212" stroke="#ffba77" marker-end="url(#out)"/>
-  <g fill="#20463f">
-    <rect x="379" y="91" width="230" height="51" rx="6"/>
-    <rect x="379" y="151" width="230" height="51" rx="6"/>
-    <rect x="379" y="211" width="230" height="51" rx="6"/>
-    <rect x="379" y="271" width="230" height="51" rx="6" fill="#4d392c"/>
+  <path class="send" d="M187 134H268"/>
+  <path class="back" d="M268 194H187"/>
+  <g fill="none" stroke-width="3">
+    <path stroke="#ffc277" d="M280 134H301L313 122H343L355 134H376 M280 146H306L318 134H338L350 146H376 M280 122H296L308 110H348L360 122H376"/>
+    <path stroke="#70d6be" d="M280 194H301L313 206H343L355 194H376 M280 182H306L318 194H338L350 182H376 M280 206H296L308 218H348L360 206H376"/>
   </g>
-  <text x="394" y="123" class="num">B0</text><text x="432" y="123">Current weights</text>
-  <text x="394" y="183" class="num">B1</text><text x="432" y="183">Next weights</text>
-  <text x="394" y="243" class="num">B2</text><text x="432" y="243">Inputs + scales</text>
-  <text x="394" y="303" class="num out">B3</text><text x="432" y="303">Output sums</text>
-  <g stroke="#72e1c4">
-    <path d="M609 116H648V144H720" marker-end="url(#in)"/>
-    <path d="M609 236H648V144"/>
-    <path d="M875 192V222" marker-end="url(#in)"/>
-  </g>
-  <path d="M724 296H613" stroke="#ffba77" marker-end="url(#out)"/>
-  <rect x="724" y="91" width="303" height="101" rx="8" fill="#20463f"/>
-  <g id="row" transform="translate(758 106)"><use href="#four"/><use href="#four" x="60"/><use href="#four" x="120"/><use href="#four" x="180"/></g>
-  <use href="#row" y="23"/>
-  <rect x="724" y="226" width="303" height="96" rx="8" fill="#4d392c"/>
-  <g text-anchor="middle">
-    <text x="875" y="176">2 rows × 16 integer lanes</text>
-    <text x="875" y="263" class="title">Shared scaler</text>
-    <text x="875" y="294">Accumulate in FP32</text>
-    <text x="494" y="363" class="small">4 KiB per bank</text>
-    <text x="875" y="363" class="small">Optional activation + reuse</text>
+  <path class="send" d="M389 134H588"/>
+  <path class="back" d="M588 194H389"/>
+  <text x="490" y="120" style="fill:#ffc277">32 bits in</text>
+  <text x="490" y="222" style="fill:#70d6be">8 bits out</text>
+
+  <use href="#bank" x="602" y="118"/><use href="#bank" x="676" y="118"/>
+  <use href="#bank" x="602" y="169"/><use href="#bank" x="676" y="169"/>
+  <path class="send" d="M754 134H833"/>
+  <path class="back" d="M837 211H806L789 194H754"/>
+  <use href="#lanes" x="850" y="112"/><use href="#lanes" x="850" y="136"/>
+  <path class="send" d="M937 162V185"/>
+  <path d="M846 190H1028V232H846Z" fill="#174a47" stroke="#70d6be" stroke-width="1.8"/>
+  <text x="937" y="218">Shared scaler</text>
+
+  <g class="labels">
+    <text x="111" y="272" class="name">Arm CPU</text>
+    <text x="111" y="303" class="note">Selects a tile</text>
+    <text x="328" y="272" class="name">FPGA bridge</text>
+    <text x="328" y="303" class="note">Moves data</text>
+    <text x="672" y="272" class="name">16 KiB SRAM</text>
+    <text x="672" y="303" class="note">Four banks</text>
+    <text x="937" y="272" class="name">32 lanes</text>
+    <text x="937" y="303" class="note">Two rows of 16</text>
   </g>
 </svg>
