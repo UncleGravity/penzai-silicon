@@ -13,10 +13,10 @@ simulated Shohin with just a laptop.
 The design [passed timing analysis at 25 MHz](docs/project-status.md).
 Silicon measurements are pending.
 
-[![Shohin’s 100 × 100 mm carrier board with the chip-on-board module installed. A gold line points to an enlarged view of the 3.932 × 2.531 mm die.](docs/diagrams/carrier-and-die.webp)](releases/gf180mcu/README.md)
+[![A wireframe KR260 connects to Shohin’s 100 × 100 mm carrier board. A gold line links the chip-on-board module to an enlarged view of the 3.932 × 2.531 mm die.](docs/diagrams/carrier-and-die.webp)](releases/gf180mcu/README.md)
 
-*Carrier render with the chip-on-board module installed. Each teal region
-in the enlarged [die layout](docs/diagrams/shohin.webp) holds 4 KiB.*
+*Four Pmod headers and a ribbon cable connect the KR260 to Shohin’s carrier.
+Each teal region in the enlarged [die layout](docs/diagrams/shohin.webp) holds 4 KiB.*
 
 ## How it works
 
