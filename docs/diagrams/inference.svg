@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 476" width="1080" height="476" role="img" aria-labelledby="title desc">
+  <title id="title">From high.wav to a decision</title>
+  <desc id="desc">The host quantizes two features to 75 and 127. Shohin’s bands projection returns alternating −52 and 52. The host rescales, applies ReLU and quantizes again. The readout projection preserves the resulting zeros and 127s. The host classifies the tone as high with 92.8% confidence.</desc>
+  <defs>
+    <style>
+      text {font: 22px "Helvetica Neue", Arial, sans-serif; fill: #f9f4e5}
+      .head {font: 32px Georgia, serif}
+      .name {font-weight: 600; font-size: 25px}
+      .hint {font-size: 20px; fill: #b4c9cc}
+      .data {font: 21px Menlo, Consolas, monospace; text-anchor: middle}
+      .out {fill: #ffc277}
+      .in {fill: #70d6be}
+      .route {fill: none; stroke-width: 3; stroke-linejoin: round}
+    </style>
+    <pattern id="bits" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path fill="#8cafb2" d="M0 0h5v5H0zM6 6h5v5H6z"/>
+      <path fill="#ffc277" d="M6 0h5v5H6zM0 6h5v5H0z"/>
+    </pattern>
+    <pattern id="cells" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="5" height="5" fill="#395461"/>
+    </pattern>
+    <g id="turn">
+      <path d="M0 0H327L345 18V96L327 114H0" stroke="#769498" stroke-width="2" fill="none"/>
+    </g>
+    <path id="tip" d="M0 -7L14 0L0 7Z"/>
+    <path id="wave" d="M0 0L4 -25 8 19 12 10 16 -27 20 10 24 19 28 -25 32 0 36 25 40 -19 44 -10 48 27 52 -10 56 -19 60 25 64 0"/>
+  </defs>
+
+  <rect width="1080" height="476" fill="#0c1b23"/>
+  <path fill="#132932" d="M705 0H1080V450L1054 476H705Z"/>
+  <path d="M30 65H1050" stroke="#4b656a" stroke-width="1.5"/>
+  <text class="head" x="32" y="46">Host</text>
+  <text class="head" x="730" y="46">Shohin</text>
+  <text class="hint" x="517" y="44" text-anchor="middle">Graph values</text>
+
+  <!-- A short sequence of 16 kHz samples from the 5 kHz clip. -->
+  <g transform="translate(32 119)">
+    <path stroke="#50818a" d="M0 0H128"/>
+    <g fill="none" stroke="#9cc6cb" stroke-width="2" stroke-linejoin="round">
+      <use href="#wave"/><use href="#wave" x="64"/>
+    </g>
+  </g>
+  <text class="name" x="180" y="115">high.wav</text>
+  <text class="hint" x="180" y="142">Two features</text>
+
+  <!-- Each trip is a logical projection. The driver pads and tiles each one. -->
+  <use href="#turn" x="705" y="119"/>
+  <use href="#turn" transform="translate(375 233) scale(-1 .82)"/>
+  <use href="#turn" x="705" y="326"/>
+  <g class="route">
+    <path stroke="#ffc277" d="M340 119H692M375 326H692"/>
+    <path stroke="#70d6be" d="M705 233H388M705 440H372"/>
+  </g>
+  <use href="#tip" class="out" x="692" y="119"/>
+  <use href="#tip" class="out" x="692" y="326"/>
+  <use href="#tip" class="in" transform="translate(388 233) scale(-1 1)"/>
+  <use href="#tip" class="in" transform="translate(372 440) scale(-1 1)"/>
+  <text class="data out" x="517" y="105">a8_0   [75, 127]</text>
+  <text class="data in" x="538" y="219">raw0  [−52, 52, …]</text>
+  <text class="data out" x="538" y="312">a8_1  [0, 127, …]</text>
+  <text class="data in" x="517" y="426">raw1  [0, 127, …]</text>
+
+  <g transform="translate(744 128)">
+    <rect x="42" width="12" height="96" fill="url(#bits)"/>
+  </g>
+  <text class="name" x="865" y="171">bands</text>
+  <text class="hint" x="865" y="200">2 → 16</text>
+
+  <path d="M54 280H129M91 245V314" stroke="#61818c" stroke-width="1.5"/>
+  <path d="M57 280H91L123 248" fill="none" stroke="#f9f4e5" stroke-width="3.5"/>
+  <text class="name" x="148" y="274">Scale and ReLU</text>
+  <text class="hint" x="148" y="302">Quantize again</text>
+
+  <g transform="translate(744 335)">
+    <rect width="96" height="96" fill="url(#cells)"/>
+    <path stroke="#ffc277" stroke-width="5" d="M0 2.5h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5m1 6h5"/>
+  </g>
+  <text class="name" x="865" y="378">readout</text>
+  <text class="hint" x="865" y="407">16 → 16</text>
+
+  <text class="hint" x="32" y="400">Scale, ReLU and classifier</text>
+  <text class="name" x="32" y="448">High</text>
+  <rect x="106" y="431" width="126" height="16" fill="#35535e"/>
+  <rect x="106" y="431" width="117" height="16" fill="#70d6be"/>
+  <text class="name" x="241" y="448">92.8%</text>
+</svg>

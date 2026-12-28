@@ -1,6 +1,6 @@
 # Shohin
 
-Shohin is a **32-lane neural network accelerator** with **16 KiB of on-chip
+**32-lane neural network accelerator** with **16 KiB of on-chip
 memory**. It handles matrices much larger than that by working on a few rows
 and columns at a time.
 
@@ -24,9 +24,9 @@ The full model stays in memory on an AMD Kria KR260. Its Arm CPU splits
 large matrix multiplications into pieces called **tiles**. The FPGA sends
 each tile to Shohin and brings the results back.
 
-![The KR260 sends tiles over a 32-bit link. Shohin’s four memory banks feed 32 lanes and a shared scaler. Results return over an 8-bit link.](docs/diagrams/architecture.svg)
+![The FPGA sends 32-bit words to Shohin. Four SRAM banks feed two rows of 16 lanes and a shared scaler. Results return one byte at a time.](docs/diagrams/architecture.svg)
 
-Each lane multiplies its row’s input by the weight above it. A ternary
+Each lane multiplies its row’s input by its column’s weight. A ternary
 weight of **+1** keeps the input, **−1** flips its sign and **0** contributes
 nothing to the [sum](docs/architecture.md#follow-one-output).
 
@@ -39,7 +39,7 @@ two rows produce **32 outputs from the same 64 weight reads** as one row.
 ## Designing models for Shohin
 
 These two speech encoder designs each have **5,406,720 ternary weights**
-in their feed-forward layers. The first fits into fewer tiles and takes
+in their feed-forward layers. The first expands to fewer columns and takes
 **9% fewer cycles**.
 
 | Layer shape | Tiles | Simulated time |
@@ -65,7 +65,7 @@ shohin run build/tone build/tone/high.wav --backend rtl --capture build/high
 accord check build/high --rtl
 ```
 
-Expect **`high`**. [Accord](verification/accord/README.md) replays both
-multiplications and checks the decision against the original model.
+Expect **`high`**. [Accord](verification/accord/README.md) replays
+[both multiplications](docs/inference.md) and checks the decision against the original model.
 
 [Architecture](docs/architecture.md) · [Development](docs/workspace.md) · [Verification](verification/README.md) · [First power-up](docs/project-status.md#first-power-up) · [Contributing](CONTRIBUTING.md) · [Credits](AUTHORS.md) · [Apache 2.0](LICENSE)

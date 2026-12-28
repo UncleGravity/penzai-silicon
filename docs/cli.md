@@ -12,6 +12,8 @@ shohin run build/tone build/tone/high.wav --backend rtl --profile
 shohin eval build/tone --dataset build/tone/clips.csv
 ```
 
+[Follow `high.wav` through the host and Shohin](inference.md) to see the values at each handoff.
+
 `info` lists compiled backends without opening hardware. `inspect` shows where the work runs. With a concrete input, `--layers` reports the row count at each projection. Traffic estimates account for changes in row count between layers. `eval` compares one or more packages with identical labels on a CSV of `id,wav,label`. WAV paths are relative to the CSV. An optional `sha256` pins each clip. Label out-of-domain examples `unrelated` to measure false triggers.
 
 | `--backend` | What runs |
@@ -52,7 +54,7 @@ shohin bench ffn --frames 4 --backend rtl --profile
 shohin diagnose --backend rtl --paired --march
 ```
 
-The matmul kernel accepts `q1`, `q2`, `sherry`, `q4` and `q8`. `--overlap` compares an alternative upload schedule in simulation. The FFN kernel measures a pair of projections with reusable host buffers. See [first silicon](../verification/silicon/README.md) for memory tests.
+The matmul kernel accepts `q1`, `q2`, `sherry`, `q4` and `q8`. `--overlap` compares an alternative upload schedule in simulation. The FFN kernel measures two projections that [reuse host buffers](inference.md#when-a-buffer-can-be-reused). See [first silicon](../verification/silicon/README.md) for memory tests.
 
 ## Batch measurements
 

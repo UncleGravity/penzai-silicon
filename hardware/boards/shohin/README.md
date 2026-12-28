@@ -10,6 +10,8 @@ A 100 × 100 mm evaluation carrier for one KR260 and one Shohin **P4** module. T
 
 ## Reading the board
 
+![Component side with the KR260 above. Pin 1 is lower right on J3–J6 and J1, lower left on J7. The core, I/O, reference and setpoint probe pairs have ground on the right.](diagrams/carrier-map.svg)
+
 With the four Pmods up, the IDC notch points down. Pin 1 is lower right on J1 and J3–J6, lower left on J7. The front names carrier connectors. The back names their KR260 mates. Both use physical data lanes, as do the schematic nets. The FPGA swaps the outer write bytes.
 
 | Carrier | KR260 | Physical lanes | At the chip |

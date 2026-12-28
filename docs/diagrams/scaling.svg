@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="297" viewBox="0 0 1080 297" role="img" aria-labelledby="t d">
+  <title id="t">Lane 5 produces 2.0</title>
+  <desc id="d">Of the first 32 inputs, six twos contribute positively. 12 times 0.5 times 0.5 gives 3. Eight ones contribute negatively in the second block. Minus 8 times 0.25 times 0.5 gives minus 1. Adding the two scaled blocks gives 2.0.</desc>
+  <defs>
+    <style>
+      text {font:25px Menlo,Consolas,monospace;fill:#202820;text-anchor:middle}
+      .cap {font-size:18px;fill:#535c52}
+      .row {font:24px Georgia,serif;text-anchor:start}
+      .op {fill:#647669}
+      .key {fill:#af361b;font-weight:bold}
+    </style>
+    <pattern id="empty" width="8" height="30" patternUnits="userSpaceOnUse">
+      <path d="M3 0V30" stroke="#cbd1c6" stroke-width="5"/>
+    </pattern>
+    <path id="tick" d="M0 0v7m64-7v7m64-7v7m64-7v7m64-7v7" stroke="#71786b" stroke-width="1.5"/>
+    <path id="six" d="M3 0v30m8-30v30m8-30v30m8-30v30m8-30v30m8-30v30" stroke="#b1381c" stroke-width="5"/>
+  </defs>
+  <rect width="1080" height="297" fill="#fbf7e9"/>
+  <g class="head">
+    <text class="cap" x="76" y="44">INPUT</text>
+    <text class="cap" x="296" y="44">32 WEIGHTS</text>
+    <text class="cap" x="504" y="44">SUM</text>
+    <text class="cap" x="642" y="44">INPUT SCALE</text>
+    <text class="cap" x="819" y="44">WEIGHT SCALE</text>
+    <text class="cap" x="989" y="44">SCALED</text>
+  </g>
+  <path d="M32 60H1048M32 212H1048" stroke="#202820" stroke-width="2"/>
+  <path d="M32 136H1048" stroke="#a5a898"/>
+  <text class="row" x="32" y="106">x = 2</text>
+  <text class="row" x="32" y="182">x = 1</text>
+  <rect x="168" y="81" width="256" height="30" fill="url(#empty)"/>
+  <rect x="168" y="157" width="256" height="30" fill="url(#empty)"/>
+  <use href="#six" x="168" y="81"/><use href="#six" x="168" y="157"/>
+  <path d="M219 157v30m8-30v30" stroke="#b1381c" stroke-width="5"/>
+  <use href="#tick" x="168" y="114"/><use href="#tick" x="168" y="190"/>
+  <text y="106"><tspan x="504">6 × 2</tspan><tspan class="op" x="565">×</tspan><tspan x="642">0.5</tspan><tspan class="op" x="732">×</tspan><tspan x="819">0.5</tspan><tspan class="op" x="901">=</tspan><tspan class="key" x="989">+3</tspan></text>
+  <text y="182"><tspan x="504">−8 × 1</tspan><tspan class="op" x="565">×</tspan><tspan x="642">0.25</tspan><tspan class="op" x="732">×</tspan><tspan x="819">0.5</tspan><tspan class="op" x="901">=</tspan><tspan class="key" x="989">−1</tspan></text>
+  <text class="row" x="32" y="264">Lane 5</text>
+  <text x="989" y="264" style="font-size:32px;font-weight:600">2.0</text>
+  <text x="802" y="264" style="font-family:Georgia,serif;font-style:italic">3 − 1</text>
+  <text class="op" x="901" y="264">=</text>
+</svg>

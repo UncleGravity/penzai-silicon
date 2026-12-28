@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="350" viewBox="0 0 1080 350" role="img" aria-labelledby="t d">
+  <title id="t">Three forward words in four clock periods</title>
+  <desc id="d">At 25 MHz, rising edges are 40 ns apart. VALID stays high. With READY low at the second rising edge, the FPGA holds word 5 stable. The chip takes word 5 on the third edge and word 6 on the fourth.</desc>
+  <defs>
+    <style>
+      text { font:22px Menlo,Consolas,monospace; fill:#f9f4e5; text-anchor:middle }
+      .signal { font:22px "Helvetica Neue",Arial,sans-serif; text-anchor:start }
+      .edge { stroke:#8fe1ca; stroke-dasharray:5 5; stroke-width:1.6 }
+      .take { fill:#8fe1ca }
+      .wait { fill:#ffc277 }
+    </style>
+    <path id="rise" d="M0 98v-29h117.5v29h82.5" fill="none" stroke="#b4c9cc" stroke-width="2.6"/>
+    <path id="sample" class="edge" d="M0 51V283"/>
+  </defs>
+  <rect width="1080" height="350" fill="#0c1b23"/>
+  <rect x="410" y="52" width="395" height="235" fill="#ffc277" opacity=".055"/>
+  <path d="M300 52V21m200 31V21M290 32H353M447 32H510" stroke="#8eabb0" stroke-width="1.5"/>
+  <path d="M294 38l12-12M494 38l12-12" stroke="#e4f0ea" stroke-width="2"/>
+  <text x="400" y="39">40 ns</text>
+  <text x="32" y="90" class="signal">Clock</text>
+  <text x="32" y="146" class="signal">VALID</text>
+  <text x="32" y="203" class="signal">READY</text>
+  <text x="32" y="261" class="signal">32-bit data</text>
+  <path d="M198 98H300" stroke="#b4c9cc" stroke-width="2.6"/>
+  <use href="#rise" x="300"/><use href="#rise" x="500"/><use href="#rise" x="700"/>
+  <path d="M900 98V69H1017.5V98H1050" fill="none" stroke="#b4c9cc" stroke-width="2.6"/>
+  <path d="M198 126H1050" stroke="#ffc277" stroke-width="3"/>
+  <path d="M198 182H416V211H616V182H1050" fill="none" stroke="#70d6be" stroke-width="3"/>
+  <path d="M198 232H398L410 274H793L805 232H1050M198 274H398L410 232H793L805 274H1050" fill="none" stroke="#ffc277" stroke-width="2.4"/>
+  <use href="#sample" x="300"/><use href="#sample" x="700"/><use href="#sample" x="900"/>
+  <path d="M500 51V283" stroke="#ffc277" stroke-width="1.6" stroke-dasharray="5 5"/>
+  <g fill="#70d6be">
+    <circle cx="300" cy="182" r="5"/><circle cx="700" cy="182" r="5"/><circle cx="900" cy="182" r="5"/>
+  </g>
+  <circle cx="500" cy="211" r="5" fill="#ffc277"/>
+  <path d="M300 239v29M900 239v29" stroke="#0c1b23" stroke-width="5"/>
+  <text x="300" y="261">Word 4</text><text x="600" y="261">Word 5</text><text x="900" y="261">Word 6</text>
+  <text x="32" y="318" class="signal">Rising edge</text>
+  <text class="take" x="300" y="318">Take 4</text><text class="wait" x="500" y="318">Stall</text>
+  <text class="take" x="700" y="318">Take 5</text><text class="take" x="900" y="318">Take 6</text>
+</svg>
