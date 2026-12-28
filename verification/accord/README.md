@@ -4,17 +4,18 @@ Accord checks how the runtime executes a model on Shohin. It follows each matrix
 
 ## Check a recorded decision
 
-Run these commands from the repository root. The example generates its own model and three audio clips.
+Run these commands from the repository root. The example reuses the tone model from the [CLI guide](../../docs/cli.md#run-a-classifier) or creates it on the first run. Each run saves a fresh pair of recordings.
 
 ```sh
 nix develop .#accord
 make runtime
-uv run --locked --extra export examples/tone.py build/tone
-shohin run build/tone build/tone/high.wav --backend ref --capture build/high-ref
-shohin run build/tone build/tone/high.wav --backend rtl --capture build/high-rtl
-accord check build/high-ref
-accord diff build/high-ref build/high-rtl
-accord check build/high-rtl --rtl
+test -f build/tone/package.json || uv run --locked --extra export examples/tone.py build/tone
+export RUNS=$(mktemp -d build/runs.XXXXXX)
+shohin run build/tone build/tone/high.wav --backend ref --capture "$RUNS/ref"
+shohin run build/tone build/tone/high.wav --backend rtl --capture "$RUNS/rtl"
+accord check "$RUNS/ref"
+accord diff "$RUNS/ref" "$RUNS/rtl"
+accord check "$RUNS/rtl" --rtl
 ```
 
 - `check RUN` reopens the model and any input WAV recorded in `manifest.json`. Use `--model DIR` and `--input WAV` if you moved them. Their hashes must match. Captures contain audio and weights. Keep them private and check only trusted packages.
@@ -32,16 +33,19 @@ After `make runtime`, run the [example](../../examples/check_capture.py) from th
 uv run --locked --extra export python -m examples.check_capture
 ```
 
-Use the recordings from [the first example](#check-a-recorded-decision) in `uv run --locked --extra export python`.
+In the same shell as [the first example](#check-a-recorded-decision), run `uv run --locked --extra export python`.
 For a script saved as `build/probe.py`, use `uv run --locked --extra export python -m build.probe`
 from the repository root. This puts the source package ahead of generated files.
 
 ```python
+import os
+from pathlib import Path
 from verification import accord
 
-report = accord.check("build/high-ref")
+runs = Path(os.environ["RUNS"])
+report = accord.check(runs / "ref")
 print(report["checks"], report["skipped"])
-comparison = accord.diff("build/high-ref", "build/high-rtl")
+comparison = accord.diff(runs / "ref", runs / "rtl")
 print(comparison["compared"], comparison["differences"])
 ```
 

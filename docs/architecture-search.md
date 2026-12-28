@@ -1,31 +1,42 @@
 # Compare architectures before training
 
-Three candidates in the [example sweep](../examples/measure.py) have exactly
-**5,406,720 feed-forward weights** each. In simulation, the 192 → 640 design
-takes **9% less time** than 160 → 768 on the same 28 frames.
+Three speech encoder designs in the [sweep](../examples/measure.py) have
+**5,406,720 feed-forward weights** each. In RTL simulation, 192 → 640 takes
+**9% less time** than 160 → 768 for these projections on 28 frames after
+subsampling.
 
 ![Simulated times for 22 Q2 expansions and contractions over 28 frames. Width 192 with hidden width 640 takes 597.5 ms, 128 with 960 takes 641.4 ms, and 160 with 768 takes 657.0 ms.](diagrams/architecture-search.svg)
 
-The difference comes from expansion. Shohin pads 160 inputs to 192 for Q2,
-so both designs process 192 inputs per frame. The wider encoder expands
-to 640 outputs instead of 768. Across 22 expansions it saves 60.4 ms and
-spends 1.0 ms more on contractions.
+Shohin pads 160 inputs to 192 for Q2, so both expansions process 192 inputs
+per frame. The wider encoder only needs 640 outputs. Across 22 expansions
+it saves 60.4 ms and spends 1.0 ms more on contractions.
 
 ## Reproduce the 20-candidate sweep
 
-Run `nix develop .#core` and `make runtime`. Confirm `shohin info` lists `rtl`. From the repository root, run
+From the repository root, run `nix develop .#core` and `make runtime`.
+The core shell sets `PYTHONPATH` for the local package. Outside Nix, with
+the RTL workers built, replace `python3` with `uv run --locked python`.
 
 ```sh
 python3 examples/measure.py > build/ffn-sweep.csv
 ```
 
-The [example](../examples/measure.py) needs only the standard library and the
-built simulator. Each candidate has 28 frames after subsampling, 11 layers and
-two feed-forward blocks per layer. Each block expands the width, then contracts
-it. The script simulates each distinct projection once. For the figure above,
-multiply each direction’s RTL cycle count by 22 and divide by 25,000 for
-milliseconds. The CSV sums both projections. Wire bytes include all bytes
-sent and received.
+The CSV sums expansion and contraction across 11 layers with two feed-forward
+blocks each. This prints each shape followed by its expansion and contraction
+times in milliseconds at 25 MHz, in chart order.
+
+```sh
+python3 - <<'PY'
+from examples.measure import PAIRS, projections
+from shohin import measure
+
+for shape in [(192, 640), (128, 960), (160, 768)]:
+    rows = measure(projections(*shape))
+    print(shape, [round(r.device_ms_at_25mhz * PAIRS, 1) for r in rows])
+PY
+```
+
+The first row below is the baseline. Wire bytes are `sent + received`.
 
 | Width → hidden → width | FFN weights | Tiles | Wire bytes | Cycles | At 25 MHz |
 |---|---:|---:|---:|---:|---:|
@@ -34,38 +45,21 @@ sent and received.
 | 128 → 960 → 128 | 5,406,720 | 1,320 | 7,132,444 | 16,033,776 | 641.351 ms |
 | 160 → 768 → 160 | 5,406,720 | 1,584 | 7,315,462 | 16,424,540 | 656.982 ms |
 
-The first row is the baseline. Of the three equal-weight designs, 128 → 960
-uses the fewest tiles and transfers the fewest bytes. It still takes 43.8 ms
-longer than 192 → 640.
+Of the three equal-weight designs, 128 → 960 uses the fewest tiles and
+transfers the fewest bytes. It still takes 43.8 ms longer than 192 → 640.
 
 ## Adapt the experiment
 
-Keep model definitions, search rules and ranking in the research project.
-Shohin measures one independent matrix multiplication at a time.
-
-1. **Start with the baseline.** Trace representative input lengths through the
-   model. For a linear layer taking `[B,T,K]` to `[B,T,N]`, use `M = B × T`
-   only if the runtime actually flattens those rows together. Count each call
-   separately when execution is per sequence. Record the number of calls.
-2. **Identify what runs on Shohin.** Send only the supported projections to
-   [batch matmul](cli.md#batch-measurements). Use logical dimensions and the
-   intended weight format. Leave padding, tile selection and transfers to Shohin.
-   Measure host operators separately. Reject invalid candidates such as widths
-   incompatible with the head count before simulation.
-3. **Reuse independent measurements.** Deduplicate identical `(M,N,K,format)`
-   requests within one run. For persistent results also key by schema, backend,
-   worker hash, device profile/revision and build inputs. Save the command and
-   the Git revision. Recheck if scales, scheduling or hardware change.
-   Fusion, overlap, or data kept resident between calls require an actual run
-   of that sequence.
-4. **Report the tradeoffs.** Sum cycles and both byte directions with their
-   call counts. At 25 MHz divide cycles by 25,000 for milliseconds. Keep host
-   costs and unknowns visible. A projection time under budget still leaves
-   preprocessing, attention, convolutions and the classifier to account for.
-5. **Validate before ranking.** For a compatible exported model, compare the
-   baseline with `shohin run MODEL CLIP.wav --backend rtl --profile --json`.
-   Check each shape, tile count, cycles and bytes. Resolve discrepancies before
-   extrapolating. Test accuracy and false triggers on trained candidates.
-
-Synthetic inputs cannot establish model quality, power, or physical link latency.
-See [measurement boundaries](cli.md#interpreting-results) before reporting end-to-end numbers.
+1. **Trace the baseline.** Use representative input lengths after subsampling.
+   For a layer taking `[B,T,K]` to `[B,T,N]`, use `M = B × T` if the runtime
+   flattens the batch. For per-sequence execution, count B calls with `M = T`.
+2. **Choose valid widths.** In a copy of the script, set `FRAMES`, `PAIRS`
+   and `CANDIDATES`. Filter by head count and weight budget before simulation.
+   Each candidate uses `2 * PAIRS * width * hidden` feed-forward weights.
+3. **Measure independent projections.** The script [simulates each shape once](performance.md#measure-a-new-shape)
+   and counts every call toward cycles and bytes. Measure host work separately.
+   For overlapping transfers or data kept on chip, measure the full sequence.
+4. **Validate the estimate.** For a compatible model, compare each shape,
+   tile count, cycle count and byte total with
+   `shohin run MODEL CLIP.wav --backend rtl --profile --json`.
+   Check [accuracy and false triggers](cli.md#run-a-classifier) on trained candidates.

@@ -1,8 +1,8 @@
 # Shohin
 
-**32-lane neural network accelerator** with **16 KiB of on-chip
-memory**. It handles matrices much larger than that by working on a few rows
-and columns at a time.
+Shohin is a **32-lane neural network accelerator** with **16 KiB of on-chip
+memory**. It works on a few rows and columns at a time so it can process
+matrices much larger than its memory.
 
 The [chip design](hardware/targets/gf180-asic/README.md), [carrier board](hardware/boards/shohin/README.md),
 [FPGA bridge](hardware/targets/kr260-host/README.md) and [inference engine](docs/cli.md)
@@ -47,9 +47,9 @@ in their feed-forward layers. The first expands to fewer columns and takes
 | 192 → 640 → 192 | 1,452 | 598 ms |
 | 160 → 768 → 160 | 1,584 | 657 ms |
 
-The simulation assumes 25 MHz and covers only the feed-forward projections
-in 11 encoder blocks over 28 frames. [Compare 20 shapes](docs/architecture-search.md)
-before training a model.
+These times cover the feed-forward projections in 11 encoder blocks over
+28 frames at 25 MHz. [Compare 20 shapes](docs/architecture-search.md) or
+[try your own layers](docs/performance.md) before training.
 
 ## Try it
 
@@ -60,9 +60,10 @@ audio locally. Shohin’s simulated logic runs both matrix multiplications.
 ```sh
 nix develop .#accord
 make runtime
-uv run --locked --extra export examples/tone.py build/tone
-shohin run build/tone build/tone/high.wav --backend rtl --capture build/high
-accord check build/high --rtl
+demo=$(mktemp -d build/demo.XXXXXX)
+uv run --locked --extra export examples/tone.py "$demo/model"
+shohin run "$demo/model" "$demo/model/high.wav" --backend rtl --capture "$demo/run"
+accord check "$demo/run" --rtl
 ```
 
 Expect **`high`**. [Accord](verification/accord/README.md) replays
