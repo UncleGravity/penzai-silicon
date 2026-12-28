@@ -11,6 +11,7 @@ Run commands from the repository root. A normal checkout includes the chip desig
 | Compare the model and RTL | Nix with flakes enabled | `nix develop .#core --command make test-fp32` |
 | Run the portable test suite | Same core shell | `nix develop .#core --command make test` |
 | Run the host diagnostic on CPU and RTL | Core shell | `make silicon-test` |
+| [Explore shapes and formats](performance.md) | Core shell and built runtime | `python3 examples/padding.py` |
 | Turn RTL into a layout | Full [Nix environment](../nix/README.md) and the GF180 process design kit | [ASIC build guide](../hardware/targets/gf180-asic/README.md) |
 
 Use `nix develop .#core` to stay in the digital design shell. Run `make help` for individual tasks. The [verification guide](../verification/README.md) explains when to use simulation, formal proofs or electrical analysis.

@@ -9,7 +9,7 @@ nix develop .#accord --command python3 -m verification.benchmarks.tiling.search 
 
 Each `--shape M N K` multiplies M input rows by N output channels across K features. Pass the padded K used on the wire (176 becomes 192 for K64 groups). The [search](search.py) tries the distinct K limits of 64, 128, 192 and 256 that fit the projection. The runtime chooses the row count and output width. The same deterministic dense inputs are used for every candidate. No model files are needed.
 
-The search checks CPU and RTL results and command streams, then validates each trace in Lean before ranking. Run [the full suite](../../accord/README.md#try-it) separately when changing the hardware or contract. Results are ordered by endpoint cycles, breaking ties by fewer transferred bytes and then by the default K128. Use `--overlap` for a separate simulation-only comparison. Wait-first remains the hardware recommendation.
+The search checks CPU and RTL results and command streams, then validates each trace in Lean before ranking. Run [the full suite](../../accord/README.md#try-it) separately when changing the hardware or contract. Results are ordered by endpoint cycles, breaking ties by fewer transferred bytes and then preferring the K128 baseline. Use `--overlap` for a separate simulation-only comparison. Wait-first remains the hardware recommendation.
 
 | Projection | Wait-first K128 | Fastest wait-first | Total wire bytes before → after |
 | --- | ---: | ---: | ---: |
@@ -21,6 +21,33 @@ K192 covers the full depth of the first projection. The runtime loads two panels
 The dense test uses unit scales, as in speech replay. The runtime skips a scale upload when the most recent write to that address matches every byte the tile needs. A smaller tile can reuse the beginning of a larger one. A shorter write makes the old tail unavailable for reuse. Each projection starts fresh.
 
 Each shape gets a `results.csv` and per-candidate traces in `build/verification/accord/search/MxNxK/`. The byte totals count all request and response frames, including CRCs. The payload columns count padded weights, activations, scales and outputs separately. Times assume 25 MHz, an always-ready return path and statistics disabled. Each measurement starts after reset and INFO. Packing, host operations and FPGA delays are excluded.
+
+## Choose a tile under a transfer budget
+
+Suppose the second projection can transfer at most 500,000 bytes. K256 is
+fastest but exceeds the budget. Use the CSV from the command above to find
+the fastest wait-first schedule that fits, then tighten the limit.
+
+```sh
+python3 - <<'PYTHON'
+import csv
+
+with open("build/verification/accord/search/76x176x704/results.csv") as f:
+    rows = [r for r in csv.DictReader(f) if r["mode"] == "seq"]
+for budget in (500_000, 400_000, 300_000):
+    # The CSV is already ranked within each mode.
+    best = next((r for r in rows if int(r["wire_bytes"]) <= budget), None)
+    if best is None:
+        print(budget, "no feasible schedule")
+    else:
+        print(budget, best["tile_k"], best["cycles"], best["wire_bytes"])
+PYTHON
+```
+
+At 500,000 bytes, K192 wins with 927,406 cycles and 477,196 wire bytes.
+At 400,000, K128 wins with 996,338 cycles and 383,035 wire bytes.
+Compare the `weights` and `activations` columns. K128 sends 92,928 fewer
+weight bytes and the same number of activation bytes.
 
 ## When to use Sherry
 

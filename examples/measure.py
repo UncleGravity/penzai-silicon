@@ -1,12 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """Measure Q2 feed-forward projections at 25 MHz. Run from a built Shohin checkout."""
 import csv
-import json
-from pathlib import Path
-import subprocess
 import sys
 
-SHOHIN = Path(__file__).resolve().parents[1] / "cli/shohin"
+from shohin import Matmul, measure
+
 FRAMES = 28        # after subsampling
 PAIRS = 11 * 2     # two feed-forward blocks per encoder layer
 # (encoder width, hidden width). The first row is the baseline.
@@ -18,37 +16,22 @@ CANDIDATES = [
 ]
 
 
-def measure(shapes):
-    requests = [dict(id=i, m=m, n=n, k=k, format="q2") for i, (m, n, k) in enumerate(shapes)]
-    output = subprocess.check_output(
-        [SHOHIN, "bench", "matmul", "--backend", "rtl", "--batch", "-"],
-        text=True, input="".join(json.dumps(row) + "\n" for row in requests),
-    )
-    rows = [json.loads(line) for line in output.splitlines()]
-    if [r["id"] for r in rows] != list(range(len(requests))):
-        raise ValueError("Missing or out-of-order measurements")
-    return dict(zip(shapes, rows))
-
-
 def projections(width, hidden):
-    # Logical M, N, K. Shohin pads K for each direction.
-    return (FRAMES, hidden, width), (FRAMES, width, hidden)
+    # Use logical dimensions. Shohin handles padding in each direction.
+    return Matmul(FRAMES, hidden, width), Matmul(FRAMES, width, hidden)
 
 
 def main():
-    unique = sorted({shape for wh in CANDIDATES for shape in projections(*wh)})
-    results = measure(unique)
+    jobs = [op for shape in CANDIDATES for op in projections(*shape)]
+    rows = iter(measure(jobs, backend="rtl", reuse=True))
     out = csv.writer(sys.stdout, lineterminator="\n")
     out.writerow(["width", "hidden", "ffn_weights", "tiles", "sent", "received", "cycles", "ms_25mhz"])
     for width, hidden in CANDIDATES:
-        up, down = (results[s] for s in projections(width, hidden))
-
-        def total(key):
-            return PAIRS * (up[key] + down[key])
-
-        cycles = total("cycles")
-        out.writerow([width, hidden, 2 * PAIRS * width * hidden, total("tiles"),
-                      total("sent"), total("received"), cycles, cycles / 25_000])
+        up, down = next(rows), next(rows)
+        cycles = (up.cycles + down.cycles) * PAIRS
+        out.writerow([width, hidden, 2 * PAIRS * width * hidden, (up.tiles + down.tiles) * PAIRS,
+                      (up.sent + down.sent) * PAIRS, (up.received + down.received) * PAIRS,
+                      cycles, cycles / 25_000])
 
 
 if __name__ == "__main__":
