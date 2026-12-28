@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """One native Shohin session for all the projections in an inference run."""
+import hashlib
 import os
 import platform
 from pathlib import Path
@@ -19,6 +20,10 @@ def binary(name):
     if not path.is_file() or not os.access(path, os.X_OK):
         raise FileNotFoundError(f"Build {name} in {folder} or point SHOHIN_BIN to your CMake build")
     return path
+
+
+def worker_hash(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def worker(name, backend):
@@ -47,7 +52,9 @@ class Device:
         self.backend, self.capture = backend, capture
 
     def __enter__(self):
-        cmd = [*worker("shohin_project", self.backend), self.backend]
+        program = worker("shohin_project", self.backend)
+        self.program = program[-1]
+        cmd = [*program, self.backend]
         if self.capture:
             cmd.append("--capture")
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -59,6 +66,10 @@ class Device:
             self.__exit__(*sys.exc_info())
             raise
         return self
+
+    def identity(self):
+        # The PZ1 handshake in workers/project.cpp rejects any other layout and revision.
+        return dict(layout_profile=2, revision=3, worker_sha256=worker_hash(self.program))
 
     def __exit__(self, exc_type, exc, tb):
         # Closing stdin signals end of session. Wait for software disarm before reporting success.

@@ -90,6 +90,9 @@ class Cli(unittest.TestCase):
             result = command(self.cli, "run", self.model, self.wav, "--backend", backend, "--capture", path)
             self.assertEqual(result["action"], "high")
             self.assertNotIn("median_ms", result)
+            record = json.loads((path/"manifest.json").read_text())
+            for call in record["projections"]:
+                self.assertFalse(any(field.endswith("_ms") for field in call))
             with np.load(path/"tensors.npz") as record:
                 for name, value in baseline.items():
                     np.testing.assert_array_equal(value, record[name], strict=True)
@@ -119,7 +122,11 @@ class Cli(unittest.TestCase):
         for backend in self.native:
             if backend == "chip":
                 continue
-            result = Model.load(self.model, backend=backend).run(self.wav)
+            result = Model.load(self.model, backend=backend).run(self.wav, profile=True)
+            endpoint = result.profile["endpoint"]
+            self.assertEqual(endpoint["scope"], "projection")
+            self.assertEqual(endpoint["scheduling"], "wait_first")
+            self.assertEqual(len(endpoint["worker_sha256"]), 64)
             self.assertEqual(result.action, "high")
             self.assertEqual(result.wire_bytes, result.sent + result.received)
             self.assertGreater(result.wire_bytes, 0)

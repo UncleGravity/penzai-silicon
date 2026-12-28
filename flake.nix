@@ -75,6 +75,7 @@
           core = pkgs.mkShell {
             shellHook = ''
               export PATH="$PWD/cli:$PATH"
+              export PYTHONPATH="$PWD/runtime/python:$PWD''${PYTHONPATH:+:$PYTHONPATH}"
             '';
             packages = with pkgs; [
               gnumake
