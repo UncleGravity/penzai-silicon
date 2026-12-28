@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -51,10 +52,18 @@ class Experiments(unittest.TestCase):
             measure([Matmul(1, 1, 1)], backend="chip", reuse=True)
         with self.assertRaisesRegex(ValueError, "RTL backend"):
             measure([Matmul(2, 16, 128)], backend="ref", profile=True)
+
+    def test_invalid_tensors_before_chip_startup(self):
         x = np.ones((3, 65), np.int8)
-        for invalid in (x[0], x[:, 1:], x.astype("u1"), x * 2, x[:0]):
-            with self.assertRaises(ValueError):
-                project(x, invalid, backend="ref")
+        oversized = np.broadcast_to(x[0], (65537, 65))
+        with patch("shohin.device.worker", side_effect=AssertionError("unexpected chip startup")):
+            for invalid in (x[0], x[:, 1:], x.astype("u1"), x[:0], oversized):
+                with self.assertRaises(ValueError):
+                    project(x, invalid, backend="chip")
+                with self.assertRaises(ValueError):
+                    project(invalid, x, backend="chip")
+            with self.assertRaisesRegex(ValueError, "ternary"):
+                project(x, x * 2, backend="chip")
 
     def test_actual_tensors(self):
         rng = np.random.default_rng(803)

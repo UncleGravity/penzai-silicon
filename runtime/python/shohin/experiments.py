@@ -34,6 +34,11 @@ class Matmul:
             raise ValueError(f"format must be one of {', '.join(FORMATS)}")
 
 
+def endpoint_ms(cycles):
+    """Time on the simulated endpoint at 25 MHz, including transfers."""
+    return None if cycles is None else cycles / 25_000
+
+
 @dataclass(frozen=True)
 class Measurement:
     """One wait-first projection. execute_ms is worker wall time, including simulation."""
@@ -70,7 +75,7 @@ class Measurement:
 
     @property
     def device_ms_at_25mhz(self) -> float | None:
-        return None if self.cycles is None else self.cycles / 25_000
+        return endpoint_ms(self.cycles)
 
     def speedup_over(self, baseline: Measurement) -> float:
         """RTL cycle ratio for two workloads under matching measurement conditions."""
@@ -156,12 +161,7 @@ class Projection:
 
 def project(x: np.ndarray, weights: np.ndarray, *, backend="rtl") -> Projection:
     """Run INT8 X[M,K] @ ternary INT8 weights[N,K].T and return INT32 sums with unit scales."""
-    import numpy as np
-
-    if not all(isinstance(a, np.ndarray) and a.ndim == 2 for a in (x, weights)):
-        raise ValueError("Expected two matrices X[M,K] and weights[N,K]")
-    with Device(backend) as device:
-        y, stats, _, _ = device.project(x[None, :, :], weights)
-        measurement = Measurement(m=x.shape[0], n=weights.shape[0], k=x.shape[1], format="q2",
-                                  operands="supplied", backend=backend, **device.identity(), **stats)
-    return Projection(y[0], measurement)
+    output, stats = Device.project_once(backend, x, weights)
+    measurement = Measurement(m=x.shape[0], n=weights.shape[0], k=x.shape[1], format="q2",
+                              operands="supplied", backend=backend, **stats)
+    return Projection(output, measurement)

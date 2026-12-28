@@ -45,6 +45,23 @@ def backends():
     return subprocess.check_output([worker, "--backends"], text=True).split()
 
 
+def _validate_projection(x, w):
+    """Check the two matrices and return the padded K required by the worker."""
+    import numpy as np
+
+    if (not all(isinstance(a, np.ndarray) and a.ndim == 2 and a.size and a.dtype == np.int8
+                for a in (x, w)) or x.shape[1] != w.shape[1]):
+        raise ValueError("Expected INT8 [M,K] activations and ternary INT8 [N,K] weights")
+    m, n, k = x.shape[0], w.shape[0], x.shape[1]
+    padded = (k + 63) // 64 * 64
+    if (padded > 131072 or max(m, n) > 65536 or m * n * padded > 1 << 30
+            or (m + n) * padded > 1 << 26):
+        raise ValueError("Oversized Q2 projection")
+    if w.min() < -1 or w.max() > 1:
+        raise ValueError("Expected ternary weight codes {-1,0,1}")
+    return padded
+
+
 class Device:
     def __init__(self, backend, capture=False):
         if backend not in NATIVE:
@@ -89,23 +106,28 @@ class Device:
             raise RuntimeError("Truncated projection response")
         return data
 
+    @classmethod
+    def project_once(cls, backend, x, w):
+        # Validate before starting the worker. On the board, startup resets the chip.
+        padded = _validate_projection(x, w)
+        with cls(backend) as device:
+            y, stats, _, _ = device._project(x, w, padded)
+            return y[0], {**device.identity(), **stats}
+
     def project(self, x, w):
         """Compute INT8 @ ternary.T with unit scales. The model applies its own scales."""
+        if x.ndim != 3 or x.shape[0] != 1:
+            raise ValueError("Expected [1,M,K] activations")
+        x = x[0]
+        return self._project(x, w, _validate_projection(x, w))
+
+    def _project(self, x, w, padded):
         import numpy as np
 
-        if (x.ndim != 3 or x.shape[0] != 1 or w.ndim != 2 or x.shape[2] != w.shape[1]
-                or not x.size or not w.size or x.dtype != np.int8 or w.dtype != np.int8):
-            raise ValueError("Expected INT8 [1,M,K] activations and ternary INT8 [N,K] weights")
-        m, n, k = x.shape[1], w.shape[0], x.shape[2]
-        padded = (k + 63) // 64 * 64
-        if (padded > 131072 or max(m, n) > 65536 or m * n * padded > 1 << 30
-                or (m + n) * padded > 1 << 26):
-            raise ValueError("Oversized Q2 projection")
-        if w.min() < -1 or w.max() > 1:
-            raise ValueError("Expected ternary weight codes {-1,0,1}")
+        m, n, k = x.shape[0], w.shape[0], x.shape[1]
         stream = self.proc.stdin
         stream.write(struct.pack("<3I", m, n, padded))
-        for array in (x[0], w):
+        for array in (x, w):
             if padded != k:
                 array = np.pad(array, ((0, 0), (0, padded - k)))
             stream.write(np.ascontiguousarray(array).data)

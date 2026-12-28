@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from .device import NATIVE, worker, worker_hash
-from .experiments import FORMATS, Matmul, batch, conditions
+from .experiments import FORMATS, Matmul, batch, conditions, endpoint_ms
 
 
 def _positive(value):
@@ -26,17 +26,20 @@ def add_commands(subparsers):
     mat.add_argument("--n", type=_positive, help="output columns (128)")
     mat.add_argument("--k", type=_positive, help="input width before padding (512)")
     mat.add_argument("--format", choices=FORMATS, help="weight format (q2)")
-    mat.add_argument("--batch", metavar="FILE", help="measure independent projections from JSON Lines (- for stdin)")
+    mat.add_argument("--batch", metavar="FILE",
+                     help="measure unit-scale projections from JSON Lines (- for stdin)")
     mat.add_argument("--overlap", action="store_true", help="also compare overlapping uploads in simulation")
+    mat.add_argument("--profile", action="store_true",
+                     help="show diagnostic counters. In RTL batches this adds a stats request per tile")
     ffn = kernels.add_parser("ffn", help="Feed-forward block on generated frames, K32 activations")
     ffn.add_argument("--frames", type=_positive, default=4)
     ffn.add_argument("--layer-dir", help="directory of linear1/linear2 weights, scales and biases")
+    ffn.add_argument("--profile", action="store_true", help="show additional counters")
     for cmd in (mat, ffn):
         cmd.add_argument("--backend", choices=NATIVE, default="ref")
         cmd.add_argument("--repeat", type=_positive, default=1, help="timed iterations (median)")
         cmd.add_argument("--warmup", type=int, default=0, help="untimed iterations")
         cmd.add_argument("--capture", type=Path, help="record one kernel's raw wire traffic and FP32 output")
-        cmd.add_argument("--profile", action="store_true", help="show additional counters")
         cmd.add_argument("--board", default=argparse.SUPPRESS, help="remote KR260 SSH destination")
         cmd.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
 
@@ -129,7 +132,7 @@ def run(args):
         result["median_ms"] = wall
     for sample in (result, result.get("overlap", {})):
         if sample.get("rtl_cycles") is not None:
-            sample["device_ms_at_25mhz"] = sample["rtl_cycles"] / 25_000
+            sample["device_ms_at_25mhz"] = endpoint_ms(sample["rtl_cycles"])
     return result
 
 
@@ -137,6 +140,7 @@ def display(r):
     print(f"{r['kernel']} · {r['backend']}")
     if r["kernel"] == "matmul":
         print(f"{r['format']} · M={r['m']} N={r['n']} K={r['k']} (padded to {r['padded_k']})")
+        print("Diagnostic · K32 activation scales · per-tile stats enabled")
     else:
         print(f"{r['frames']} frames · {r['width']} → {r['hidden']} → {r['width']} · cosine {r['cosine']:.6f}")
     if "capture" in r:

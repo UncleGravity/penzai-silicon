@@ -333,7 +333,7 @@ int main(int argc, char** argv) {
                     frames, layer.d_model, layer.d_ff, fmt1, fmt2, p1->tile_k, p2->tile_k, tiles, cosine,
                     workspace_bytes);
         std::printf("\"reused_buffers\":%s,", reused ? "true" : "false");
-        sample.fields(backend == "rtl");
+        sample.fields(backend == "rtl", *info);
         std::puts("}");
         return !opts.capture || bench::capture(tap, y_hw) ? 0 : 1;
     }

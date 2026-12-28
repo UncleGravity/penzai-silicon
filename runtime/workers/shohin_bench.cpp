@@ -147,16 +147,14 @@ int measure(const Matmul& job, AsicClient& client, RecordingTransport& tap, cons
     if (opts.json) {
         std::printf("{\"m\":%u,\"n\":%u,\"k\":%u,\"padded_k\":%u,\"tile_k\":%u,\"tiles\":%" PRIu64 ",",
                     m, n, width, k, proj->tile_k, metrics.tiles_executed);
-        seq.fields(backend == "rtl");
-        if (batch)
-            std::printf(",\"tile_n\":%u,\"layout_profile\":%u,\"revision\":%u",
-                        proj->tile_n, info.layout_profile, info.revision);
+        seq.fields(backend == "rtl", info);
+        std::printf(",\"tile_n\":%u", proj->tile_n);
         if (collect_stats && backend != "ref")
             std::printf(",\"eng_compute\":%" PRIu64 ",\"eng_wait\":%" PRIu64 ",\"sram_ops\":%" PRIu64,
                         metrics.engine_cycles_compute, metrics.engine_cycles_wait, metrics.sram_ops);
         if (compare_overlap) {
             std::printf(",\"overlap\":{\"bit_exact\":true,");
-            overlap.fields(backend == "rtl");
+            overlap.fields(backend == "rtl", info);
             std::printf("}");
         }
         std::puts("}");

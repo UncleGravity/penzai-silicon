@@ -74,7 +74,8 @@ struct Sample {
         return true;
     }
 
-    void fields(bool rtl) const {
+    void fields(bool rtl, const shohin::DeviceInfo& info) const {
+        std::printf("\"layout_profile\":%u,\"revision\":%u,", info.layout_profile, info.revision);
         std::printf("\"wall_ms\":%.9g,\"sent\":%" PRIu64 ",\"received\":%" PRIu64 ",\"rtl_cycles\":",
                     wall_ms, sent, received);
         if (rtl) std::printf("%" PRIu64, cycles);
