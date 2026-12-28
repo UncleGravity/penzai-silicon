@@ -129,6 +129,7 @@ def verify(run, model_path, input_path, rtl):
     for file in files:
         _checked_file(model / file, package["artifacts"][file])
     checks = ["model hashes"]
+    skipped = {"Lean graph proof": "no execution plan in capture", "host buffer lifetimes": "not recorded"}
     feeds = {}
     if inputs:
         audio = input_path or Path(info["input"])
@@ -141,21 +142,28 @@ def verify(run, model_path, input_path, rtl):
         checks.extend(["input hash", "waveform"])
     else:
         require(input_path is None, "this model takes no input")
+        skipped["input hash"] = skipped["waveform"] = "model takes no input"
     ref = execute((model / "full.onnx").read_bytes(), feeds)
     require(run.outputs == ref.keys(), "output names differ from full graph")
+    projection_checks = ["full MatMul operands", "row quantization", "integer sums", "V3 frames and schedule", "split graph"]
     if run.calls:
         require(len(run.calls) == package["model_metadata"]["native_ffns"], "incomplete projection list")
         with np.load(model / "native-ffns.npz", allow_pickle=False) as weights:
             trace = projections(run, model, weights, feeds, ref, rtl)
-        checks.extend(["full MatMul operands", "row quantization", "integer sums", "V3 frames and schedule", "split graph"])
+        checks.extend(projection_checks)
         if shutil.which("lean"):
-            schedule.prepare_schedule()
-            schedule.schedule("recorded", trace)
+            schedule.check_recording(trace)
             checks.append("Lean schedule")
+        else:
+            skipped["Lean schedule"] = "lean unavailable on PATH"
         if rtl:
             checks.append("RTL replay")
+        else:
+            skipped["RTL replay"] = "not requested"
     elif rtl:
         raise ValueError("CPU-only capture has no projections to replay")
+    else:
+        skipped.update(dict.fromkeys([*projection_checks, "Lean schedule", "RTL replay"], "no captured projections"))
     for key in ref:
         require(np.isfinite(ref[key]).all(), f"non-finite {key}")
         equal(key, run.tensors[key], ref[key])
@@ -168,4 +176,4 @@ def verify(run, model_path, input_path, rtl):
                   gate_probability=float(ref["gate_probability"].item()) if package["policy"]["kind"] == "gate" else None)
     require(result == info["result"], "decision or probabilities differ from full graph")
     checks.extend(["full graph outputs", "decision"])
-    return dict(status="passed", backend=run.backend, projections=len(run.calls), checks=checks)
+    return dict(status="passed", backend=run.backend, projections=len(run.calls), checks=checks, skipped=skipped)

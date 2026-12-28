@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from hardware.boards.shohin.revision import REFERENCE
-from verification.accord.cli import Run
+from verification.accord.recording import Run
 from verification.accord.shohin.wire import (
     CRC32C,
     READ,

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 668" width="1080" height="668" role="img" aria-labelledby="title desc">
+  <title id="title">Shohin carrier from the component side</title>
+  <desc id="desc">With the KR260 above the board, J3 through J6 mate with J2, J18, J19 and J20. The stripe goes to the lower left of J7. J7's notch faces J1. Pin 1 is lower right on J1 and each Pmod. USB and the switch are on the left. In each of the four marked probe pairs the signal is on the left and ground on the right.</desc>
+  <defs>
+    <style>
+      text {font: 22px "Helvetica Neue", Arial, sans-serif; fill: #112f39}
+      .label {font-weight: 600}
+      .host {fill: #e6eeee; text-anchor: middle}
+      .ref {text-anchor: middle; font-weight: 600; font-size: 19px}
+      .note {font-size: 19px; fill: #34565e}
+      .probe {font: 18px Menlo, Consolas, monospace; fill: #145953}
+      .pin {fill: #b73e17}
+      .lead {fill: none; stroke: #112f39; stroke-width: 1.8; stroke-linejoin: round}
+      .sense {fill: none; stroke: #19655e; stroke-width: 1.8}
+      .ghost {fill: #8bb7b7; stroke: #5e8e92; stroke-width: .24}
+    </style>
+    <!-- Connector and component coordinates are in mm from the upper left. -->
+    <g id="mount">
+      <circle r="3.4" fill="none" stroke="#608b8e" stroke-width=".25"/>
+      <circle r="1.6" fill="#e6eeee" stroke="#112f39" stroke-width=".3"/>
+    </g>
+    <g id="pmod-pin">
+      <path d="M0 -5.5V6.58" stroke="#d99339" stroke-width=".7"/>
+      <circle cy="4.04" r=".86" fill="#112f39"/>
+      <circle cy="6.58" r=".86" fill="#112f39"/>
+    </g>
+    <g id="pmod">
+      <rect x="-8" y="-6.5" width="16" height="6" fill="#41646d" stroke="#82a4ad" stroke-width=".25"/>
+      <use href="#pmod-pin" x="-6.35"/><use href="#pmod-pin" x="-3.81"/><use href="#pmod-pin" x="-1.27"/>
+      <use href="#pmod-pin" x="1.27"/><use href="#pmod-pin" x="3.81"/><use href="#pmod-pin" x="6.35"/>
+      <rect x="-7.72" y=".2" width="15.44" height="2.45" fill="#173c48"/>
+      <rect x="5.03" y="5.26" width="2.64" height="2.64" class="pin" stroke="#fff8e1" stroke-width=".35"/>
+    </g>
+    <g id="idc-five" fill="#f5cc88">
+      <path d="M-.4 -.4h.8v.8h-.8z M2.14 -.4h.8v.8h-.8z M4.68 -.4h.8v.8h-.8z M7.22 -.4h.8v.8h-.8z M9.76 -.4h.8v.8h-.8z"/>
+    </g>
+    <g id="idc-row">
+      <use href="#idc-five"/><use href="#idc-five" x="12.7"/><use href="#idc-five" x="25.4"/><use href="#idc-five" x="38.1"/>
+    </g>
+    <g id="ic">
+      <rect x="-3.25" y="-2.2" width="6.5" height="4.4"/>
+      <path stroke-width="1" stroke-dasharray=".36 .29" d="M-3.11 -2.8h6.22m-6.22 5.6h6.22"/>
+    </g>
+    <g id="supply">
+      <use href="#ic" transform="scale(.62 .85)"/>
+      <path d="M-2.8 -2.5h1.5v-3.2h-1.5zM-.4 -2.5h1.5v-3.2H-.4zM2.1 -2.5h1.5v-3.2H2.1zM-7.3 -2h3.2v1.6h-3.2zM4.1 -2h3.2v1.6H4.1z"/>
+    </g>
+    <g id="pair">
+      <circle r="1.06" fill="#fffbe8" stroke="#19655e" stroke-width=".36"/>
+      <path d="M-.62 0H.62M0 -.62V.62" stroke="#19655e" stroke-width=".32"/>
+      <circle cx="2.54" r="1.06" fill="#19655e"/>
+      <path d="M1.92 0h1.24" stroke="#fffbe8" stroke-width=".32"/>
+    </g>
+  </defs>
+  <rect width="1080" height="668" fill="#e6eeee"/>
+  <g transform="translate(290 82) scale(5)">
+    <path d="M0 -16.4H100V-.5H0Z" fill="#112f39"/>
+    <rect width="100" height="100" rx="2" fill="#cae0df" stroke="#112f39" stroke-width=".42"/>
+    <use href="#mount" x="5" y="5"/><use href="#mount" x="95" y="18"/>
+    <use href="#mount" x="5" y="95"/><use href="#mount" x="95" y="95"/>
+    <use href="#pmod" x="20"/><use href="#pmod" x="42.86"/>
+    <use href="#pmod" x="65.72"/><use href="#pmod" x="88.58"/>
+    <path d="M62.3 24.4H89.23V15.6H30.77V24.4H57.7" fill="#254b55" stroke="#112f39" stroke-width=".5"/>
+    <path d="M57.7 24.65v-1.7h4.6v1.7" fill="#cae0df"/>
+    <use href="#idc-row" x="35.87" y="18.73"/><use href="#idc-row" x="35.87" y="21.27"/>
+    <rect x="34.68" y="20.08" width="2.38" height="2.38" class="pin" stroke="#fff8e1" stroke-width=".32"/>
+    <g class="ghost">
+      <use href="#ic" x="25.8" y="38"/><use href="#ic" x="36.2" y="38"/>
+      <use href="#ic" x="46.6" y="38"/><use href="#ic" x="57" y="38"/>
+      <use href="#ic" x="67.4" y="38"/><use href="#ic" x="77.8" y="38"/><use href="#ic" x="88.2" y="38"/>
+      <use href="#supply" x="41.2" y="60.35"/><use href="#supply" transform="translate(74.8 53.65) rotate(180)"/>
+      <use href="#ic" x="41" y="83"/><use href="#ic" transform="translate(52 83) scale(.65)"/>
+      <use href="#ic" x="64" y="83"/><use href="#ic" x="58" y="72"/>
+      <rect x="18.5" y="62" width="3" height="4"/><rect x="11.75" y="56.5" width="4" height="5"/>
+      <rect x="25.2" y="60.3" width="1.6" height="3.2"/><rect x="27.75" y="60.3" width="1.6" height="3.2"/>
+    </g>
+    <!-- Dashed outline of the installed CoB. The socket is shown uncovered. -->
+    <rect x="50" y="50" width="16" height="14" fill="none" stroke="#426b70" stroke-width=".32" stroke-dasharray="1.2 .65"/>
+    <rect x="49.5" y="55.6" width="17" height="2.8" fill="#112f39"/>
+    <path d="M51.1 55.46H65M51.1 58.54H65" stroke="#e2ac50" stroke-width=".72" stroke-dasharray=".2 .2"/>
+    <rect x="63.5" y="57.24" width="2.6" height="2.6" class="pin" stroke="#fff8e1" stroke-width=".35"/>
+    <path d="M-.6 59.5H6.9V68.5H-.6Z M.45 60.2v7.6" fill="#fcf9ed" stroke="#112f39" stroke-width=".35"/>
+    <path d="M.4 79.2H4.4V86.8H.4Z M-.8 79.95H.4V82.1H-.8Z" fill="#f9f7ec" stroke="#112f39" stroke-width=".4"/>
+    <rect x="9.7" y="81.8" width="1.6" height="2.4" fill="#25886a" stroke="#112f39" stroke-width=".25"/>
+    <use href="#pair" x="44.73" y="49.75"/><use href="#pair" x="68.73" y="64.25"/>
+    <use href="#pair" x="46.60" y="88"/><use href="#pair" x="69.50" y="86"/>
+  </g>
+
+  <g>
+    <text class="host" x="390" y="36">J2</text><text class="host" x="504.3" y="36">J18</text>
+    <text class="host" x="618.6" y="36">J19</text><text class="host" x="732.9" y="36">J20</text>
+  </g>
+  <text class="ref" x="390" y="145">J3</text><text class="ref" x="504.3" y="145">J4</text>
+  <text class="ref" x="618.6" y="145">J5</text><text class="ref" x="732.9" y="145">J6</text>
+  <path d="M444 188H460" stroke="#fff8e1" stroke-width="1.8"/>
+  <text class="ref" x="390" y="503">D5 · PG</text>
+  <g class="lead">
+    <path d="M249 48H280 M249 188H444 M249 402H280 M249 497H277"/>
+    <path d="M590 203V214L610 234H819 M622 375L636 389H693L758 324H819"/>
+  </g>
+  <g class="sense">
+    <path d="M506 331H471L447 307H249 M654 403H819 M523 530V617H360 M644 520V617H805"/>
+  </g>
+  <g text-anchor="end">
+    <text class="label" x="234" y="43">KR260</text>
+    <text class="note" x="234" y="69">Pmod sockets</text>
+    <text class="label" x="234" y="172">J7 · Ribbon</text>
+    <text class="note" x="234" y="197">300 mm to KR260 J21</text>
+    <text class="note" x="234" y="222">Stripe on the left</text>
+    <text class="label" x="234" y="301">I/O</text>
+    <text class="probe" x="234" y="327">TP10 / TP11</text>
+    <text class="label" x="234" y="396">J2 · USB-C</text>
+    <text class="note" x="234" y="422">5 V input</text>
+    <text class="label" x="234" y="491">SW1 · Chip rails</text>
+    <text class="note" x="234" y="518">↑ OFF  /  ↓ RUN</text>
+    <text class="label" x="344" y="611">Reference</text>
+    <text class="probe" x="344" y="637">TP6 / TP13</text>
+  </g>
+  <text class="label" x="835" y="42">Component side</text>
+  <text class="note" x="835" y="69">100 × 100 mm</text>
+  <rect class="pin" x="835" y="99" width="13" height="13"/>
+  <text class="note" x="861" y="113">Pin 1</text>
+  <text class="label" x="835" y="228">J7 notch</text>
+  <text class="note" x="835" y="254">Faces J1</text>
+  <text class="label" x="835" y="318">J1 · P4 socket</text>
+  <text class="note" x="835" y="344">CoB outline dashed</text>
+  <text class="label" x="835" y="397">Core</text>
+  <text class="probe" x="835" y="423">TP8 / TP9</text>
+  <text class="label" x="835" y="496">Probe pairs</text>
+  <text class="note" x="835" y="522">+ left, ground right</text>
+  <text class="note" x="835" y="547">2.54 mm pitch</text>
+  <text class="label" x="821" y="611">Setpoint</text>
+  <text class="probe" x="821" y="637">TP7 / TP14</text>
+</svg>

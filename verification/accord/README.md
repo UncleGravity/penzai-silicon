@@ -4,17 +4,18 @@ Accord checks how the runtime executes a model on Shohin. It follows each matrix
 
 ## Check a recorded decision
 
-Run these commands from the repository root. The example generates its own model and three audio clips.
+Run these commands from the repository root. The example reuses the tone model from the [CLI guide](../../docs/cli.md#run-a-classifier) or creates it on the first run. Each run saves a fresh pair of recordings.
 
 ```sh
 nix develop .#accord
 make runtime
-uv run --locked --extra export examples/tone.py build/tone
-shohin run build/tone build/tone/high.wav --backend ref --capture build/high-ref
-shohin run build/tone build/tone/high.wav --backend rtl --capture build/high-rtl
-accord check build/high-ref
-accord diff build/high-ref build/high-rtl
-accord check build/high-rtl --rtl
+test -f build/tone/package.json || uv run --locked --extra export examples/tone.py build/tone
+export RUNS=$(mktemp -d build/runs.XXXXXX)
+shohin run build/tone build/tone/high.wav --backend ref --capture "$RUNS/ref"
+shohin run build/tone build/tone/high.wav --backend rtl --capture "$RUNS/rtl"
+accord check "$RUNS/ref"
+accord diff "$RUNS/ref" "$RUNS/rtl"
+accord check "$RUNS/rtl" --rtl
 ```
 
 - `check RUN` reopens the model and any input WAV recorded in `manifest.json`. Use `--model DIR` and `--input WAV` if you moved them. Their hashes must match. Captures contain audio and weights. Keep them private and check only trusted packages.
@@ -23,6 +24,37 @@ accord check build/high-rtl --rtl
 - `diff A B` compares common checkpoints without rerunning either model. It stops at the first difference. `--all` shows one difference per changed tensor. For kernel benchmarks it compares command bytes and FP32 output bits, excluding return telemetry. Kernel captures lack a reference model, so only `diff` accepts them.
 
 Both commands support `--json` and return a nonzero exit code for a mismatch or incomplete evidence.
+
+## Check a capture from Python
+
+After `make runtime`, run the [example](../../examples/check_capture.py) from the repository root. It generates the tone model, records a reference run and flips one wire bit in a temporary copy. The decision still says `high`. Accord locates the changed byte and rejects the frame because its CRC no longer matches.
+
+```sh
+uv run --locked --extra export python -m examples.check_capture
+```
+
+In the same shell as [the first example](#check-a-recorded-decision), run `uv run --locked --extra export python`.
+For a script saved as `build/probe.py`, use `uv run --locked --extra export python -m build.probe`
+from the repository root. This puts the source package ahead of generated files.
+
+```python
+import os
+from pathlib import Path
+from verification import accord
+
+runs = Path(os.environ["RUNS"])
+report = accord.check(runs / "ref")
+print(report["checks"], report["skipped"])
+comparison = accord.diff(runs / "ref", runs / "rtl")
+print(comparison["compared"], comparison["differences"])
+```
+
+`check` returns the CLI’s JSON fields as a dictionary and raises an exception on failure. Pass `model=` or `input=` to relocate files and `rtl=True` to require replay. The report explains each skipped check. In particular, checking ONNX outputs and a Lean schedule leaves the graph proof and host buffer lifetimes to the [feed-forward test](#check-a-feed-forward-block).
+
+`diff` compares the shared evidence and returns `status` of `passed` or `different`. Use `all=True` for the first difference in every changed tensor. A match against an ONNX-only recording cannot validate wire traffic.
+
+In `tensors.npz`, projection `i` has INT8 activations `x{i}`, INT32 sums `y{i}` and
+wire bytes `tx{i}` and `rx{i}`. Indices start at zero in manifest order.
 
 ## Try it
 
@@ -40,7 +72,7 @@ For performance experiments, [compare tile sizes and encodings](../benchmarks/ti
 
 ## Where to look
 
-The [runner](check.py) brings together four parts.
+The [runner](__main__.py) brings together four parts.
 
 | Directory | Responsibility |
 | --- | --- |

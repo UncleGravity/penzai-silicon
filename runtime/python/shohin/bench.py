@@ -2,15 +2,13 @@
 """Run kernel benchmarks in a single native session."""
 import argparse
 from contextlib import nullcontext
-import hashlib
 import json
 from pathlib import Path
 import subprocess
 import sys
 
-from .device import NATIVE, worker
-
-FORMATS = ("q1", "q2", "sherry", "q4", "q8")
+from .device import NATIVE, worker, worker_hash
+from .experiments import FORMATS, Matmul, batch, conditions, endpoint_ms
 
 
 def _positive(value):
@@ -28,17 +26,20 @@ def add_commands(subparsers):
     mat.add_argument("--n", type=_positive, help="output columns (128)")
     mat.add_argument("--k", type=_positive, help="input width before padding (512)")
     mat.add_argument("--format", choices=FORMATS, help="weight format (q2)")
-    mat.add_argument("--batch", metavar="FILE", help="measure independent projections from JSON Lines (- for stdin)")
+    mat.add_argument("--batch", metavar="FILE",
+                     help="measure unit-scale projections from JSON Lines (- for stdin)")
     mat.add_argument("--overlap", action="store_true", help="also compare overlapping uploads in simulation")
+    mat.add_argument("--profile", action="store_true",
+                     help="show diagnostic counters. In RTL batches this adds a stats request per tile")
     ffn = kernels.add_parser("ffn", help="Feed-forward block on generated frames, K32 activations")
     ffn.add_argument("--frames", type=_positive, default=4)
     ffn.add_argument("--layer-dir", help="directory of linear1/linear2 weights, scales and biases")
+    ffn.add_argument("--profile", action="store_true", help="show additional counters")
     for cmd in (mat, ffn):
         cmd.add_argument("--backend", choices=NATIVE, default="ref")
         cmd.add_argument("--repeat", type=_positive, default=1, help="timed iterations (median)")
         cmd.add_argument("--warmup", type=int, default=0, help="untimed iterations")
         cmd.add_argument("--capture", type=Path, help="record one kernel's raw wire traffic and FP32 output")
-        cmd.add_argument("--profile", action="store_true", help="show additional counters")
         cmd.add_argument("--board", default=argparse.SUPPRESS, help="remote KR260 SSH destination")
         cmd.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
 
@@ -49,44 +50,26 @@ def _request(line):
         raise ValueError("expected an object with id, m, n, k and optional format")
     if type(row.get("id")) not in (int, str):
         raise ValueError("id must be an integer or string")
-    for key in ("m", "n", "k"):
-        if type(row.get(key)) is not int or not 0 < row[key] <= 131072:
-            raise ValueError(f"{key} must be an integer in 1..131072")
-    if row.setdefault("format", "q2") not in FORMATS:
-        raise ValueError(f"format must be one of {', '.join(FORMATS)}")
-    return row
+    if not {"m", "n", "k"} <= row.keys():
+        raise ValueError("missing m, n or k")
+    key = row.pop("id")
+    return key, Matmul(**row)
 
 
 def run_batch(args):
     """One native worker per stream, one response per independent projection."""
     if (args.m or args.n or args.k or args.format or args.capture or args.overlap
-            or args.profile or args.warmup or args.repeat != 1):
-        raise ValueError("--batch takes shapes from JSON Lines and supports only sequential, uninstrumented runs")
-    cmd = worker("shohin_bench", args.backend)
-    metadata = dict(schema="shohin.matmul.v1", backend=args.backend,
-                    worker_sha256=hashlib.sha256(Path(cmd[-1]).read_bytes()).hexdigest())
+            or args.warmup or args.repeat != 1):
+        raise ValueError("--batch takes shapes from JSON Lines and supports only single sequential runs")
     source = nullcontext(sys.stdin) if args.batch == "-" else open(args.batch, encoding="utf-8")
-    with source as lines, subprocess.Popen(
-        [*cmd, "--backend", args.backend, "--batch"],
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, start_new_session=True,
-    ) as proc:
+    with source as lines, batch(args.backend, profile=args.profile) as submit:
         for i, line in enumerate(lines, 1):
             try:
-                row = _request(line)
-                print(row["m"], row["n"], row["k"], row["format"], file=proc.stdin, flush=True)
-                reply = proc.stdout.readline()
-                if not reply:
-                    raise RuntimeError("native measurement failed")
-                result = json.loads(reply)
-                if any(result[key] != row[key] for key in ("m", "n", "k")):
-                    raise ValueError("worker returned a different shape")
+                key, job = _request(line)
+                result = submit(job)
             except (ValueError, RuntimeError, BrokenPipeError) as exc:
                 raise ValueError(f"batch line {i}: {exc}") from exc
-            result["cycles"] = result.pop("rtl_cycles")
-            result["execute_ms"] = result.pop("wall_ms")
-            print(json.dumps(metadata | row | result, allow_nan=False), flush=True)
-    if proc.returncode:
-        raise RuntimeError(f"Batch worker exited {proc.returncode}")
+            print(json.dumps({"id": key, **result.to_dict()}, allow_nan=False), flush=True)
 
 
 def _save(folder, result, payload):
@@ -122,18 +105,25 @@ def run(args):
         if args.layer_dir:
             options["layer-dir"] = args.layer_dir
     name = "audio_ffn" if kernel == "ffn" else "shohin_bench"
-    cmd = [*worker(name, args.backend), "--backend", args.backend, "--json"]
+    program = worker(name, args.backend)
+    cmd = [*program, "--backend", args.backend, "--json"]
     for key, value in options.items():
         cmd.extend(["--" + key, str(value)])
     if kernel == "matmul" and args.overlap:
         cmd.append("--overlap")
     if args.capture:
         cmd.append("--capture")
+    digest = worker_hash(program[-1])
     proc = subprocess.run(cmd, capture_output=True)
     if proc.returncode:
         raise RuntimeError(proc.stderr.decode(errors="replace").strip() or f"Benchmark exited {proc.returncode}")
     line, _, payload = proc.stdout.partition(b"\n")
     result = dict(kernel=kernel, backend=args.backend, profile=args.profile, **options) | json.loads(line)
+    result.update(conditions(args.backend, scope=kernel, scales="k32_activations", stats=kernel == "matmul"),
+                  worker_sha256=digest, wire_bytes=result["sent"] + result["received"])
+    if "overlap" in result:
+        other = result["overlap"]
+        other.update(scheduling="overlap", wire_bytes=other["sent"] + other["received"])
     wall = result.pop("wall_ms")
     if args.capture:
         _save(args.capture, result, payload)
@@ -142,7 +132,7 @@ def run(args):
         result["median_ms"] = wall
     for sample in (result, result.get("overlap", {})):
         if sample.get("rtl_cycles") is not None:
-            sample["device_ms_at_25mhz"] = sample["rtl_cycles"] / 25_000
+            sample["device_ms_at_25mhz"] = endpoint_ms(sample["rtl_cycles"])
     return result
 
 
@@ -150,6 +140,7 @@ def display(r):
     print(f"{r['kernel']} · {r['backend']}")
     if r["kernel"] == "matmul":
         print(f"{r['format']} · M={r['m']} N={r['n']} K={r['k']} (padded to {r['padded_k']})")
+        print("Diagnostic · K32 activation scales · per-tile stats enabled")
     else:
         print(f"{r['frames']} frames · {r['width']} → {r['hidden']} → {r['width']} · cosine {r['cosine']:.6f}")
     if "capture" in r:

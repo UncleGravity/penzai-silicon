@@ -15,6 +15,7 @@ import onnxruntime as ort
 import soundfile as sf
 
 from .device import NATIVE, Device, backends
+from .experiments import conditions
 
 
 def sha(path):
@@ -248,6 +249,9 @@ class Model:
         wave = self._input(path)
         runs = []
         with _engine(self.backend, capture is not None) as dev:
+            endpoint = None
+            if dev is not None and (profile or capture is not None):
+                endpoint = {**dev.identity(), **conditions(self.backend), "format": "q2"}
             for _ in range(warmup):
                 self._predict(wave, dev)
             for _ in range(repeat):
@@ -260,12 +264,14 @@ class Model:
         wall = median(t["wall_ms"] for _, t, _ in runs)
         decision, times, calls = min(runs, key=lambda r: abs(r[1]["wall_ms"] - wall))
         if capture is not None:
+            # Capturing wire traffic changes host timings. Keep counters only.
+            calls = [{k: v for k, v in call.items() if not k.endswith("_ms")} for call in calls]
             source = Path(path).resolve() if path is not None else None
             meta = dict(schema="shohin.run.v1", model=str(self.path), model_sha256=self.digest,
                         input=str(source) if source else None, input_sha256=sha(source) if source else None,
                         backend=self.backend,
                         runtime={"onnxruntime": ort.__version__, "numpy": np.__version__},
-                        projections=calls, result=decision)
+                        endpoint=endpoint, projections=calls, result=decision)
             capture.mkdir(parents=True, mode=0o700)
             np.savez(capture / "tensors.npz", **tensors)
             (capture / "manifest.json").write_text(json.dumps(meta, indent=2, allow_nan=False) + "\n")
@@ -274,7 +280,7 @@ class Model:
                       projections=len(calls), tiles=sum(c["tiles"] for c in calls),
                       sent=sum(c["sent"] for c in calls), received=sum(c["received"] for c in calls),
                       cycles=sum(c["cycles"] for c in calls) if self.backend == "rtl" else None,
-                      profile=dict(**times, projections=calls) if profile else None)
+                      profile=dict(**times, endpoint=endpoint, projections=calls) if profile else None)
 
 
 def _engine(backend, capture=False):

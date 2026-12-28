@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 580" width="1080" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">Shohin carrier power distribution and shared setpoint</title>
+  <desc id="desc">J2 supplies five volts through eFuse U1. The protected supply feeds auxiliary regulator U3, reference U4 and both chip regulators directly. U5 and U6 set a common 3.344 V level. R23 and R26 add different offsets for the core and I/O. SW1 can disable RUN while auxiliary power and the reference remain live. This is a functional overview with bias and feedback connections omitted.</desc>
+  <defs>
+    <style>
+      text {font: 21px "Helvetica Neue", Arial, sans-serif; fill: #f9f4e5}
+      .name {font-weight: 600; font-size: 23px}
+      .note {font-size: 19px; fill: #b4c9cc}
+      .mid {text-anchor: middle}
+      .mono {font: 19px Menlo, Consolas, monospace}
+      .power {fill: none; stroke: #ffc277; stroke-width: 3; stroke-linejoin: round}
+      .signal {fill: none; stroke: #70d6be; stroke-width: 2.5; stroke-linejoin: round}
+      .gold {fill: #ffc277} .teal {fill: #70d6be}
+      .outline {fill: #183441; stroke: #a5c6cd; stroke-width: 1.6}
+      .lead {fill: none; stroke: #a5c6cd; stroke-width: 5}
+      .unit {font: 19px Menlo, Consolas, monospace; text-anchor: middle}
+    </style>
+    <g id="soic">
+      <path class="lead" d="M-25 -18v-9m16 9v-9M9 -18v-9m16 9v-9M-25 18v9m16 -9v9M9 18v9m16 -9v9"/>
+      <rect class="outline" x="-35" y="-18" width="70" height="36"/>
+    </g>
+    <g id="lt">
+      <path class="lead" d="M-32 -19v-10m11 10v-10m11 10v-10m20 10v-10m11 10v-10m11 10v-10M-32 19v10m11 -10v10m11 -10v10m20 -10v10m11 -10v10m11 -10v10"/>
+      <rect class="outline" x="-42" y="-19" width="84" height="38"/>
+    </g>
+    <path id="arrow" d="M-11 -6L1 0L-11 6Z" fill="#ffc277"/>
+    <g id="resistor">
+      <path class="signal" d="M0 -17H6V17H-6V-17Z"/>
+    </g>
+  </defs>
+  <rect width="1080" height="580" fill="#0c1b23"/>
+  <path d="M274 152H1080V580H274Z" fill="#132932"/>
+  <path d="M274 152H1080 M274 152V580 M24 152H237" stroke="#4b656a" fill="none"/>
+
+  <!-- Power paths. Bias, feedback, protection and discharge details are on the KiCad sheets. -->
+  <path class="power" d="M101 71H160 M250 71H613 M315 71V490H613 M315 212H613 M315 351H363
+    M712 71H792 M712 212H792 M712 490H792"/>
+  <g class="gold">
+    <circle cx="315" cy="71" r="5.5"/><circle cx="315" cy="212" r="5.5"/><circle cx="315" cy="351" r="5.5"/>
+  </g>
+  <use href="#arrow" x="159" y="71"/><use href="#arrow" x="362" y="351"/>
+  <use href="#arrow" x="611" y="71"/><use href="#arrow" x="611" y="212"/><use href="#arrow" x="611" y="490"/>
+  <use href="#arrow" x="792" y="71"/><use href="#arrow" x="792" y="212"/><use href="#arrow" x="792" y="490"/>
+
+  <g class="mid">
+    <rect class="outline" x="28" y="55" width="71" height="32" rx="16"/>
+    <path d="M43 71H84" stroke="#a5c6cd" stroke-width="7" stroke-linecap="round"/>
+    <path d="M46 71H80" stroke="#183441" stroke-width="3" stroke-dasharray="1.8 2.4"/>
+    <text x="64" y="37">J2</text>
+    <text class="note" x="64" y="126">5 V USB-C</text>
+    <path class="lead" d="M181 48H229M181 94H229" stroke-dasharray="5 4"/>
+    <path stroke="#a5c6cd" stroke-width="6" d="M168 55V86M242 55V86" stroke-dasharray="4 5"/>
+    <rect class="outline" x="170" y="51" width="70" height="40"/>
+    <text class="unit" x="205" y="78">U1</text>
+    <text class="note" x="205" y="126">eFuse</text>
+    <text class="mono gold" x="315" y="48">V5</text>
+    <text class="mono gold" x="366" y="99">TP1</text>
+    <text class="note" x="462" y="54">Protected 5 V</text>
+    <path class="lead" d="M637 53V43m52 10V43M637 89V99m26-10V99m26-10V99"/>
+    <rect class="outline" x="621" y="52" width="84" height="38"/>
+    <text class="unit" x="663" y="78">U3</text>
+    <text class="note" x="663" y="126">TPS7A2033</text>
+    <use href="#lt" x="663" y="212"/>
+    <text class="unit" x="663" y="219">U7</text>
+    <text class="note" x="663" y="173">LT3045</text>
+    <use href="#lt" x="663" y="490"/>
+    <text class="unit" x="663" y="497">U8</text>
+    <text class="note" x="663" y="540">LT3045</text>
+  </g>
+  <text class="name" x="815" y="52">Auxiliary</text>
+  <text class="mono gold" x="815" y="82">3.3 V · TP5</text>
+  <text class="note" x="815" y="109">Interface buffers</text>
+  <text class="name" x="815" y="192">Core</text>
+  <text class="mono gold" x="815" y="222">3.4002 V · TP8</text>
+  <text class="note" x="815" y="249">Five contacts at J1</text>
+  <text class="name" x="815" y="471">I/O</text>
+  <text class="mono gold" x="815" y="501">3.3741 V · TP10</text>
+  <text class="note" x="815" y="528">Three contacts at J1</text>
+
+  <!-- R23 and R26 set the voltage offsets. The load current bypasses this path. -->
+  <path class="signal" d="M437 351H468 M538 351H569 M639 351H663V298 M663 264V231 M663 351V404 M663 438V471"/>
+  <use href="#soic" x="402" y="351"/>
+  <path class="lead" d="M477 329H529M477 373H529" stroke-dasharray="5 6.75"/>
+  <rect class="outline" x="468" y="333" width="70" height="36"/>
+  <use href="#soic" x="604" y="351"/>
+  <g class="mid">
+    <text class="unit" x="402" y="358">U4</text>
+    <text class="unit" x="503" y="358">U5</text>
+    <text class="unit" x="604" y="358">U6</text>
+    <text class="note" x="402" y="408">Reference</text>
+    <text class="note" x="503" y="408">Ramp</text>
+    <text class="note" x="604" y="408">Buffer</text>
+    <text class="mono teal" x="452" y="303">3.300 V · TP6</text>
+  </g>
+  <path class="signal" d="M452 316V351"/>
+  <circle cx="452" cy="351" r="4.5" fill="#70d6be"/>
+  <circle cx="663" cy="351" r="5" fill="#70d6be"/>
+  <use href="#resistor" x="663" y="281"/><use href="#resistor" x="663" y="421"/>
+  <text class="mono teal" x="688" y="287">R23  +56.2 mV</text>
+  <text class="mono teal" x="688" y="428">R26  +30.1 mV</text>
+  <text class="name" x="688" y="344">Shared setpoint</text>
+  <text class="mono teal" x="688" y="372">3.344 V · TP7</text>
+
+  <!-- With SW1 in OFF, PERMIT is grounded and the supervisor holds RUN low. -->
+  <text class="name" x="28" y="198">SW1 off</text>
+  <path class="signal" d="M47 266V238H153 M34 266H60m-22 6H56m-14 6H52"/>
+  <circle cx="77" cy="238" r="4.5" fill="#70d6be"/>
+  <circle cx="107" cy="238" r="4.5" fill="#70d6be"/>
+  <path class="lead" d="M163 221v-10m23 10v-10m23 10v-10M163 255v10m23 -10v10m23 -10v10"/>
+  <rect class="outline" x="151" y="220" width="70" height="36"/>
+  <text class="unit" x="186" y="245">U2</text>
+  <text class="note" x="28" y="312">PERMIT grounded</text>
+  <text class="mono teal" x="28" y="345">RUN low · TP3</text>
+  <path d="M28 372H237" stroke="#4b656a"/>
+  <text class="name" x="28" y="413">Still powered</text>
+  <text class="note" x="28" y="442">Auxiliary, reference</text>
+  <text class="name" x="28" y="497">Disabled</text>
+  <text class="note" x="28" y="526">Core and I/O rails</text>
+</svg>

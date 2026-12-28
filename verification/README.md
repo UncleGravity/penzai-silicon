@@ -22,7 +22,7 @@ Run `make stress` before a release or after changes to memory scheduling. It exp
 
 Start with [one tile](../examples/matmul.py). The [endpoint driver](sim/test_fp32_endpoint.py) exercises the same example over the wire. For an engine failure, isolate a seed with `python3 verification/sim/test_fp32_engine.py --seeds 803`. Reduce the failure to the first mismatching word, record its inputs and expected bytes, and keep that case in the cheapest test that catches it.
 
-The [bench executable](silicon/diagnose.cpp) sends identical jobs to the CPU, RTL and eventually silicon. Its three-row tile compares all 48 results and checks that sharing weights actually reduces SRAM accesses. Model accuracy, false triggers and throughput belong in [benchmarks](benchmarks). They answer different questions from bit-exact correctness.
+The [bench executable](silicon/diagnose.cpp) sends identical jobs to the CPU, RTL and eventually silicon. Its three-row tile checks all 48 results. On RTL it also checks that pairing rows cuts SRAM accesses from 915 to 643. Model accuracy, false triggers and throughput belong in [benchmarks](benchmarks). They answer different questions from bit-exact correctness.
 
 ## What the proofs cover
 
@@ -54,3 +54,11 @@ Use the [physical shell](../nix/README.md), the pinned PDK and the local [bridge
 | `make power-smoke` or `make power-full` | Regenerate the limiting pair or all 26 cases using private [solver inputs](electrical/power/README.md) |
 
 Run `make restore-layout` once in an empty build directory before using the saved route. The [physical review](physical/README.md) covers layout integrity. A powered simulation rebuilds the simulator for each configuration and records the compiled netlist digest. The P4 [host profiles](../hardware/targets/kr260-host/README.md) use four launch groups at both rates. `legacy-review-link` and `legacy-candidate-check` belong to the earlier two-group fixture.
+
+## What still needs hardware
+
+![The three-row diagnostic checks all 48 results in simulation. The routed design meets 25 MHz at nine corners. Waiting before upload raises modeled core margin from 3.2 to 29.3 mV. Hardware still needs arithmetic, timing and supply measurements.](../docs/diagrams/verification.svg)
+
+The [supply comparison](electrical/power/README.md) uses one stress tile.
+Review the [engineering limits](../docs/project-status.md) before running the
+[first-silicon diagnostic](silicon/README.md) on a real board.

@@ -29,6 +29,10 @@ class Bench(unittest.TestCase):
             self.assertEqual(r["padded_k"], 256 if fmt == "q1" else 192)
             self.assertIsNone(r["rtl_cycles"])
             self.assertTrue(r["overlap"]["bit_exact"])
+            self.assertEqual(r["scales"], "k32_activations")
+            self.assertTrue(r["stats"])
+            self.assertFalse(r["profile"])
+            self.assertEqual(r["overlap"]["scheduling"], "overlap")
             self.assertGreater(r["median_ms"], 0)
         with patch("subprocess.run") as invoke, self.assertRaisesRegex(ValueError, "only available in simulation"):
             run("matmul", "--backend", "chip", "--overlap")
@@ -92,6 +96,8 @@ class Bench(unittest.TestCase):
                         continue
                     dest = Path(tmp) / kernel / backend
                     r = run(kernel, "--backend", backend, "--capture", str(dest))
+                    self.assertEqual((r["layout_profile"], r["revision"]), (2, 3))
+                    self.assertEqual(r["stats"], kernel == "matmul")
                     if kernel == "ffn":
                         self.assertTrue(r["reused_buffers"])
                     for name, key in (("tx.bin", "sent"), ("rx.bin", "received")):

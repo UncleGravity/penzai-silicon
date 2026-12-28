@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="394" viewBox="0 0 1080 394" role="img" aria-labelledby="title desc">
+  <title id="title">What the Shohin design checks establish and what still needs hardware</title>
+  <desc id="desc">Three examples. The reference and RTL agree on 48 results. Check the same job on silicon. The routed timing model meets 25 MHz at nine corners. Measure the clock and return data on the carrier. Waiting before uploading the next weights increased modeled core voltage margin on a Q8 stress tile. Measure the actual core and I/O rails under load.</desc>
+  <style>
+    text { fill: #202820; font: 22px 'Helvetica Neue', Arial, sans-serif }
+    .head { font: 32px Georgia, 'Times New Roman', serif }
+    .signal { font: 18px Menlo, Consolas, monospace; text-anchor: middle; fill: #535c52 }
+    .test { font-weight: 600 }
+  </style>
+  <rect width="1080" height="394" fill="#fbf7e9"/>
+  <text x="228" y="49" class="head">Design checks</text>
+  <text x="664" y="49" class="head">On the bench</text>
+  <path d="M32 67H1048M32 371H1048" stroke="#202820" stroke-width="2"/>
+  <path d="M32 168H1048M32 270H1048" stroke="#a5a898" stroke-width="1.3"/>
+  <path d="M635 21V371" stroke="#a5a898" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+  <!-- Two rows together, then the odd tail. -->
+  <g transform="translate(45 86)" fill="none">
+    <path d="M0 4H157M0 15H157" stroke="#202820" stroke-dasharray="7 3" stroke-width="8"/>
+    <path d="M0 30H157" stroke="#b1381c" stroke-dasharray="7 3" stroke-width="8"/>
+  </g>
+  <text class="signal" x="123" y="147">3 × 16 outputs</text>
+  <text x="228" y="99" class="test">Paired rows</text>
+  <text x="228" y="126">The CPU and RTL match on all</text>
+  <text x="228" y="151">48 results of the Q8 diagnostic.</text>
+  <text x="664" y="111">Repeat the job on silicon. Check</text>
+  <text x="664" y="138">results and SRAM access counts.</text>
+
+  <path d="M42 222H63V196H132V222H183V196H204" fill="none" stroke="#202820" stroke-width="2.6"/>
+  <path d="M63 182V233M183 182V233" stroke="#b1381c" stroke-width="2"/>
+  <text class="signal" x="123" y="251">40 ns</text>
+  <text x="228" y="201" class="test">Clock timing</text>
+  <text x="228" y="228">Routed logic meets 25 MHz at</text>
+  <text x="228" y="253">all nine timing corners tested.</text>
+  <text x="664" y="213">Measure the forwarded clock and</text>
+  <text x="664" y="240">return data through the connector.</text>
+
+  <!-- Low-side core margin, 5 SVG units per mV. -->
+  <path d="M49 297H65" stroke="#b1381c" stroke-width="10"/>
+  <path d="M49 316H195.5" stroke="#202820" stroke-width="10"/>
+  <text class="signal" x="123" y="351">3.2 → 29.3 mV</text>
+  <text x="228" y="302" class="test">Supply margin</text>
+  <text x="228" y="329">Delaying the next upload improves</text>
+  <text x="228" y="354">core margin in the Q8 stress model.</text>
+  <text x="664" y="314">Probe both rails during startup</text>
+  <text x="664" y="341">and under sustained load.</text>
+</svg>

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """One native Shohin session for all the projections in an inference run."""
+import hashlib
 import os
 import platform
 from pathlib import Path
@@ -21,6 +22,10 @@ def binary(name):
     return path
 
 
+def worker_hash(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def worker(name, backend):
     program = binary(name)
     if backend == "chip":
@@ -40,6 +45,23 @@ def backends():
     return subprocess.check_output([worker, "--backends"], text=True).split()
 
 
+def _validate_projection(x, w):
+    """Check the two matrices and return the padded K required by the worker."""
+    import numpy as np
+
+    if (not all(isinstance(a, np.ndarray) and a.ndim == 2 and a.size and a.dtype == np.int8
+                for a in (x, w)) or x.shape[1] != w.shape[1]):
+        raise ValueError("Expected INT8 [M,K] activations and ternary INT8 [N,K] weights")
+    m, n, k = x.shape[0], w.shape[0], x.shape[1]
+    padded = (k + 63) // 64 * 64
+    if (padded > 131072 or max(m, n) > 65536 or m * n * padded > 1 << 30
+            or (m + n) * padded > 1 << 26):
+        raise ValueError("Oversized Q2 projection")
+    if w.min() < -1 or w.max() > 1:
+        raise ValueError("Expected ternary weight codes {-1,0,1}")
+    return padded
+
+
 class Device:
     def __init__(self, backend, capture=False):
         if backend not in NATIVE:
@@ -47,7 +69,9 @@ class Device:
         self.backend, self.capture = backend, capture
 
     def __enter__(self):
-        cmd = [*worker("shohin_project", self.backend), self.backend]
+        program = worker("shohin_project", self.backend)
+        self.program = program[-1]
+        cmd = [*program, self.backend]
         if self.capture:
             cmd.append("--capture")
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -59,6 +83,10 @@ class Device:
             self.__exit__(*sys.exc_info())
             raise
         return self
+
+    def identity(self):
+        # The PZ1 handshake in workers/project.cpp rejects any other layout and revision.
+        return dict(layout_profile=2, revision=3, worker_sha256=worker_hash(self.program))
 
     def __exit__(self, exc_type, exc, tb):
         # Closing stdin signals end of session. Wait for software disarm before reporting success.
@@ -78,23 +106,28 @@ class Device:
             raise RuntimeError("Truncated projection response")
         return data
 
+    @classmethod
+    def project_once(cls, backend, x, w):
+        # Validate before starting the worker. On the board, startup resets the chip.
+        padded = _validate_projection(x, w)
+        with cls(backend) as device:
+            y, stats, _, _ = device._project(x, w, padded)
+            return y[0], {**device.identity(), **stats}
+
     def project(self, x, w):
         """Compute INT8 @ ternary.T with unit scales. The model applies its own scales."""
+        if x.ndim != 3 or x.shape[0] != 1:
+            raise ValueError("Expected [1,M,K] activations")
+        x = x[0]
+        return self._project(x, w, _validate_projection(x, w))
+
+    def _project(self, x, w, padded):
         import numpy as np
 
-        if (x.ndim != 3 or x.shape[0] != 1 or w.ndim != 2 or x.shape[2] != w.shape[1]
-                or not x.size or not w.size or x.dtype != np.int8 or w.dtype != np.int8):
-            raise ValueError("Expected INT8 [1,M,K] activations and ternary INT8 [N,K] weights")
-        m, n, k = x.shape[1], w.shape[0], x.shape[2]
-        padded = (k + 63) // 64 * 64
-        if (padded > 131072 or max(m, n) > 65536 or m * n * padded > 1 << 30
-                or (m + n) * padded > 1 << 26):
-            raise ValueError("Oversized Q2 projection")
-        if w.min() < -1 or w.max() > 1:
-            raise ValueError("Expected ternary weight codes {-1,0,1}")
+        m, n, k = x.shape[0], w.shape[0], x.shape[1]
         stream = self.proc.stdin
         stream.write(struct.pack("<3I", m, n, padded))
-        for array in (x[0], w):
+        for array in (x, w):
             if padded != k:
                 array = np.pad(array, ((0, 0), (0, padded - k)))
             stream.write(np.ascontiguousarray(array).data)

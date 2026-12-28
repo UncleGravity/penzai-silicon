@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 362" width="1080" height="362" role="img" aria-labelledby="title desc">
+  <title id="title">How the feed-forward benchmark reuses host buffers for four frames</title>
+  <desc id="desc">Each strip shows four frames and 704 available columns. Shohin expands 176 input columns padded to 192 into 704 outputs. The host applies bias and SiLU in place and quantizes all 704 columns back into the input storage. Only then can the second projection overwrite the floating-point buffer with 176 outputs per frame.</desc>
+  <defs>
+    <style>
+      text {font: 22px "Helvetica Neue", Arial, sans-serif; fill: #f9f4e5}
+      .step {font: 26px Georgia, serif; text-anchor: middle}
+      .name {font-weight: 600; font-size: 24px}
+      .hint {font-size: 19px; fill: #b4c9cc}
+      .dim {font: 20px Menlo, Consolas, monospace; text-anchor: middle}
+    </style>
+    <pattern id="idle" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#192f39"/>
+      <path d="M-2 2L2 -2M0 8L8 0M6 10L10 6" stroke="#44606b" stroke-width="1.5"/>
+    </pattern>
+    <g id="space"><rect width="220" height="52" fill="url(#idle)"/></g>
+    <path id="rows" d="M0 13H220M0 26H220M0 39H220" stroke="#0c1b23" stroke-width="3"/>
+    <path id="down" d="M0 0V46m-7 -7 7 7 7 -7" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+    <path id="next" d="M0 0h28m-7 -7 7 7 -7 7" stroke="#90b1bb" stroke-width="2.4" fill="none"/>
+  </defs>
+  <rect width="1080" height="362" fill="#0c1b23"/>
+  <rect x="523" width="258" height="362" fill="#132932"/>
+  <path d="M30 66H1050" stroke="#4b656a" stroke-width="1.5"/>
+  <text class="name" x="32" y="43">Host storage</text>
+  <text x="372" y="43" class="step">Expand</text>
+  <text x="652" y="43" class="step">Quantize again</text>
+  <text x="932" y="43" class="step">Contract</text>
+  <use href="#next" x="498" y="35"/>
+  <use href="#next" x="778" y="35"/>
+
+  <text class="name" x="32" y="112">INT8 inputs</text>
+  <text class="hint" x="32" y="140">2,816 bytes</text>
+  <text class="name" x="32" y="266">FP32 results</text>
+  <text class="hint" x="32" y="294">11,264 bytes</text>
+
+  <g transform="translate(262 90)">
+    <use href="#space"/>
+    <rect width="55" height="52" fill="#ffc277"/>
+    <rect x="55" width="5" height="52" fill="#ad7241"/>
+    <use href="#rows"/>
+    <text x="110" y="79" class="dim">176 + 16 padding</text>
+  </g>
+  <g transform="translate(542 90)">
+    <rect width="220" height="52" fill="#ffc277"/>
+    <use href="#rows"/>
+    <text x="110" y="79" class="dim">704</text>
+  </g>
+  <g transform="translate(822 90)">
+    <rect width="220" height="52" fill="#ffc277"/>
+    <use href="#rows"/>
+    <text x="110" y="79" class="dim">704</text>
+  </g>
+
+  <g transform="translate(262 242)">
+    <rect width="220" height="52" fill="#70d6be"/>
+    <use href="#rows"/>
+    <text x="110" y="79" class="dim">704</text>
+  </g>
+  <g transform="translate(542 242)">
+    <rect width="220" height="52" fill="#70d6be"/>
+    <use href="#rows"/>
+    <text x="110" y="79" class="dim">704</text>
+  </g>
+  <g transform="translate(822 242)">
+    <use href="#space"/>
+    <rect width="55" height="52" fill="#70d6be"/>
+    <use href="#rows"/>
+    <text x="110" y="79" class="dim">176</text>
+  </g>
+  <use href="#down" x="314" y="183" stroke="#70d6be"/>
+  <use href="#down" transform="translate(573 229) scale(1 -1)" stroke="#ffc277"/>
+  <use href="#down" x="874" y="183" stroke="#70d6be"/>
+  <text x="334" y="214">Shohin</text>
+  <text x="592" y="214">Bias + SiLU</text>
+  <text x="894" y="214">Shohin</text>
+</svg>

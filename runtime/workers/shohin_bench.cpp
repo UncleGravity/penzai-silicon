@@ -23,7 +23,7 @@ namespace {
 void print_usage(const char* argv0) {
     std::fprintf(stderr,
                  "Usage: %s [--backend ref|rtl|chip] "
-                 "[--batch] [--format q1|q2|sherry|q4|q8] [--m 4] [--n 128] [--k 512] [--overlap] "
+                 "[--batch [--profile]] [--format q1|q2|sherry|q4|q8] [--m 4] [--n 128] [--k 512] [--overlap] "
                  "[--repeat 1] [--warmup 0] [--json] [--capture]\n",
                  argv0);
 }
@@ -80,7 +80,8 @@ struct Matmul {
 };
 
 int measure(const Matmul& job, AsicClient& client, RecordingTransport& tap, const DeviceInfo& info,
-            const std::string& backend, const bench::Options& opts, bool compare_overlap, bool batch) {
+            const std::string& backend, const bench::Options& opts, bool compare_overlap, bool batch,
+            bool collect_stats) {
     const auto [m, n, width, k, gpr, sg, fmt] = job;
     std::vector<int8_t> weights(static_cast<size_t>(n) * k);
     std::vector<uint16_t> scales(static_cast<size_t>(n) * gpr, f32_to_f16_bits(batch ? 1.f : 0.125f));
@@ -125,7 +126,7 @@ int measure(const Matmul& job, AsicClient& client, RecordingTransport& tap, cons
     bench::Sample seq, overlap;
     ProjectionMetrics metrics;
     auto sequential = [&]() -> Status {
-        AsicTiler tiler(client, /*overlap_weights=*/false, /*collect_stats=*/!batch);
+        AsicTiler tiler(client, /*overlap_weights=*/false, collect_stats);
         SHOHIN_TRY_ASSIGN(metrics, tiler.execute_projection(*proj, qacts, out));
         return Ok{};
     };
@@ -146,16 +147,14 @@ int measure(const Matmul& job, AsicClient& client, RecordingTransport& tap, cons
     if (opts.json) {
         std::printf("{\"m\":%u,\"n\":%u,\"k\":%u,\"padded_k\":%u,\"tile_k\":%u,\"tiles\":%" PRIu64 ",",
                     m, n, width, k, proj->tile_k, metrics.tiles_executed);
-        seq.fields(backend == "rtl");
-        if (batch)
-            std::printf(",\"tile_n\":%u,\"layout_profile\":%u,\"revision\":%u",
-                        proj->tile_n, info.layout_profile, info.revision);
-        else if (backend != "ref")
+        seq.fields(backend == "rtl", info);
+        std::printf(",\"tile_n\":%u", proj->tile_n);
+        if (collect_stats && backend != "ref")
             std::printf(",\"eng_compute\":%" PRIu64 ",\"eng_wait\":%" PRIu64 ",\"sram_ops\":%" PRIu64,
                         metrics.engine_cycles_compute, metrics.engine_cycles_wait, metrics.sram_ops);
         if (compare_overlap) {
             std::printf(",\"overlap\":{\"bit_exact\":true,");
-            overlap.fields(backend == "rtl");
+            overlap.fields(backend == "rtl", info);
             std::printf("}");
         }
         std::puts("}");
@@ -182,6 +181,7 @@ int main(int argc, char** argv) {
     std::string fmt_str;
     Matmul job;
     bool batch = false;
+    bool profile = false;
     bool compare_overlap = false;
 
     for (int i = 1; i < argc; ++i) {
@@ -193,6 +193,8 @@ int main(int argc, char** argv) {
             compare_overlap = true;
         } else if (arg == "--batch") {
             batch = opts.json = true;
+        } else if (arg == "--profile") {
+            profile = true;
         } else if (arg == "--backend" && i + 1 < argc) {
             backend = argv[++i];
         } else if (arg == "--format" && i + 1 < argc) {
@@ -209,7 +211,8 @@ int main(int argc, char** argv) {
         }
     }
 
-    if ((backend == "chip" && compare_overlap) ||
+    if ((profile && (!batch || backend != "rtl")) ||
+        (backend == "chip" && compare_overlap) ||
         (opts.capture && (compare_overlap || opts.warmup || opts.repeat != 1)) ||
         (batch && (opts.capture || compare_overlap || opts.warmup || opts.repeat != 1))) {
         std::fprintf(stderr, "Incompatible benchmark options\n");
@@ -250,7 +253,7 @@ int main(int argc, char** argv) {
 
     int rc = 0;
     while (true) {
-        rc = measure(job, client, tap, *info, backend, opts, compare_overlap, batch);
+        rc = measure(job, client, tap, *info, backend, opts, compare_overlap, batch, !batch || profile);
         if (rc || !batch) break;
         if (std::fflush(stdout)) { rc = 1; break; }
         if ((std::cin >> std::ws).eof()) break;

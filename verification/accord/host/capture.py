@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build the runtime observer and compare CPU and RTL captures."""
+import fcntl
 import subprocess
 from pathlib import Path
+from tempfile import mkdtemp
 
 import numpy as np
 
@@ -16,13 +18,16 @@ HOST = OUT / "host"
 
 def build_host(controls=False):
     HOST.mkdir(parents=True, exist_ok=True)
-    cache = HOST / "CMakeCache.txt"
-    # A source move invalidates CMake's build tree, including its cached Verilator rules.
-    fresh = cache.exists() and f"CMAKE_HOME_DIRECTORY:INTERNAL={HERE}" not in cache.read_text().splitlines()
-    run(OUT, "configure", ["cmake", *(["--fresh"] if fresh else []), "-S", HERE, "-B", HOST,
-                           "-DCMAKE_BUILD_TYPE=Release",
-                           f"-DACCORD_CONTROLS={'ON' if controls else 'OFF'}"])
-    run(OUT, "build", ["cmake", "--build", HOST, "--parallel", "3"])
+    # Share the compiled simulator across checks, but serialize CMake writers.
+    with (OUT / "host.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        cache = HOST / "CMakeCache.txt"
+        # A source move invalidates CMake's build tree, including its cached Verilator rules.
+        fresh = cache.exists() and f"CMAKE_HOME_DIRECTORY:INTERNAL={HERE}" not in cache.read_text().splitlines()
+        run(OUT, "configure", ["cmake", *(["--fresh"] if fresh else []), "-S", HERE, "-B", HOST,
+                               "-DCMAKE_BUILD_TYPE=Release",
+                               f"-DACCORD_CONTROLS={'ON' if controls else 'OFF'}"])
+        run(OUT, "build", ["cmake", "--build", HOST, "--parallel", "3"])
     return HOST
 
 
@@ -59,9 +64,10 @@ def paired_calls(exe, mode, args, *, mismatch=False, value=None, tensors=None, r
         results.append((stdout, stderr))
     (cpu, _), (rtl, log) = results
     if not cpu or cpu != rtl or not log.startswith("rtl_cycles="):
+        folder = Path(mkdtemp(dir=OUT, prefix="mismatch-"))
         for backend, (stdout, stderr) in zip(("cpu", "rtl"), results):
-            (OUT / f"last-{backend}.log").write_text(stdout + stderr)
-        raise SystemExit(f"Check {OUT}/last-*.log for {mode} {args}")
+            (folder / f"{backend}.log").write_text(stdout + stderr)
+        raise SystemExit(f"Check {folder}/*.log for {mode} {args}")
 
     def measurements():
         for line in log.splitlines():

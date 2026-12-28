@@ -5,12 +5,14 @@ Use `nix develop .#accord` and `make runtime` from the repository root. This put
 ## Run a classifier
 
 ```sh
-uv run --locked --extra export examples/tone.py build/tone
+test -f build/tone/package.json || uv run --locked --extra export examples/tone.py build/tone
 shohin info
 shohin inspect build/tone --input build/tone/high.wav --layers
 shohin run build/tone build/tone/high.wav --backend rtl --profile
 shohin eval build/tone --dataset build/tone/clips.csv
 ```
+
+[Follow `high.wav` through the host and Shohin](inference.md) to see the values at each handoff.
 
 `info` lists compiled backends without opening hardware. `inspect` shows where the work runs. With a concrete input, `--layers` reports the row count at each projection. Traffic estimates account for changes in row count between layers. `eval` compares one or more packages with identical labels on a CSV of `id,wav,label`. WAV paths are relative to the CSV. An optional `sha256` pins each clip. Label out-of-domain examples `unrelated` to measure false triggers.
 
@@ -21,7 +23,7 @@ shohin eval build/tone --dataset build/tone/clips.csv
 | `rtl` | Same host graph and driver with the Verilated Shohin endpoint. |
 | `chip` | Same operations through the KR260 bridge. Requires a prepared board. |
 
-Use `--json` for scripts. `--warmup N --repeat N` times repeated runs. Record one separate invocation with `--capture DIR`, then [check or compare recordings](../verification/accord/README.md#check-a-recorded-decision). Recordings can include audio, model parameters and local paths. Keep them private.
+Use `--json` for scripts. `--warmup N --repeat N` times repeated runs. Choose a fresh directory for each `--capture DIR` run, then [check or compare recordings](../verification/accord/README.md#check-a-recorded-decision). Recordings can include audio, model parameters and local paths. Keep them private.
 
 ### Python
 
@@ -52,7 +54,7 @@ shohin bench ffn --frames 4 --backend rtl --profile
 shohin diagnose --backend rtl --paired --march
 ```
 
-The matmul kernel accepts `q1`, `q2`, `sherry`, `q4` and `q8`. `--overlap` compares an alternative upload schedule in simulation. The FFN kernel measures a pair of projections with reusable host buffers. See [first silicon](../verification/silicon/README.md) for memory tests.
+The matmul kernel accepts `q1`, `q2`, `sherry`, `q4` and `q8`. `--overlap` compares an alternative upload schedule in simulation. The FFN kernel measures two projections that [reuse host buffers](inference.md#when-a-buffer-can-be-reused). See [first silicon](../verification/silicon/README.md) for memory tests.
 
 ## Batch measurements
 
@@ -63,11 +65,35 @@ shohin bench matmul --backend rtl --batch - <<'JSONL'
 JSONL
 ```
 
-Pass a file instead of `-` to read JSON Lines from disk. Each object needs a string or integer `id` and positive integer dimensions. The default format is `q2`. One worker returns a `shohin.matmul.v1` record for each independent job, in order. It stops at the first error. Check the exit status before ranking. [Compare 20 architectures](architecture-search.md) with this interface.
+Pass a file or use `-` for stdin. Each JSON line needs a string or integer
+`id` and positive integer dimensions. The default format is `q2`. One worker
+returns a `shohin.matmul.v1` record per job in order. It stops at the first
+error, so check the exit status before ranking. [Measure from Python](performance.md#measure-a-new-shape)
+or [compare 20 architectures](architecture-search.md).
 
 ## Interpreting results
 
-`cycles` in batch output and `rtl_cycles` in a single CLI run count simulated endpoint clocks. Divide by 25,000 for milliseconds at 25 MHz. Wire bytes include both directions of the protocol. Neither figure measures host preprocessing, real FPGA stalls or wall time on a physical board. A simulator's wall time depends on the computer running it.
+For design comparisons, use **unprofiled RTL batches**. The same shape can
+send different amounts of data depending on the scales and counter reads.
+
+| Matmul command | Activation scales | Per-tile counter reads |
+| --- | --- | --- |
+| `--batch` | All 1 | Off |
+| `--batch --profile` (RTL) | All 1 | On |
+| Single shape with or without `--profile` | One per 32 inputs | On |
+
+For a single shape, `--profile` displays counters already collected. For a
+batch, it [adds transfers](performance.md#find-where-cycles-go). Compare the
+`scales` and `stats` fields in JSON.
+
+- **Device time** at 25 MHz is `cycles / 25_000` in milliseconds. Single-kernel
+  runs call this count `rtl_cycles`. Transfers and waits are already included.
+  The simulated return link is always ready.
+- **Wire bytes** equal `sent + received`. Keep the two directions separate
+  when evaluating a link change.
+- **Wall time** measures elapsed time on the machine running the worker.
+  Simulated projections exclude host layers and physical bridge delays.
+  Test model quality separately with [labeled clips](#run-a-classifier).
 
 ## KR260
 

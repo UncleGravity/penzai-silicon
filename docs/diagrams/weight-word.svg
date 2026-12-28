@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="450" viewBox="0 0 1080 450" role="img" aria-labelledby="t d">
+  <title id="t">One read of the sixth 32-bit word from bank 0</title>
+  <desc id="d">Four 1 KiB SRAM blocks each return a byte. Starting at 0x0014 the bytes are 55, A9, AA and AA in hexadecimal. Each contains four two-bit weights in low lane first order. Lane 5 gets bits 11 and 10, code 10, meaning plus one.</desc>
+  <defs>
+    <style>
+      text { fill:#112f39; font:22px Menlo,Consolas,monospace; text-anchor:middle }
+      .key { font:600 22px "Helvetica Neue",Arial,sans-serif; text-anchor:start }
+      .num { font-size:20px; fill:#315863 }
+      .hex { font-weight:600; font-size:25px }
+    </style>
+    <pattern id="cells" width="7" height="7" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" fill="#96d6c8"/>
+      <path d="M2 0V7M4 0V7" stroke="#397c78" stroke-width=".9"/>
+    </pattern>
+    <g id="macro" stroke="#112f39" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M-80 16L39 0L81 86L-38 102Z" fill="#c0d3d2" stroke="#739096"/>
+      <path d="M-80 -8V16M39 -24V0M81 62V86M-38 78V102" stroke="#567881" stroke-dasharray="4 3"/>
+      <path d="M-80 -20L-38 66L81 50V62L-38 78L-80 -8Z" fill="#39837e"/>
+      <path d="M-80 -20V-8L-38 78V66Z" fill="#204c53"/>
+      <g transform="matrix(1 -.13445 .42 .86 -80 -20)">
+        <rect width="119" height="100" fill="#a2ddd0"/>
+        <rect x="5" y="5" width="109" height="90" fill="url(#cells)"/>
+        <path d="M59 5V95M5 50h109" stroke="#265861" stroke-width="3"/>
+        <path d="M5 30H114" stroke="#ffe3a6" stroke-width="6"/>
+        <path d="M5 30H114" stroke="#b74311" stroke-width="2"/>
+      </g>
+      <path d="M-19 70v8m12-10v10m12-11v11m12-13v13m12-14v14m12-16v16m12-18v18m12-20v20" stroke="#4e7c80"/>
+    </g>
+    <g id="slice">
+      <use href="#macro"/>
+      <g fill="none" stroke="#b34310" stroke-width="1.6">
+        <path d="M-19 78v18l-16 16v20M-7 78v20l-18 18v16M5 78v22l-20 20v12M17 78v23l-22 22v9M29 78v23L5 125v7M41 78v21l-26 26v7M53 78v19l-28 28v7M65 78v17l-30 30v7"/>
+      </g>
+      <path d="M-105 132H105V173H-105Z" fill="#f6fbf6" stroke="#41686c" stroke-width="1.5"/>
+      <path d="M-105 181v44H105v-44Z" fill="#d0e1df"/>
+      <path d="M-52.5 181v44M0 181v44M52.5 181v44" stroke="#e6eeee" stroke-width="3"/>
+    </g>
+    <g id="ones">
+      <text x="-79" y="210">10</text><text x="-26" y="210">10</text><text x="26" y="210">10</text><text x="79" y="210">10</text>
+      <text x="-79" y="298">+1</text><text x="-26" y="298">+1</text><text x="26" y="298">+1</text><text x="79" y="298">+1</text>
+    </g>
+  </defs>
+  <rect width="1080" height="450" fill="#e6eeee"/>
+  <g class="keys">
+    <text class="key" x="26" y="86">Bank 0</text>
+    <text x="26" y="116" class="num" style="text-anchor:start">4 × 1 KiB</text>
+    <text class="key" x="26" y="257">Byte</text>
+    <text class="key" x="26" y="307">Bits</text>
+    <text class="key" x="26" y="351">Lane</text>
+    <text class="key" x="26" y="395">Weight</text>
+  </g>
+  <g transform="translate(264 97)">
+    <use href="#slice"/>
+    <text class="hex" y="161">0x55</text>
+    <text x="-79" y="210">01</text><text x="-26" y="210">01</text><text x="26" y="210">01</text><text x="79" y="210">01</text>
+    <text class="num" y="254"><tspan x="-79">0</tspan><tspan x="-26">1</tspan><tspan x="26">2</tspan><tspan x="79">3</tspan></text>
+    <text y="298"><tspan x="-79">0</tspan><tspan x="-26">0</tspan><tspan x="26">0</tspan><tspan x="79">0</tspan></text>
+  </g>
+  <g transform="translate(492 97)">
+    <use href="#slice"/>
+    <path d="M-51 181H-2V315H-51Z" fill="#ffdfb0"/>
+    <path d="M-51 181H-2V315H-51Z" stroke="#b34310" stroke-width="2.2" fill="none"/>
+    <text class="hex" y="161">0xA9</text>
+    <text x="-79" y="210">01</text><text x="-26" y="210">10</text><text x="26" y="210">10</text><text x="79" y="210">10</text>
+    <text class="num" y="254"><tspan x="-79">4</tspan><tspan x="-26" fill="#812d0b">5</tspan><tspan x="26">6</tspan><tspan x="79">7</tspan></text>
+    <text y="298"><tspan x="-79">0</tspan><tspan x="-26">+1</tspan><tspan x="26">+1</tspan><tspan x="79">+1</tspan></text>
+  </g>
+  <g transform="translate(720 97)">
+    <use href="#slice"/>
+    <text class="hex" y="161">0xAA</text><use href="#ones"/>
+    <text class="num" y="254"><tspan x="-79">8</tspan><tspan x="-26">9</tspan><tspan x="26">10</tspan><tspan x="79">11</tspan></text>
+  </g>
+  <g transform="translate(948 97)">
+    <use href="#slice"/>
+    <text class="hex" y="161">0xAA</text><use href="#ones"/>
+    <text class="num" y="254"><tspan x="-79">12</tspan><tspan x="-26">13</tspan><tspan x="26">14</tspan><tspan x="79">15</tspan></text>
+  </g>
+  <path d="M159 40V30H1053V40M606 30v10" stroke="#426269" stroke-width="1.4" fill="none"/>
+  <rect x="454" y="14" width="304" height="32" fill="#e6eeee"/>
+  <text class="num" x="606" y="36">32 bits at 0x0014</text>
+</svg>
