@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
 """Build and check Shohin schedules using the shared Lean proofs."""
-import os
 from pathlib import Path
 import shutil
 
@@ -9,11 +8,10 @@ from ..core.report import run
 
 HERE = Path(__file__).resolve().parent
 CORE = HERE.parent / "core"
-LEAN = ["lean", "-DwarningAsError=true"]
+LEAN = ["env", "LEAN_PATH=.", "lean", "-DwarningAsError=true"]
 
 
 def prepare_schedule():
-    os.environ["LEAN_PATH"] = "."
     OUT.mkdir(parents=True, exist_ok=True)
     for name in ("Accumulation", "Projection", "Policy", "Schedule", "Chain"):
         source = CORE if name in ("Accumulation", "Projection") else HERE

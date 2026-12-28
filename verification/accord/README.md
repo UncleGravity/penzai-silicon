@@ -24,6 +24,34 @@ accord check build/high-rtl --rtl
 
 Both commands support `--json` and return a nonzero exit code for a mismatch or incomplete evidence.
 
+## Check a capture from Python
+
+After `make runtime`, run the [example](../../examples/check_capture.py) from the repository root. It generates the tone model, records a reference run and flips one wire bit in a temporary copy. The decision still says `high`. Accord locates the changed byte and rejects the frame because its CRC no longer matches.
+
+```sh
+uv run --locked --extra export python -m examples.check_capture
+```
+
+Use the recordings from [the first example](#check-a-recorded-decision) in `uv run --locked --extra export python`.
+For a script saved as `build/probe.py`, use `uv run --locked --extra export python -m build.probe`
+from the repository root. This puts the source package ahead of generated files.
+
+```python
+from verification import accord
+
+report = accord.check("build/high-ref")
+print(report["checks"], report["skipped"])
+comparison = accord.diff("build/high-ref", "build/high-rtl")
+print(comparison["compared"], comparison["differences"])
+```
+
+`check` returns the CLI’s JSON fields as a dictionary and raises an exception on failure. Pass `model=` or `input=` to relocate files and `rtl=True` to require replay. The report explains each skipped check. In particular, checking ONNX outputs and a Lean schedule leaves the graph proof and host buffer lifetimes to the [feed-forward test](#check-a-feed-forward-block).
+
+`diff` compares the shared evidence and returns `status` of `passed` or `different`. Use `all=True` for the first difference in every changed tensor. A match against an ONNX-only recording cannot validate wire traffic.
+
+In `tensors.npz`, projection `i` has INT8 activations `x{i}`, INT32 sums `y{i}` and
+wire bytes `tx{i}` and `rx{i}`. Indices start at zero in manifest order.
+
 ## Try it
 
 Run from the silicon repository root. No private models or physical board are needed.
@@ -40,7 +68,7 @@ For performance experiments, [compare tile sizes and encodings](../benchmarks/ti
 
 ## Where to look
 
-The [runner](check.py) brings together four parts.
+The [runner](__main__.py) brings together four parts.
 
 | Directory | Responsibility |
 | --- | --- |

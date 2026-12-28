@@ -23,7 +23,7 @@ test-runtime: runtime ## Exercise the native runtime, Python API and CLI
 	ctest --test-dir $(RUNTIME) --output-on-failure
 	uv run --locked --extra export python -m unittest discover -s verification/runtime -p 'test_*.py'
 
-ACCORD = python3 -m verification.accord.check
+ACCORD = python3 -m verification.accord
 
 .PHONY: accord-quick accord accord-stress
 accord-quick: ## Check quantization, CPU/RTL projections and Conformer execution plans
