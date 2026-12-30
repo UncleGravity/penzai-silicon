@@ -15,8 +15,7 @@ timing and reset.
 
 Use [`verification/reference/fp32_matmul.py`](../../verification/reference/fp32_matmul.py) for the V3 header
 (`proto_request`), job (`FP32Descriptor`), packing and numerical result
-(`execute_tile`). Some frozen RTL and Python headers still say Rev 2. The
-controller's `INFO` word 7 and the model's `PROFILE2_REV` both report Rev 3.
+(`execute_tile`). Read the revision from `INFO` word 7.
 [`memory_transfer.py`](../../verification/reference/memory_transfer.py) supplies shared CRC
 and byte utilities. Its legacy `request()` defaults to V1 and lacks
 `STATS` and `WAIT`. The accelerator accepts V3 only.

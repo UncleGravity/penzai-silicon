@@ -29,7 +29,7 @@ an independent integer product and verifies that the extra column is zero.
 
 | Question | Run from the core shell | What to compare |
 | --- | --- | --- |
-| Which dimensions should I train? | [`python3 examples/measure.py`](../examples/measure.py) | [20 feed-forward designs](architecture-search.md) in CSV |
+| Which dimensions should I train? | [`python3 research/speech/explore.py`](../research/speech/explore.py) | [20 feed-forward designs](../research/speech/README.md) in CSV |
 | How do formats compare? | [`python3 examples/quantization.py`](../examples/quantization.py) | Five format costs and a separate Q2 numerical check |
 | What changes between prefill and decode? | [`python3 examples/transformer.py`](../examples/transformer.py) | Seven projections of a decoder block with 8 or 2 KV heads |
 

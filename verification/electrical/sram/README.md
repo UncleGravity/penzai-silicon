@@ -2,7 +2,7 @@
 
 Run the fast bitline sweep for power-model changes. Run the complete macro separately when validating the library or a candidate for release. Both use the pinned GF180MCU 1024 × 8 SRAM schematic and ngspice 47. Waveform replay requires NumPy.
 
-Use the models and maximum-capacitance SPEF for the selected route. Set `RAIL` to a matching five-cycle `extrema.npz` at 25 MHz. Derive `SKEW_NS` and `OFFSET_NS` from that capture.
+The constant-voltage test (`check.py --volts`) needs only the pinned PDK and ngspice. For the sequence below, set `POWER_BUILD` and `POWER_LAYOUT` to a [routed build and its candidate directory](../../../hardware/targets/gf180-asic/README.md#choose-a-layout) with models and maximum-capacitance SPEF. The waveform tests also need a private five-cycle capture from the corresponding [power study](../power/README.md#replay). Set `RAIL` to that 25 MHz `extrema.npz` and derive `SKEW_NS` and `OFFSET_NS` from the capture.
 
 ```sh
 out=build/verification/sram

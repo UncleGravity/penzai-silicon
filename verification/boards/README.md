@@ -11,7 +11,7 @@ Run from the repository root. The [board](../../hardware/boards/shohin/README.md
 | Fabrication review | `make pcb-order` | Local KiCad 10.0.7 export, layer and drill hashes, placement, BOM and paste agreement. See [assembly options](../../hardware/boards/shohin/assembly.md). |
 | Source parts | `make pcb-stock BOARDS=3` | Online lookup by public part number. Review any factory line that needs allocation confirmation. Stock can change before ordering. |
 
-Set `KICAD_CLI` to the KiCad executable if needed. Results live in `build/boards/shohin/`. A green run can reproduce an expected failure. The on-die [power study](../electrical/power/README.md), thermal measurements and actual hardware still matter.
+Set `KICAD_CLI` to the KiCad executable if needed. Results live in `build/boards/shohin/`. Some checks require a known failure to recur, including the high-temperature pulse test. The on-die [power study](../electrical/power/README.md), thermal measurements and actual hardware still matter.
 
 ## Manufacturing
 
@@ -26,16 +26,18 @@ For regression tests run `python3 -m unittest verification.boards.manufacturing.
 
 ## What the margins mean
 
-The [per-lane data](signal/margins.json) use the outer envelope of the 85 °C buffer screen. Each pin entry gives the physical and logical signal, then worst steady setup and hold in ns. [The audit](signal/screen.py) checks all 44 payload and handshake pins at each speed. Clock pulse width and reset are separate. At 25 MHz the shorter clock margin is 0.333 ns. The 125 °C stress fails. The 35 immediate-sample misses during reset are covered only by the [controlled sequence](../../hardware/boards/shohin/host.md#link-timing).
+The [per-lane data](signal/margins.json) use the outer envelope of the 85 °C buffer screen. Each pin entry gives the physical and logical signal, then worst steady setup and hold in ns. [The audit](signal/screen.py) checks all 44 payload and handshake pins at each speed. Clock pulse width and reset are separate. At 25 MHz, the high pulse has 0.333 ns to spare and the low pulse has 0.451 ns. The 125 °C stress fails. The 35 immediate-sample misses during reset are covered only by the [controlled sequence](../../hardware/boards/shohin/host.md#link-timing).
 
 The [workload replay](workload/replay.py) checks transmitted frames, returned bytes, clocks, stalls and toggling. Run `make pcb-workload CAPTURE=/path/to/capture` for a `shohin run --backend rtl` recording, or omit CAPTURE for a model-free stress test. The [U17 estimate](workload/returns.py) tests a hypothetical local feed and capacitor C78. It does not solve the whole board or predict supply peaks at the die. Compare the same charge pulses with ngspice using `python3 -B -m verification.boards.workload.replay --spice`.
 
 ## Reproducing the lab studies
 
-These commands require private inputs. A public checkout checks the recorded margins without them.
+A public checkout can check the saved margins. Repeating the simulations requires the private inputs listed below.
 
-- `make pcb-link-replay` checks both firmware profiles and recomposes link timing using the local studies and the [reviewed layout](../../hardware/boards/shohin/revision.py). Use `make pcb-host-replay` for the host solver. Keep the current model inputs in `artifacts/boards/shohin/review/`. The [CAM manifest](manufacturing/reviewed.sha256) pins the production plots independently.
-- `make pcb-fit` checks a fresh populated export, mated contacts and ribbon sweep in KiCad and FreeCAD with the [mechanical inputs](../../docs/research-inputs.md#populated-pcb-fit).
-- `make power-smoke` in the physical shell rebuilds two limiting die/package power windows. `make power-full` covers all selected cases.
+| Command | Inputs under `artifacts/` |
+| --- | --- |
+| `make pcb-link-replay` | `studies/shohin-link-2026-12-15`, `studies/shohin-p4-2026-12-15` and `boards/shohin/` including the reviewed FPGA bundle in `phase1/` and channel models in `review/signals/` |
+| `make pcb-host-replay` | Same inputs plus `boards/shohin/ngspice-47-diagnostic` to rerun the host channel solver |
+| `make pcb-fit` | [Mechanical inputs](../../docs/research-inputs.md#populated-pcb-fit), `studies/shohin-assembly-2026-12-15/fit/` and `boards/shohin/review/fit/` for the KiCad and FreeCAD assembly check |
 
-Keep the original `artifacts/studies/shohin-{assembly,link,p4}-2026-12-15` trees and `artifacts/boards/shohin/` archives. The latter also stores the checked `phase1/` FPGA bundle and `ngspice-47-diagnostic` binary. The [export recipe](../../hardware/targets/kr260-host/shohin/export/README.md) can audit and re-export the same checkpoints.
+The [signal replay](signal/replay.sh) checks both firmware profiles and combines the reviewed timing with the current copper. See the [firmware recipe](../../hardware/targets/kr260-host/shohin/export/README.md) to re-export the routed checkpoints. The [CAM manifest](manufacturing/reviewed.sha256) pins production plots independently. To rerun the die and package power windows, follow the separate [power replay](../electrical/power/README.md#replay).

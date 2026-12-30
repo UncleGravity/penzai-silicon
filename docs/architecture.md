@@ -70,7 +70,7 @@ For 64 inputs and 16 ternary output columns, each pass reads 64 weight words fro
 | 2 | Rows 0 and 1 together | — | 64 | 32 |
 | 3 | Rows 0 and 1 together | Row 2 alone | 128 | 48 |
 
-The engine handles wider layers in panels of 16 columns. A short panel or a job with a fused activation uses one row at a time. Pairing halves weight reads for a full pair. Both rows still share a scaler, so the speedup depends on the [shape of the layer](architecture-search.md).
+The engine handles wider layers in panels of 16 columns. A short panel or a job with a fused activation uses one row at a time. Pairing halves weight reads for a full pair. Both rows still share a scaler, so the speedup depends on the [shape of the layer](../research/speech/README.md).
 
 The lanes also support binary weights, sparse ternary weights with exactly one zero per four values (Sherry 3:4), and 4-bit or 8-bit integers. Wider integers take additional shift-and-add steps.
 

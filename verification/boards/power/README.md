@@ -63,8 +63,7 @@ runs out of margin at 3.129 V, just below the [3.135 V operating floor](https://
 A 3.30 → 2.50 V fall over 100 µs or 1 ms leaves about 63–112 µs or 285–575 µs
 respectively beyond that screen before STABLE drops. These are sensitivities
 for a high return and continued IF_EN. Actual clamp current, FPGA pin state
-and tracking of the two supplies during shutdown remain unknown. **Disarm,
-switch SW1 off, then shut down the KR260.** Compare J6.11 and VCCO on the bench. On the [A02 host](../../../hardware/boards/shohin/host.md#bench-checks) the two nodes share a parent regulator but J6.11 is downstream of a power switch.
+and tracking of the two supplies during shutdown remain unknown. Follow the [P4 shutdown sequence](../../../hardware/boards/shohin/host.md#bench-checks). Verify isolation and remove USB power before shutting down the KR260. Compare J6.11 and VCCO on the bench. On the [A02 host](../../../hardware/boards/shohin/host.md#bench-checks) the two nodes share a parent regulator but J6.11 is downstream of a power switch.
 
 ## Limits
 

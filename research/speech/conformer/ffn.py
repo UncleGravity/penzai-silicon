@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .inference import cpu_session
+from verification.accord.host.inputs import cpu_session
 
 
 def require(ok, port):

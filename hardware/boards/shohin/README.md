@@ -6,7 +6,7 @@ A 100 × 100 mm evaluation carrier for one KR260 and one Shohin **P4** module. T
 
 [Power and startup](schematic.md) · [KR260 link](host.md) · [Placement](placement.md) · [Routing](routing.md) · [Assembly](assembly.md) · [Verification](../../../verification/boards/README.md)
 
-**Check the bond map before inserting a module.** Only the five-core, three-I/O die belongs here. J1.19 and J1.54 supply the core. The mechanically compatible earlier module uses different connections.
+**Check the bond map before inserting a module.** Use a module with five VDD and three DVDD contacts. J1.19 and J1.54 supply the core. The mechanically compatible earlier module uses different connections.
 
 ## Reading the board
 
@@ -37,14 +37,12 @@ Probe REF at TP6 / TP13 (3.300 V) and SET at TP7 / TP14 (3.344 V). All four prob
 
 ## Before power
 
-- Use centered M3 hardware up to 7 mm outside diameter at H1–H4. The outer layers reserve at least 4 mm from each hole center.
-- Use 1.6 mm, six layers, JLC06161H-1080C, ENIG and a routed perimeter. Keep the 0.15 mm mask webs. Confirm the 0.20 mm lands at J1 and U1, J2 shell slots and removable assembly rails with tooling and fiducials.
-- Specify all 48 J3–J6 plated holes at [1.02 ±0.05 mm finished diameter](https://www.we-online.com/components/products/datasheet/61301221021.pdf) in the PCB remarks. [JLCPCB](https://jlcpcb.com/capabilities/pcb-capabilities) lists a wider default tolerance and reserves ±0.05 mm for press-fit holes. Confirm that tolerance for these soldered headers before ordering.
-- The BOM has 276 top-side factory parts and five hand-fitted headers. Verify the assembled R7 and U11 before power. U11 is at (58, 72) mm, pin 1 northwest. Before soldering, dry-fit all four Pmods together against the unpowered host. Support the board and check the straight-through 300 mm ribbon. Use the right exit at the host.
-- Start with dummy loads, **no CoB**. Check startup skew, cycling, tracking, power-off separation and USB removal. Verify the host sense signal against actual bank voltage during host shutdown. J6.11 is downstream of a switch. The 3.05 V fault case can leave return drive enabled.
-- Disconnect all power to fit the module. Start the KR260 first, SW1 off. Supply regulated USB-C power at 4.85–5.15 V at J2, at least 1 A. Start at 12.5 MHz. Keep four reset clocks, four settling clocks and the first idle beat. Stop transfers, disarm, check isolation, turn SW1 off and disconnect USB before stopping the host.
+- Follow the [assembly checklist](assembly.md#before-placing-an-order) for fabrication, header tolerances and component orientation. Use centered M3 hardware up to 7 mm outside diameter. Inspect R7 and U11, including when fitting U11 by hand.
+- Dry-fit all four Pmods together against the unpowered host before soldering. Support the board and check the straight-through 300 mm ribbon. Use the right exit at the host.
+- Start with [dummy loads](schematic.md#first-power-up-without-the-cob), **no CoB**. Check startup skew, cycling, tracking, power-off separation and USB removal. Verify the host sense signal against actual bank voltage during host shutdown. J6.11 is downstream of a switch. The 3.05 V fault case can leave return drive enabled.
+- Disconnect all power to fit the module. Start the KR260 first with SW1 OFF. Supply regulated USB-C power at 4.85–5.15 V at J2, at least 1 A. Start at 12.5 MHz. Follow the [bench sequence](host.md#bench-checks) for startup, shutdown and recovery.
 
-25 MHz is a lab target. Check the clock on both sides of U12, data settling, loaded returns at J5.1, J5.2 and J6.2, and actual regulator temperatures before increasing speed. The model assumes eight nominal 1 µF module capacitors. The sampled 85 °C clock budget passes with little reserve. The 125 °C stress budget fails.
+25 MHz is a lab target. Check the clock on both sides of U12, data settling, loaded returns at J5.1, J5.2 and J6.2, and actual regulator temperatures before increasing speed. The model assumes eight nominal 1 µF module capacitors. The [85 °C clock budget](../../../verification/boards/README.md#what-the-margins-mean) passes with little reserve. The 125 °C stress budget fails.
 
 ## Quick checks
 

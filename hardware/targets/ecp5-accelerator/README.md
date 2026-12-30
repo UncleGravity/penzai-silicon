@@ -1,4 +1,4 @@
-# ECP5 interface prototype
+# ECP5 interface fixture
 
 **Never plug the ECP5 module into the Shohin carrier.** The connector fits,
 but the [historical fixture](../../../verification/boards/legacy/README.md)
@@ -8,8 +8,7 @@ FPGA fit and timing review before using any hardware image.
 This simulation fixture exercises the
 [Shohin command interface](../../ip/accelerator/README.md) on an FPGA.
 
-The [pin wrapper](rtl/ecp5_stream_top.sv) connects the accelerator RTL
-to a Lattice LFE5U-25F-7BG256I. Eight FPGA memory blocks provide 16 KiB of
+The [pin wrapper](rtl/ecp5_stream_top.sv) and [constraints](constraints/README.md) target a Lattice LFE5U-25F-7BG256I. Eight FPGA memory blocks provide 16 KiB of
 local storage. Each input data pin feeds one register. Memory requests launch
 on falling edges, and reset is synchronous. All registers share the link clock
 with the chip's clock gates disabled.

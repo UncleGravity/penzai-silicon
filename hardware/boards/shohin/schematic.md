@@ -30,7 +30,7 @@ A stop discharges C17 and turns Q2 on through the second half of the [TMUX1136](
 | Check | Design evidence | Acceptance on the board |
 | --- | --- | --- |
 | DC accuracy | Component errors reach ±6.026 mV on core and ±5.447 mV on I/O. | Check the [probe-pair limits](assembly.md#hand-assembly-and-first-power) with a calibrated meter over input, load and temperature. Allow for ground offset, leakage and aging. |
-| Startup | All 36 normal cases reached 3.34072 V on both rails by 14.559 ms. Minimum comparator margin was 18.78 mV. All 48 delayed or missing rail cases crossed the fault threshold by 81.92 µs. | Scope RUN, both outputs and PG_ASIC. Check for false retries, shutdown on fault and host isolation. Allow 25 ms after continuous power good. |
+| Startup | In 36 normal cases, both rails crossed 3.34072 V by 14.559 ms. Minimum comparator margin was 18.78 mV. All 48 delayed or missing rail cases crossed the fault threshold by 81.92 µs. | Scope RUN, both outputs and PG_ASIC. Check for false retries, shutdown on fault and host isolation. Allow 25 ms after continuous power good. |
 | Stop and unplug | With 12 ms active discharge, modeled peak separation was 26.74 mV nominal and 184.48 mV with unequal capacitance, 20 mV diode mismatch and 15 mA residual load on one side. | Test both orders of imbalance, hot unplug and restart. Scope Q2 gate for at least 12 ms of drive. |
 | Power integrity | [Copper extraction](routing.md) covers both regulator feeds. | Verify both outputs under dynamic load. Use the coupled die and bridge checks to assess the chip. |
 

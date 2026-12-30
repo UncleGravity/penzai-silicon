@@ -1,31 +1,22 @@
 #!/usr/bin/env python3
-"""Validate Profile-2 deterministic FP32 block-scaled accumulation against real models.
-
-Pure Python standard library only. Tests three real model families:
-  1. Bonsai-2 2B (Q2_0, K64): Block 3 all 7 projections vs Penzai 104-bit exact & Prism CPU
-  2. Bonsai-1.7B (Q1_0, K128): Real GGUF 1-bit binary tensors vs float64 exact
-  3. Audio FastConformer (44 ternary FFNs, K176->192 padded & K704): vs raw INT32*FP16 exact
-"""
+"""Compare the FP32 accumulator reference with selected Bonsai or FastConformer exports."""
 
 from __future__ import annotations
 
+import argparse
 import ast
 import math
 from pathlib import Path
 import random
 import struct
 import sys
-import os
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-MODELS = Path(os.environ.get("SHOHIN_MODELS", ROOT / "artifacts/models"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from verification.benchmarks.bonsai import PROJECTIONS
 from verification.reference import bonsai_scale, fp32_matmul as m
 
-
-# ==================== MINIMAL GGUF v3 READER (STDLIB) ====================
 
 _GGUF_SCALARS = {
     0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i",
@@ -84,7 +75,8 @@ def index_gguf(path: Path) -> tuple[int, dict[str, tuple[tuple[int, ...], int, i
 
 def read_npy_bytes(z: zipfile.ZipFile, name: str) -> tuple[tuple[int, ...], str, bytes]:
     raw = z.read(name)
-    assert raw[:6] == b"\x93NUMPY"
+    if raw[:6] != b"\x93NUMPY":
+        raise ValueError(f"Expected a NumPy array in {name}")
     major = raw[6]
     if major == 1:
         hlen = struct.unpack("<H", raw[8:10])[0]
@@ -104,24 +96,14 @@ def rel_l2(a: list[float], b: list[float]) -> tuple[float, float]:
     return (math.sqrt(num / den) if den > 0 else 0.0), max_abs
 
 
-# ==================== 1. BONSAI-2 2B Q2_0 (REAL BLOCK 3) ====================
-
 def validate_bonsai2_q2(gguf_path: Path, ref_dir: Path, sample_rows: int = 256) -> None:
-    print(f"\n=== 1. Bonsai-2 2B Q2_0 (Block 3 · {sample_rows} rows/projection) ===")
+    print(f"\nBonsai-2 2B Q2_0 (block 3 · up to {sample_rows} rows/projection)")
     data_off, tensors = index_gguf(gguf_path)
-    proj_map = [
-        ("attn_q", "blk.3.attn_q.weight"),
-        ("attn_k", "blk.3.attn_k.weight"),
-        ("attn_v", "blk.3.attn_v.weight"),
-        ("attn_output", "blk.3.attn_output.weight"),
-        ("ffn_gate", "blk.3.ffn_gate.weight"),
-        ("ffn_up", "blk.3.ffn_up.weight"),
-        ("ffn_down", "blk.3.ffn_down.weight"),
-    ]
     with gguf_path.open("rb") as gf:
-        for local_name, tname in proj_map:
-            dims, gtype, rel_off = tensors[tname]
-            k, n_rows = dims[0], dims[1]
+        for local_name in PROJECTIONS:
+            (k, n_rows), gtype, rel_off = tensors[f"blk.3.{local_name}.weight"]
+            if gtype != 42 or not k or k % 64 or not n_rows:
+                raise ValueError(f"Expected Q2_0 weights for {local_name}")
             pdir = ref_dir / local_name
             act_bytes = (pdir / "activations.q8").read_bytes()
             exp_bytes = (pdir / "expected.f32le").read_bytes()
@@ -184,19 +166,19 @@ def validate_bonsai2_q2(gguf_path: Path, ref_dir: Path, sample_rows: int = 256) 
                 f"FP32 vs 104b L2={l2_vs_104*100:.6f}% (max={max_vs_104:.2e})  |  "
                 f"FP32 vs CPU={l2_vs_cpu*100:.4f}% (104b vs CPU={l2_104_vs_cpu*100:.4f}%)"
             )
-            assert exact_mismatches == 0, f"GGUF decode mismatch on {local_name}!"
+            if exact_mismatches:
+                raise ValueError(f"GGUF decode mismatch on {local_name}")
 
-
-# ==================== 2. BONSAI-1.7B Q1_0 (REAL 1-BIT GGUF) ====================
 
 def validate_bonsai_q1(gguf_path: Path, sample_rows: int = 128) -> None:
-    print(f"\n=== 2. Bonsai-1.7B Q1_0 (1-Bit Binary GGUF · {sample_rows} rows/tensor) ===")
+    print(f"\nBonsai-1.7B Q1_0 (up to {sample_rows} rows/tensor)")
     data_off, tensors = index_gguf(gguf_path)
     rng = random.Random(2026)
     with gguf_path.open("rb") as gf:
         for tname in ("blk.3.attn_q.weight", "blk.3.ffn_gate.weight", "blk.3.ffn_down.weight"):
-            dims, gtype, rel_off = tensors[tname]
-            k, n_rows = dims[0], dims[1]
+            (k, n_rows), gtype, rel_off = tensors[tname]
+            if gtype != 41 or not k or k % 128 or n_rows < 16:
+                raise ValueError(f"Expected Q1_0 weights for {tname}")
             row_bytes = (k // 128) * 18  # Q1_0: 2B fp16 scale + 16B (128 1-bit weights)
             gf.seek(data_off + rel_off)
             check_rows = min(n_rows, sample_rows)
@@ -249,7 +231,6 @@ def validate_bonsai_q1(gguf_path: Path, sample_rows: int = 128) -> None:
             sram[m.SW_BASE : m.SW_BASE + 32] = b"".join(s.to_bytes(2, "little") for s in tile_sw)
             sram[m.SX_BASE : m.SX_BASE + 8] = b"".join(s.to_bytes(2, "little") for s in sx_list[:4])
             m.execute_tile(sram, m.FP32Descriptor(1, 16, 128, first=True, wformat=m.WFORMAT_Q1_0, wscale_group=m.WSCALE_K128))
-            tile_ok = True
             for r in range(16):
                 ref_acc = 0
                 for sub in range(4):
@@ -257,8 +238,7 @@ def validate_bonsai_q1(gguf_path: Path, sample_rows: int = 128) -> None:
                     ref_acc = m.update_fp32(ref_acc, dot, sx_list[sub], tile_sw[r])
                 got = int.from_bytes(sram[m.Y_BASE + 4 * r : m.Y_BASE + 4 * r + 4], "little")
                 if got != ref_acc:
-                    tile_ok = False
-            assert tile_ok, f"Q1_0 tile simulation mismatch on {tname}"
+                    raise ValueError(f"Q1_0 tile simulation mismatch on {tname}")
 
             l2, max_abs = rel_l2(fp32_vals, f64_vals)
             print(
@@ -267,24 +247,27 @@ def validate_bonsai_q1(gguf_path: Path, sample_rows: int = 128) -> None:
             )
 
 
-# ==================== 3. AUDIO FASTCONFORMER (44 TERNARY FFNs) ====================
-
 def validate_audio_fastconformer(npz_path: Path) -> None:
-    print(f"\n=== 3. Audio FastConformer (All 44 Ternary FFNs · K176->192 & K704) ===")
+    print(f"\nFastConformer (K176 padded to K192 and K704)")
     rng = random.Random(99)
-    worst_l2 = 0.0
+    worst_l2 = -1.0
     worst_layer = ""
-    layers_checked = 0
     with zipfile.ZipFile(npz_path) as z:
         code_names = sorted(n for n in z.namelist() if n.endswith(".codes_int8.npy"))
+        if len(code_names) != 44 or len(set(code_names)) != 44:
+            raise ValueError(f"Expected 44 distinct FastConformer projections, found {len(set(code_names))}")
         for cname in code_names:
             base = cname[: -len(".codes_int8.npy")]
-            shape, _, cbody = read_npy_bytes(z, cname)
-            _, _, sbody = read_npy_bytes(z, base + ".scale_fp16.npy")
+            shape, code_type, cbody = read_npy_bytes(z, cname)
+            _, scale_type, sbody = read_npy_bytes(z, base + ".scale_fp16.npy")
+            if shape not in ((176, 704), (704, 176)) or code_type != "|i1" or scale_type != "<f2":
+                raise ValueError(f"Expected FastConformer INT8 codes and FP16 scales for {base}")
             n_out, k_in = shape
             sw_u16 = struct.unpack(f"<{n_out}H", sbody)
             sw_f64 = [m.bits_to_f16(s) for s in sw_u16]
             codes = struct.unpack(f"<{n_out * k_in}b", cbody)
+            if min(codes) < -1 or max(codes) > 1:
+                raise ValueError(f"Nonternary weights in {base}")
 
             # Pad K to multiple of 32 (176 -> 192, 704 -> 704)
             k_pad = ((k_in + 31) // 32) * 32
@@ -311,32 +294,34 @@ def validate_audio_fastconformer(npz_path: Path) -> None:
                 ref_vals.append(float(raw_sum) * sx_f64 * sw_f64[r])
 
             l2, _ = rel_l2(fp32_vals, ref_vals)
-            layers_checked += 1
             if l2 > worst_l2:
                 worst_l2 = l2
                 worst_layer = f"{base} [{n_out}×{k_in}→{k_pad}]"
 
     print(
-        f"  Checked all {layers_checked} FFN layers: worst FP32 vs exact INT32*FP16 L2 = "
+        f"  Checked {len(code_names)} feed-forward projections, worst FP32 vs exact INT32*FP16 L2 = "
         f"{worst_l2*100:.6f}% ({worst_layer})"
     )
 
 
-def main() -> None:
-    b2_gguf = MODELS / "Bonsai-2-2B/Ternary-Bonsai-2-2B-Q2_0.gguf"
-    b2_ref = ROOT / "artifacts/ml/runs/bonsai-block-20261118/reference/m1"
-    b1_gguf = MODELS / "Bonsai-1.7B/Bonsai-1.7B-Q1_0.gguf"
-    audio_npz = ROOT / "artifacts/ml/runs/car-task-v2/packages/fast-native/native-ffns.npz"
-
-    for path in (b2_gguf, b2_ref, b1_gguf, audio_npz):
-        if not path.exists():
-            print(f"Missing optional benchmark input {path}")
-    if b2_gguf.is_file() and b2_ref.is_dir():
-        validate_bonsai2_q2(b2_gguf, b2_ref)
-    if b1_gguf.is_file():
-        validate_bonsai_q1(b1_gguf)
-    if audio_npz.is_file():
-        validate_audio_fastconformer(audio_npz)
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--q1", type=Path, metavar="GGUF", help="Bonsai 1.7B binary weights")
+    parser.add_argument("--q2", type=Path, nargs=2, metavar=("GGUF", "REFERENCE"),
+                        help="Bonsai 2B ternary weights and a directory of captured m1 projections")
+    parser.add_argument("--audio", type=Path, metavar="NPZ", help="FastConformer native-ffns.npz")
+    args = parser.parse_args(argv)
+    if not any(vars(args).values()):
+        parser.error("select at least one benchmark with --q1, --q2 or --audio")
+    try:
+        if args.q1:
+            validate_bonsai_q1(args.q1)
+        if args.q2:
+            validate_bonsai2_q2(*args.q2)
+        if args.audio:
+            validate_audio_fastconformer(args.audio)
+    except (OSError, ValueError, KeyError, struct.error, zipfile.BadZipFile) as exc:
+        parser.exit(1, f"Invalid benchmark input or result: {exc}\n")
 
 
 if __name__ == "__main__":

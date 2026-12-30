@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
+import onnx
 
 from shohin import Model
 from verification import accord
@@ -39,6 +40,15 @@ class Accord(unittest.TestCase):
         self.assertTrue(set(report["checks"]).isdisjoint(report["skipped"]))
         with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
             accord.check(self.ref, input=self.tone / "low.wav")
+
+    def test_unsupported_matmul_tap(self):
+        from verification.accord.host.offline import full_dots
+
+        graph = onnx.load(self.tone / "full.onnx")
+        product = next(n for n in graph.graph.node if n.op_type == "MatMul")
+        product.input[0] = "unrecognized_input"
+        with self.assertRaisesRegex(ValueError, "Cast.*a8_0.*bands"):
+            full_dots(graph.SerializeToString(), {}, {}, ["bands"])
 
     def test_onnx_scope_and_cli(self):
         report = accord.check(self.onnx)

@@ -1,11 +1,11 @@
 # Physical review
 
-Run in the pinned full development shell. Select one completed implementation with `PROFILE2_BUILD`. Select a fresh output directory with `GDS_REVIEW` or use its default under the build. The default layout is `candidate` under that build. See the [manufacturing record](../../releases/gf180mcu/README.md) for the exact input hashes and accepted stock-pad report.
+Run in the [physical Nix shell](../../nix/README.md) with the pinned PDK and a [completed ASIC route](../../hardware/targets/gf180-asic/README.md#generate-a-new-route). Keep `PROFILE2_BUILD` set to the same directory through every step. Select a fresh output directory with `GDS_REVIEW` or use its default under the build. The default layout is `candidate` under that build. See the [manufacturing record](../../releases/gf180mcu/README.md) for the exact input hashes and accepted stock-pad report.
 
 1. `make backend-profile2` streams the layout, checks antenna rules and density, adds the seal ring and fill, and runs KLayout, Magic and the standard DEF-based LVS.
 2. `make verify-backend` checks all 19 completed steps, compares physical views and library polygons, and checks that the rule decks actually ran. A zero metric alone is insufficient.
 3. `make verify-gds` includes step 2. It also extracts devices from the filled stream, checks the three pad masters, and traces the four supply networks through metal and vias without electrically joining labels. It compares powered instance counts to the layout. Metal fill, via instances, the seal ring and pinless shuttle artwork are counted separately.
-4. `make precheck-profile2` rehearses the shuttle checks. The default ID is G803TPU0. Use `make precheck-reviewed` for the exact bond-pad exception in the [manufacturing record](../../releases/gf180mcu/README.md).
+4. Install the [pinned precheck](../../nix/README.md#pins-and-integration) before running `make precheck-profile2` for the shuttle checks. The default ID is G803TPU0. Use `make precheck-reviewed` for the exact bond-pad exception in the [manufacturing record](../../releases/gf180mcu/README.md).
 
 ## Interpreting the supplemental comparison
 

@@ -1,6 +1,6 @@
 # Shohin on GF180MCU
 
-Use **P4** with the [P4 carrier](../../hardware/boards/shohin/README.md) and [four-group KR260 bridge](../../hardware/targets/kr260-host/README.md). The power pinout differs from the three-pair module even though the connector fits. Check the file digest against the [manufacturing record](manifest.json) before changing the portal entry. The manufacturing ID alone does not identify the layout.
+Use **P4** with the [P4 carrier](../../hardware/boards/shohin/README.md) and [four-group KR260 bridge](../../hardware/targets/kr260-host/README.md). The power pinout differs from the three-pair module even though the connector fits. Identify the submitted layout by its [SHA-256 digest](manifest.json). The manufacturing ID alone cannot distinguish layout revisions.
 
 ## Manufacturing input
 
@@ -8,13 +8,13 @@ Use **P4** with the [P4 carrier](../../hardware/boards/shohin/README.md) and [fo
 | --- | --- |
 | Manufacturing ID | `G803TPU0` |
 | Top, slot, packaging | `chip_top`, `1x0p5`, CoB |
-| Local upload file | `artifacts/releases/shohin-p4-seal-2026-12-15/G803TPU0/chip_top.gds.gz` |
-| SHA-256 of the file to upload | `e05c6dc21cd6860b5564e9e2610612f2f71b14baa25a5ada32d984abb54b7b67` |
+| Submitted file (private archive) | `artifacts/releases/shohin-p4-seal-2026-12-15/G803TPU0/chip_top.gds.gz` |
+| SHA-256 of the compressed file | `e05c6dc21cd6860b5564e9e2610612f2f71b14baa25a5ada32d984abb54b7b67` |
 | SHA-256 after decompression | `af172dc597437f4f7aa7a0735c0a3dc8cde97f9f3e02dfd87c8e2bd99744110a` |
 
 The upper-left mark reads **SHO / HIN** on five metal layers. The [generator](../../hardware/targets/gf180-asic/ip/gf180mcu_ws_ip__logo/script/shohin.py) reproduces the seal. Run `make -C hardware/targets/gf180-asic/ip/gf180mcu_ws_ip__logo` in the physical shell to regenerate and check it.
 
-The upload is the filled layout **before ID insertion**. Keep the stamped precheck output for inspection only. The [release checker](../../verification/physical/release.py) checks both digests and the local evidence archives with `make check-release`. The public checkout contains source fingerprints. Manufacturing files and private simulations live outside Git.
+The submission contains the filled layout **before ID insertion**. Keep the stamped precheck output for inspection only. Run `make check-design` in the public checkout to verify the source fingerprints. With the private manufacturing bundle, `make check-release` also verifies both digests and the evidence archives using the [release checker](../../verification/physical/release.py).
 
 ## Evidence and exceptions
 

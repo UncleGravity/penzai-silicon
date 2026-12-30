@@ -1,7 +1,6 @@
 # Return pad transitions
 
-Start with the selected layout's `pad-load/pad-load.json` from
-`make signoff-profile2` and the build's final GDS. New reports use the
+The [release](../../../releases/gf180mcu/README.md) records the P4 results. To rerun the sweep, use a [routed ASIC build](../../../hardware/targets/gf180-asic/README.md#choose-a-layout), the pinned stock ngspice binary, the final GDS and `pad-load/pad-load.json` from `make signoff-profile2`. New reports use the
 [reviewed external loads](../../../hardware/targets/gf180-asic/profile2-fp32/constraints/pad-loads.json).
 An archived report needs the exact load file named by that report. In the pinned ASIC shell, set
 `BUILD` to the build directory and `OUT` to a new results directory. Use

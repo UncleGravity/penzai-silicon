@@ -8,7 +8,7 @@ Start with the question a reader should be able to answer from the picture. Put 
 | Which way does data travel? | Put the host on the left. Label direction and units next to each path. | [System](diagrams/architecture.svg) |
 | Where is it on the chip? | Use the actual layout. End leaders on the relevant region. | [SRAM banks](diagrams/memory.webp) |
 | What works in parallel? | Separate the layers in a cutaway. Keep corresponding columns aligned. | [Paired rows](diagrams/paired-rows.svg) |
-| How do the numbers compare? | Use flat marks, a common scale and direct labels. State the workload and measurement method. | [Projection times](architecture-search.md) |
+| How do the numbers compare? | Use flat marks, a common scale and direct labels. State the workload and measurement method. | [Projection times](../research/speech/README.md) |
 
 ## Lettering and color
 

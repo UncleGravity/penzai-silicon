@@ -1,6 +1,15 @@
 # Accord · Checking inference on Shohin
 
-Accord checks how the runtime executes a model on Shohin. It follows each matrix multiplication down to individual chip commands and checks how the host combines the results into a Conformer feed-forward block.
+Accord checks an inference by comparing its recorded inputs, intermediate
+tensors and outputs with an independent execution of the model. For offloaded
+projections it also checks the commands and data sent to Shohin.
+
+| What do you have? | What can you check? |
+| --- | --- |
+| A classifier [recording](#check-a-recorded-decision) | Input and model identity, quantization, matrix products, transfer schedule and decision |
+| Two recordings | The [first difference](#check-a-capture-from-python) in their shared evidence |
+| An [execution plan](#check-a-feed-forward-block) | Whether each operation sees the correct value and whether a buffer can be reused |
+| RTL and a [hardware contract](#what-is-proved) | Specific arithmetic and scheduling properties under stated assumptions |
 
 ## Check a recorded decision
 
@@ -24,6 +33,23 @@ accord check "$RUNS/rtl" --rtl
 - `diff A B` compares common checkpoints without rerunning either model. It stops at the first difference. `--all` shows one difference per changed tensor. For kernel benchmarks it compares command bytes and FP32 output bits, excluding return telemetry. Kernel captures lack a reference model, so only `diff` accepts them.
 
 Both commands support `--json` and return a nonzero exit code for a mismatch or incomplete evidence.
+
+### Export requirements
+
+Start with the [model package contract](../../docs/cli.md#model-packages).
+For a split recording, Accord also looks inside the ONNX graphs.
+
+- In `full.onnx`, expose each projection as a single float `MatMul` whose
+  left input comes from a cast of `a8_i`. The [checker](host/offline.py)
+  also recognizes named projections from the Conformer study.
+- In `host.onnx`, the last four operations producing each INT8 tap must be
+  `Div → Round → Clip → Cast`. Accord independently checks the
+  [row scales and codes](#where-rounding-happens).
+
+An equivalent graph with different operators may run in the inference engine
+and still need a separate observer. The tone example demonstrates the
+supported structure. Graph proofs and host buffer lifetimes require a separate
+plan, so those two checks appear as skipped on a recording.
 
 ## Check a capture from Python
 
@@ -58,7 +84,7 @@ wire bytes `tx{i}` and `rx{i}`. Indices start at zero in manifest order.
 
 ## Try it
 
-Run from the silicon repository root. No private models or physical board are needed.
+Run from the repository root with generated inputs. These checks work without a board.
 
 | Command | Coverage |
 | --- | --- |
@@ -68,7 +94,7 @@ Run from the silicon repository root. No private models or physical board are ne
 
 Read `build/verification/accord/report.json` for the outcome of each phase, the source revision and whether the checkout had local changes. Git metadata is optional.
 
-For performance experiments, [compare tile sizes and encodings](../benchmarks/tiling/README.md) with synthetic inputs. With private model files, [compare speech models](../benchmarks/audio_intent/accord.md), [replay a decision](../benchmarks/audio_intent/accord.md#check-a-speech-decision) or [measure Bonsai projections](../benchmarks/bonsai/README.md).
+For performance experiments, [compare tile sizes and encodings](../benchmarks/tiling/README.md) with synthetic inputs. With private model files, [compare speech models](../../research/speech/conformer/README.md), [replay a decision](../../research/speech/conformer/README.md#replay-one-recording) or [measure Bonsai projections](../benchmarks/bonsai/README.md).
 
 ## Where to look
 
@@ -83,7 +109,7 @@ The [runner](__main__.py) brings together four parts.
 
 ## Check a feed-forward block
 
-The [public test](tests/conformer.py) uses three rows and the speech encoder’s real widths. To use trained weights and recordings, [run speech replay with `--graph`](../benchmarks/audio_intent/accord.md#check-a-feed-forward-block).
+The [public test](tests/conformer.py) uses three rows and the widths from the Conformer study. To use trained weights and recordings, [run speech replay with `--graph`](../../research/speech/conformer/README.md#replay-one-recording).
 
 ```text
 input (176) ───────────────────────────────────────────────────────────┐
@@ -109,7 +135,7 @@ Two programs can agree on every matrix product while sharing the same incorrect 
 
 Both divide the peak magnitude by 127 in FP32, store the scale with ties to even, then divide by the stored scale and clamp the codes to ±127. Shohin’s conversion between resident layers uses a separate [hardware rule](shohin/Requant.lean).
 
-The [public test](tests/numerics.py) exercises both conventions, rejects changed input bytes and checks the resulting schedules. It uses synthetic speech inputs. The [optional speech probe](../benchmarks/audio_intent/accord.md#check-a-speech-decision) checks the ONNX graph itself. These are numerical comparisons on the supplied inputs.
+The [public test](tests/numerics.py) exercises both conventions, rejects changed input bytes and checks the resulting schedules. It uses synthetic speech inputs. The [optional speech probe](../../research/speech/conformer/README.md#replay-one-recording) checks the ONNX graph itself. These are numerical comparisons on the supplied inputs.
 
 ## Inspect a projection
 

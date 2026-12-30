@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,28 @@ class Cli(unittest.TestCase):
         self.assertEqual(results["summary"][0]["correct"], 2)
         self.assertEqual(results["summary"][0]["false_triggers"], 0)
         command(self.cli, "run", self.model, self.wav, "--repeat", "0", ok=False)
+
+    def test_custom_export(self):
+        # A user can keep packages and the evaluation CSV in different directories.
+        custom = shutil.copytree(self.model, self.folder / "my export")
+        dataset = self.model / "clips.csv"
+        report = evaluate([self.model, custom], dataset)
+        self.assertEqual(report["dataset_sha256"], hashlib.sha256(dataset.read_bytes()).hexdigest())
+        self.assertEqual(report["clips"][1]["sha256"], hashlib.sha256(self.wav.read_bytes()).hexdigest())
+        self.assertEqual([m["correct"] for m in report["summary"]], [2, 2])
+        manifest = custom / "package.json"
+        meta = json.loads(manifest.read_text())
+        frontend = custom / "frontend.onnx"
+        graph = onnx.load(frontend)
+        for node in graph.graph.node:
+            if node.output[0] == "mel/features":
+                node.output[0] = "mel"
+        graph.graph.output[0].name = "mel"
+        onnx.save(graph, frontend)
+        meta["artifacts"][frontend.name] = hashlib.sha256(frontend.read_bytes()).hexdigest()
+        manifest.write_text(json.dumps(meta))
+        with self.assertRaisesRegex(ValueError, "mel/features"):
+            Model.load(custom)
 
     def test_invalid_labels_and_clip_ids(self):
         invalid = self.folder / "invalid"

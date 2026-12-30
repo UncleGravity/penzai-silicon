@@ -16,11 +16,11 @@ check: test-unit test-fp32 test-engine test-bench ## Run unit, lint, Verilator R
 RUNTIME := build/runtime
 .PHONY: runtime test-runtime
 runtime: ## Build the CPU reference, RTL simulator and diagnostic
-	cmake -S runtime -B $(RUNTIME) -DCMAKE_BUILD_TYPE=Release -DSHOHIN_WITH_VERILATOR=ON
+	cmake -S runtime -B $(RUNTIME) -DCMAKE_BUILD_TYPE=Release -DSHOHIN_WITH_VERILATOR=ON -DSHOHIN_BUILD_TESTS=ON
 	cmake --build $(RUNTIME) --parallel 4
 
 test-runtime: runtime ## Exercise the native runtime, Python API and CLI
-	ctest --test-dir $(RUNTIME) --output-on-failure
+	ctest --test-dir $(RUNTIME) --no-tests=error --output-on-failure
 	uv run --locked --extra export python -m unittest discover -s verification/runtime -p 'test_*.py'
 
 ACCORD = python3 -m verification.accord

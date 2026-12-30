@@ -7,8 +7,7 @@ import shutil
 import numpy as np
 import onnx
 
-from ...benchmarks.audio_intent.assets import _checked_file
-from ...benchmarks.audio_intent.inference import cpu_session, read_wav
+from .inputs import check_file, cpu_session, read_wav
 from ..core.trace import difference
 from ..core.quantization import quantize_rows
 from ..shohin import schedule, wire
@@ -36,8 +35,10 @@ def full_dots(graph, feeds, ref, names):
         path = "/" + name.removeprefix("encoder.").replace(".feed_forward", "/feed_forward").replace(".linear", "/linear")
         product = products.get(path + "/MatMul")
         if product is None:
-            product, = (n for n in model.graph.node if n.op_type == "MatMul" and n.input[0] in sources
-                        and sources[n.input[0]].op_type == "Cast" and sources[n.input[0]].input[0] == f"a8_{i}")
+            matches = [n for n in model.graph.node if n.op_type == "MatMul" and n.input[0] in sources
+                       and sources[n.input[0]].op_type == "Cast" and sources[n.input[0]].input[0] == f"a8_{i}"]
+            require(len(matches) == 1, f"Accord needs one full.onnx MatMul fed by Cast(a8_{i}) for {name}")
+            product = matches[0]
         ports = (*product.input, *product.output)
         for port in ports:
             model.graph.output.append(onnx.helper.make_tensor_value_info(port, onnx.TensorProto.FLOAT, None))
@@ -56,8 +57,9 @@ def observe(graph, feeds, count):
     for i in range(count):
         port = f"a8_{i}"
         for op in ("Cast", "Clip", "Round", "Div"):
-            node = source[port]
-            require(node.op_type == op and not node.domain, f"unexpected quantization at {port}")
+            node = source.get(port)
+            require(node is not None and node.op_type == op and not node.domain,
+                    f"Accord needs {op} at {port} in the host.onnx quantizer for a8_{i}")
             port = node.input[0]
         taps.append(tuple(node.input))
     for port in dict.fromkeys(key for pair in taps for key in pair):
@@ -116,7 +118,7 @@ def projections(run, model, weights, feeds, ref, rtl):
 def verify(run, model_path, input_path, rtl):
     info = run.meta
     model = model_path or Path(info["model"])
-    _checked_file(model / "package.json", info["model_sha256"])
+    check_file(model / "package.json", info["model_sha256"])
     package = json.loads((model / "package.json").read_text())
     inputs = package.get("inputs", ["wav"])
     require(inputs in ([], ["wav"]), "unsupported input type")
@@ -127,13 +129,13 @@ def verify(run, model_path, input_path, rtl):
     if run.calls:
         files.extend(["host.onnx", "native-ffns.npz"])
     for file in files:
-        _checked_file(model / file, package["artifacts"][file])
+        check_file(model / file, package["artifacts"][file])
     checks = ["model hashes"]
     skipped = {"Lean graph proof": "no execution plan in capture", "host buffer lifetimes": "not recorded"}
     feeds = {}
     if inputs:
         audio = input_path or Path(info["input"])
-        _checked_file(audio, info["input_sha256"])
+        check_file(audio, info["input_sha256"])
         waveform = read_wav(audio)
         equal("waveform", run.tensors["waveform"], waveform)
         frontend = execute((model / "frontend.onnx").read_bytes(), {"audio": waveform})

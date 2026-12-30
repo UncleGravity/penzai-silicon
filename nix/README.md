@@ -1,7 +1,13 @@
 # Toolchain
 
-Use `nix develop .#core` for portable RTL and formal checks. The default
-`nix develop` shell supplies the [ASIC flow](../hardware/targets/gf180-asic/README.md), patched KLayout and the GF180 runset. The first use may compile KLayout. Use `nix develop .#memory-link` for standalone numerical studies that only need Python, NumPy, SciPy, ngspice, Magic and Netgen.
+Enter the smallest shell for the task from the repository root. The runtime and RTL checks work without a process kit.
+
+| Shell | Use |
+| --- | --- |
+| `nix develop .#core` | [Runtime](../docs/workspace.md), RTL simulation and formal hardware checks |
+| `nix develop .#accord` | The core tools plus Lean for [Accord](../verification/accord/README.md) |
+| `nix develop .#memory-link` | Standalone [electrical studies](../verification/electrical/README.md) with NumPy, SciPy, ngspice, Magic and Netgen |
+| `nix develop` | [ASIC implementation](../hardware/targets/gf180-asic/README.md), patched KLayout and the GF180 runset. The first use may compile KLayout. |
 
 ## Pins and integration
 
@@ -22,7 +28,7 @@ The project uses the template's exact lock file, including the LibreLane release
 | nix-eda | 8.0.0 at `c5fbb79555008ea7d14fd34c0dcc8d48d5a8a239` |
 | Submission precheck | 1.8.3 at `f4fd988132611075e1ddb874bc0feefbf37a0baf` |
 
-Both simulation shells include pytest because cocotb imports it at runtime.
+The simulation environments include pytest because cocotb imports it at runtime.
 The [nix-eda package](https://github.com/fossi-foundation/nix-eda/blob/c5fbb79555008ea7d14fd34c0dcc8d48d5a8a239/nix/cocotb.nix)
 builds cocotb 2.1.0 even though its Python metadata reports `0.0.0`.
 

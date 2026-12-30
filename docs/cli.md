@@ -1,6 +1,8 @@
 # Running Shohin
 
-Use `nix develop .#accord` and `make runtime` from the repository root. This puts `shohin` and `accord` on PATH and builds the C++ workers in `build/runtime/`. For just the runtime, `nix develop .#core` works too. With your own toolchain use `cli/shohin` and `cli/accord`.
+Follow the [build instructions](workspace.md#build-the-runtime) once. Run the
+examples from the repository root in the Accord shell. For CPU inference
+alone, the [launcher](../cli/shohin) only needs uv and a model package.
 
 ## Run a classifier
 
@@ -14,7 +16,7 @@ shohin eval build/tone --dataset build/tone/clips.csv
 
 [Follow `high.wav` through the host and Shohin](inference.md) to see the values at each handoff.
 
-`info` lists compiled backends without opening hardware. `inspect` shows where the work runs. With a concrete input, `--layers` reports the row count at each projection. Traffic estimates account for changes in row count between layers. `eval` compares one or more packages with identical labels on a CSV of `id,wav,label`. WAV paths are relative to the CSV. An optional `sha256` pins each clip. Label out-of-domain examples `unrelated` to measure false triggers.
+`info` lists compiled backends without opening hardware. `inspect` shows where the work runs. With a concrete input, `--layers` reports the row count at each projection. Traffic estimates account for changes in row count between layers. [Evaluate](#evaluate-local-data) one or more packages on the same labeled WAVs.
 
 | `--backend` | What runs |
 | --- | --- |
@@ -39,12 +41,51 @@ print(result.action, result.cycles, result.wire_bytes)
 
 ### Model packages
 
-A directory contains `package.json` with labels, decision policy and artifact hashes, plus `full.onnx` with outputs `probs`, `gate_probability` and `action`. Split execution also needs `host.onnx`, `native-ffns.npz` and a matching `model_metadata.native_ffns` count. The host graph exposes INT8 activations as `a8_0`, `a8_1`, … and accepts the returned INT32 sums as `raw0`, `raw1`, … . See [the example exporter](../examples/tone.py).
+Pass the path to an exported directory. For a training checkpoint, start
+with the [tensor example](../research/README.md#with-a-pytorch-layer).
+The [tone exporter](../examples/tone.py) builds every file below.
 
-- `"inputs": ["wav"]` uses `frontend.onnx` to produce `mel` and `lengths`. This is the default for existing speech packages.
-- `"inputs": []` means the model provides all inputs internally. Omit the WAV in `shohin run MODEL` or call `model.run()`. The full graph must declare zero external inputs. The split graph can still receive accelerator results.
+| File | Contents |
+| --- | --- |
+| `package.json` | Ordered, unique `intents`, `policy.kind` (`gate` or `no-gate`) and `artifacts` mapping filenames to SHA-256 digests |
+| `frontend.onnx` | WAV models only. Input `audio` is mono FP32 `[1,samples]` at 16 kHz, 20 ms to 3 seconds. Outputs are `mel/features` in `[1,features,frames]` and `mel/features_lens` |
+| `full.onnx` | CPU classifier. The runtime transposes the features to `[1,frames,features]` and feeds `mel`, `lengths` in that order |
+| `host.onnx` | Split execution only. Append INT32 inputs `raw0`, `raw1`, … of shape `[1,rows,N]` and append INT8 outputs `a8_0`, `a8_1`, … of shape `[1,rows,K]` |
+| `native-ffns.npz` | Split execution only. Ordered `layer_names` and one `<name>.codes_int8` per layer with ternary weights shaped `[N,K]` |
 
-Both forms use the classifier output contract. A text prompt, a camera stream or a new kind of result would need its own adapter.
+Both graphs return `probs` (one row in label order), `gate_probability`
+and `action`. The graph chooses the action. Return the top label index or
+the number of labels to reject. The CSV label `unrelated` is reserved for
+inputs that should be rejected.
+
+The manifest defaults to `"inputs": ["wav"]`. With `"inputs": []`, omit the
+frontend, WAV and both feature inputs. Use `shohin run MODEL` for that case.
+
+For split execution, set `model_metadata.native_ffns` to the projection count.
+The host graph computes each tap using only preceding results and applies
+its own scales and biases. Every projection uses INT8 activations and ternary
+weights. Other formats are available through [kernel experiments](#kernels).
+Check the interface with `shohin inspect MODEL --layers --input CLIP.wav`.
+[Accord](../verification/accord/README.md#export-requirements) also inspects
+the graph inside an export.
+
+### Evaluate local data
+
+```csv
+id,wav,label
+a,clips/low.wav,low
+b,clips/high.wav,high
+c,clips/silence.wav,unrelated
+```
+
+```sh
+shohin eval ~/models/a ~/models/b --dataset ~/data/clips.csv --output build/comparison.json
+```
+
+Give each clip a unique ID. Relative WAV paths start at the CSV's directory.
+A `sha256` column can pin the WAV bytes. The packages must use identical
+labels in the same order. Reports include dataset, clip and package hashes,
+runtime version and per-clip decisions. Choose a new output file for each run.
 
 ## Kernels
 
@@ -69,7 +110,7 @@ Pass a file or use `-` for stdin. Each JSON line needs a string or integer
 `id` and positive integer dimensions. The default format is `q2`. One worker
 returns a `shohin.matmul.v1` record per job in order. It stops at the first
 error, so check the exit status before ranking. [Measure from Python](performance.md#measure-a-new-shape)
-or [compare 20 architectures](architecture-search.md).
+or [compare 20 architectures](../research/speech/README.md).
 
 ## Interpreting results
 

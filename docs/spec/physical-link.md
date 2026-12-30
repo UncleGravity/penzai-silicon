@@ -4,7 +4,7 @@ The [Rev 3 command and numerical specification](fp32-block-matmul.md) defines fr
 
 ## Module front end
 
-One forward transfer carries a 32-bit word, one return transfer carries a byte. A transfer occurs on a rising link clock edge with both READY and VALID asserted for that direction. Hold the payload stable across stalls. The [front end](../../hardware/ip/accelerator/platform/link_frontend.sv) has a two-word ingress queue. Each pin feeds one input register. The second register holds a stalled word. Closing ingress accounts for the last registered READY grant.
+One forward transfer carries a 32-bit word. One return transfer carries a byte. A transfer occurs on a rising link clock edge with both READY and VALID asserted for that direction. Hold the payload stable across stalls. The [front end](../../hardware/ip/accelerator/platform/link_frontend.sv) has a two-word ingress queue. Each pin feeds one input register. The second register holds a stalled word. Closing ingress accounts for the last registered READY grant.
 
 The bridge can queue words before the chip accepts them. Verify the chip's CRC-protected `ACCEPT` before sending a `WRITE` or `RUN` payload. A successful `RUN` acknowledges launch. Check [completion](fp32-block-matmul.md#completion) with `WAIT` or `STATS` before using results. Reset invalidates partial frames and outstanding jobs.
 
@@ -19,13 +19,12 @@ staggered launches.
 
 ## Reset and startup
 
-Keep the socket disarmed until power, FPGA configuration and clock are
-qualified. On the [Shohin carrier](../../hardware/boards/shohin/host.md#connections),
+Keep the [bridge disarmed](../../hardware/boards/shohin/host.md#bench-checks) until power, FPGA configuration and clock are qualified. On the [Shohin carrier](../../hardware/boards/shohin/host.md#connections),
 keep R80 fitted. J21.11 drives a quiet low guard. Check its isolation from
 the active IRQ output at J1.26 before applying power. The host polls for
 completion.
 
-After the enable guard, the bridge supplies four reset clocks and four settle clocks before traffic. A controlled warm reset waits for a complete final pulse, then asserts reset one 100 MHz cycle later. Loss of enable clears the pins independently. Power-good and software alone cannot catch every short rail fault.
+After the enable guard, the bridge supplies four reset clocks and four settling clocks. Leave the first return beat idle at both rates. A controlled warm reset waits for a complete final pulse, then asserts reset one 100 MHz cycle later. Loss of enable clears the pins independently. Power-good and software alone cannot catch every short rail fault.
 
 The ASIC drives READY, VALID, IRQ and the dedicated return byte during powered reset. The reset mask forces the byte to zero, including during a controlled clock stop. The physical isolation buffers disconnect the host. This guarantee assumes powered, valid supplies. The ASIC does not provide fail-safe isolation during power collapse. Never tie outputs directly together.
 

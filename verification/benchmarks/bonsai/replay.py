@@ -1,26 +1,20 @@
 # SPDX-License-Identifier: Apache-2.0
 """Replay the seven Q2 projections from recorded Bonsai-2 block 3 inputs."""
 import csv
-import os
-from pathlib import Path
 
 import numpy as np
 
-from verification.accord import OUT, ROOT
+from verification.accord import OUT
 from verification.accord.host.capture import build_host, paired_calls, tensor_input
 from verification.accord.shohin.schedule import prepare_schedule, schedule
+from verification.benchmarks.bonsai import PROJECTIONS, inputs
 from verification.benchmarks.validate_fp32_models import index_gguf
 
-PROJECTIONS = ("attn_q", "attn_k", "attn_v", "attn_output", "ffn_gate", "ffn_up", "ffn_down")
 LENGTHS = (1, 8, 16)
 
 
 def main():
-    models = Path(os.environ.get("SHOHIN_MODELS", ROOT / "artifacts/models"))
-    model = models / "Bonsai-2-2B/Ternary-Bonsai-2-2B-Q2_0.gguf"
-    reference = ROOT / "artifacts/ml/runs/bonsai-block-20261118/reference"
-    if not model.is_file() or not reference.is_dir():
-        raise SystemExit(f"This optional run needs {model} and {reference}")
+    model, reference = inputs(f"m{m}/{name}/input.f32le" for name in PROJECTIONS for m in LENGTHS)
     prepare_schedule()
     capture = build_host() / "capture"
     offset, index = index_gguf(model)

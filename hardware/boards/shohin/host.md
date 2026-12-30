@@ -78,11 +78,15 @@ The bridge reserves the whole word before launching the four physical bytes at d
 
 Start with one row at 12.5 MHz. Wait for compute to finish before uploading the next weights. Keep that sequential schedule at 25 MHz. The 25 MHz clock has little pulse-width margin at the 85 °C buffer limits and fails the 125 °C stress screen. These limits describe component timing. Measure actual operating temperatures.
 
-From the repository root run `make pcb-host` to [trace the netlist](host.py) and `make pcb-link` to audit both [timing profiles](../../../verification/boards/signal/). Run `make host-check` for the bridges and `make verify-bridge` for the powered ASIC netlist. These checks run offline.
+From the repository root run `make pcb-host` to [trace the netlist](host.py) and `make pcb-link` to audit both [timing profiles](../../../verification/boards/signal/). Run [`make host-check`](../../targets/kr260-host/README.md#simulate-the-bridge) to simulate the bridges from source. The additional `make verify-bridge` needs the powered ASIC netlist and process kit. All these checks run offline.
 
 ## Bench checks
 
-**Start the KR260 first and shut it down last.** Connect and disconnect boards only with all power removed. Before shutting down the host, end transfers, stop the clock cleanly, cancel ARM, verify isolation, set SW1 to OFF and disconnect USB. A pending ARM can reconnect when power returns.
+**Start the KR260 first and shut it down last.** Mate or disconnect boards only with all power removed. Follow the [assembly checks](assembly.md#hand-assembly-and-first-power) before fitting the CoB.
+
+- **Start.** Keep SW1 OFF and the bridge disarmed while configuring the KR260. Connect [USB power](schematic.md#follow-the-power) and clear pending ARM requests before setting SW1 to RUN. Check the rails and power status before enabling the [12.5 MHz link](#link-timing).
+- **Stop.** Finish transfers, stop the clock cleanly and cancel ARM in the bridge. Verify isolation at the [buffer enables](#isolation), set SW1 to OFF and unplug USB before shutting down the KR260.
+- **After an interruption.** A pending ARM can reconnect when power returns. Keep SW1 OFF until you have cleared the software request and verified isolation. SW1 stops the chip rails only. USB still powers AUX.
 
 On KR260 A02, PL_3V3 powers the FPGA bank. U19 sees J20.11 through [U42](https://www.st.com/resource/en/datasheet/stmps2141.pdf) and local capacitance. Treat J6.11 as a presence signal. A 3.05 V plateau can leave return drive enabled. Short faults can outrun the monitors.
 

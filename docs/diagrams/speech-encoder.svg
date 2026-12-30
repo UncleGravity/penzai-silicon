@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="486" viewBox="0 0 1080 486" role="img" aria-labelledby="title desc">
+  <title id="title">Which parts of the speech model run on Shohin?</title>
+  <desc id="desc">Speech passes through eleven encoder blocks, an adapter and BERT. A classifier and a gate choose one of fourteen intents or no action. In every block, each of two feed-forward sections sends two matrix products to Shohin. The host handles attention, convolution and the operations between products.</desc>
+  <defs>
+    <style>
+      text{fill:#112f39;text-anchor:middle;font:600 26px "Helvetica Neue",Arial,sans-serif}
+      .stage{font:31px Georgia,"Times New Roman",serif}
+      .detail{font:24px "Helvetica Neue",Arial,sans-serif;fill:#315863}
+      .hot{fill:#943c0e}
+      @media(max-width:520px){
+        text{font-size:28px}
+        .stage{font-size:33px}
+        .detail{font-size:28px}
+      }
+      .line{stroke:#315863;stroke-width:2.3;fill:none}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5 0 10Z" fill="#315863"/>
+    </marker>
+    <pattern id="knurl" width="5" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 0h5" stroke="#113c43" stroke-width="1.5"/>
+    </pattern>
+    <g id="slice" stroke="#193c45" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M0 -41L32 -59H38V35L6 53H0Z" fill="#bad5d4"/>
+      <path d="M0 -41H6L38 -59V35L6 53H0Z" fill="#76aba8"/>
+      <path d="M6 -41L38 -59V35L6 53Z" fill="url(#knurl)"/>
+      <path d="M6 -41V53" fill="none"/>
+    </g>
+    <g id="focus" stroke="#723916" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M0 -41L32 -59H40V35L8 53H0Z" fill="#ffd696"/>
+      <path d="M0 -41H8V53H0Z" fill="#c65c22"/>
+      <path d="M8 -41L40 -59V35L8 53Z" fill="url(#knurl)"/>
+    </g>
+    <g id="expansion">
+      <path d="M-92 -12L0 -48 92 -12V12L0 48 -92 12Z" fill="#f6d5ad"/>
+      <g id="fan" stroke="#b85c26" fill="none" stroke-width="1.4">
+        <path d="M-92 -12L0 -48M-92 -9L0 -36M-92 -6L0 -24M-92 -3L0 -12M-92 0H0M-92 3L0 12M-92 6L0 24M-92 9L0 36M-92 12L0 48"/>
+        <path d="M-92 -12L0 -36M-92 -6L0 -12M-92 0L0 12M-92 6L0 36M-92 12L0 48M-92 12L0 36M-92 6L0 12M-92 0L0 -12M-92 -6L0 -36" opacity=".48"/>
+      </g>
+      <use href="#fan" transform="scale(-1 1)"/>
+      <path d="M-92 -13v26M92 -13v26M0 -49v98" stroke="#893809" stroke-width="9"/>
+      <path d="M-92 -12v24M92 -12v24M0 -48v96" stroke="#ffbc72" stroke-width="5" stroke-dasharray="4 2"/>
+    </g>
+    <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="9" height="9" fill="#a7c6c7"/>
+    </pattern>
+    <g id="patch">
+      <rect width="90" height="90" fill="url(#grid)"/>
+      <path d="M0 0h9v9H0zM10 10h9v9h-9zM20 20h9v9h-9zM30 30h9v9h-9zM40 40h9v9h-9zM50 50h9v9h-9zM60 60h9v9h-9zM70 70h9v9h-9zM80 80h9v9h-9z" fill="#174958"/>
+      <path d="M10 0h9v9h-9zM0 20h9v9H0zM40 30h9v9h-9zM10 50h9v9h-9zM20 40h9v9h-9zM40 60h9v9h-9zM50 60h9v9h-9zM60 20h9v9h-9zM70 10h9v9h-9zM30 80h9v9h-9zM70 80h9v9h-9z" fill="#458486"/>
+    </g>
+    <path id="seq" d="M0 0H153" stroke="#8db6b7" stroke-dasharray="14 3" stroke-width="20"/>
+  </defs>
+  <rect width="1080" height="486" fill="#e6eeee"/>
+  <text class="stage" x="109" y="50">Speech</text>
+  <text class="stage" x="368" y="50">11 encoder blocks</text>
+  <text class="stage" x="663" y="50">Adapter + BERT</text>
+  <text class="stage" x="945" y="50">Classifier + gate</text>
+
+  <path transform="translate(34 133)" d="M0 -1v2M3 -2v4M6 -1v2M9 -2v4M12 -3v6M15 -8v16M18 -15v30M21 -25v50M24 -39v78M27 -32v64M30 -52v104M33 -46v92M36 -27v54M39 -38v76M42 -21v42M45 -14v28M48 -11v22M51 -4v8M54 -6v12M57 -3v6M60 -1v2M63 -5v10M66 -8v16M69 -15v30M72 -25v50M75 -16v32M78 -35v70M81 -44v88M84 -25v50M87 -36v72M90 -32v64M93 -46v92M96 -21v42M99 -16v32M102 -6v12M105 -10v20M108 -4v8M111 -6v12M114 -1v2M117 -4v8M120 -11v22M123 -16v32M126 -9v18M129 -17v34M132 -12v24M135 -9v18M138 -4v8M141 -3v6M144 -1v2M147 -2v4M150 -1v2" stroke="#1f6068" stroke-width="2.2"/>
+  <g class="line" marker-end="url(#arrow)">
+    <path d="M199 133H250"/><path d="M486 133H552"/><path d="M763 133H821"/>
+  </g>
+  <!-- The highlighted plate is one of the eleven repeated blocks. -->
+  <g transform="translate(265 136)">
+    <use href="#slice" x="106"/><use href="#slice" x="120"/><use href="#slice" x="134"/><use href="#slice" x="148"/><use href="#slice" x="162"/>
+    <use href="#slice" x="54"/><use href="#slice" x="40"/><use href="#slice" x="26"/><use href="#slice" x="12"/><use href="#slice" x="-2"/>
+    <use href="#focus" x="80" y="21"/>
+  </g>
+  <g transform="translate(574 136)">
+    <use href="#slice"/><use href="#slice" x="29"/>
+    <path d="M75 -3H88" class="line" marker-end="url(#arrow)"/>
+    <use href="#slice" x="98"/><use href="#slice" x="118"/><use href="#slice" x="138"/>
+  </g>
+  <path d="M823 133L847 109 871 133 847 157Z" stroke="#21505a" fill="#bcd8d4" stroke-width="2"/>
+  <path d="M855 129L844 140 838 134" class="line"/>
+  <path d="M847 109V104H888M847 157V164H888" class="line"/>
+  <text x="898" y="112" style="text-anchor:start">14 intents</text>
+  <text x="898" y="172" class="detail" style="text-anchor:start">No action</text>
+
+  <path d="M349 210L19 244M385 192L403 201 1061 244" stroke="#8b6d50" stroke-width="1.6" stroke-dasharray="6 5" fill="none"/>
+  <path d="M19 244H1061V467H19Z" fill="#f6faf8" stroke="#90abad" stroke-width="1.5"/>
+  <path d="M19 244H282V467H19ZM798 244H1061V467H798Z" fill="#ffefda"/>
+  <path d="M19 244H282M798 244H1061" stroke="#a84413" stroke-width="4"/>
+  <text x="150" y="286" class="hot">Feed-forward</text>
+  <text x="416" y="286">Self-attention</text>
+  <text x="664" y="286">Convolution</text>
+  <text x="930" y="286" class="hot">Feed-forward</text>
+  <use href="#expansion" transform="translate(150 354)"/>
+  <use href="#expansion" transform="translate(930 354)"/>
+  <g transform="translate(354 319)">
+    <rect x="0" y="0" width="90" height="90" fill="url(#grid)" stroke="#5b848a"/>
+    <rect x="16" y="-10" width="90" height="90" fill="#e6eeee" stroke="#5b848a"/>
+    <use href="#patch" x="16" y="-10"/>
+    <rect x="32" y="-20" width="90" height="90" fill="#e6eeee" stroke="#5b848a"/>
+    <use href="#patch" x="32" y="-20"/>
+  </g>
+  <g transform="translate(588 325)">
+    <use href="#seq"/><use href="#seq" y="60"/>
+    <path d="M34 0h48M51 60h14" stroke="#174958" stroke-width="20" stroke-dasharray="14 3"/>
+    <path d="M34 11L51 49H65L82 11ZM34 11H82" stroke="#21505a" stroke-width="1.6" fill="#c5e3de"/>
+    <path d="M51 11L56 49M65 11L60 49" stroke="#478289" stroke-width="1.5"/>
+    <path d="M92 30H129" class="line" marker-end="url(#arrow)"/>
+  </g>
+  <g class="line" marker-end="url(#arrow)">
+    <path d="M260 354H327"/><path d="M500 354H563"/><path d="M754 354H820"/>
+  </g>
+  <text x="150" y="442" class="hot">2 products on chip</text>
+  <text x="416" y="442" class="detail">Host</text>
+  <text x="664" y="442" class="detail">Host</text>
+  <text x="930" y="442" class="hot">2 products on chip</text>
+</svg>

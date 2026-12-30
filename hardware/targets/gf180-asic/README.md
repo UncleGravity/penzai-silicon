@@ -1,10 +1,26 @@
-# Building Shohin
+# Building Shohin on GF180MCU
 
-Use the [physical Nix shell](../../../nix/README.md) from the repository root. Install the pinned process kit with `make clone-pdk` or set `PDK_ROOT` to its parent directory. The [source list](profile2-fp32/sources.json) pairs the shared accelerator with the P4 pad wrapper and gated [configuration](profile2-fp32/config.json).
+The [source list](profile2-fp32/sources.json) pairs the accelerator with the P4 pad wrapper and gated [configuration](profile2-fp32/config.json). From the repository root, run **`make check-design`** to compare these inputs, the carrier and the FPGA profiles with their recorded hashes. This needs only the public checkout and Python.
 
 ## Choose a layout
 
-`make check-design` works with the public checkout alone. Full reproduction requires the private [manufacturing bundle](../../../releases/gf180mcu/README.md). Set `RELEASE_ARCHIVE` to its directory if it lives elsewhere. Use a fresh output directory for each run.
+| Goal | Inputs | Result |
+| --- | --- | --- |
+| Explore a design | Checkout, [physical Nix shell](../../../nix/README.md) and pinned PDK | New layout through global routing |
+| Inspect the submitted design | Same tools plus the private [manufacturing bundle](../../../releases/gf180mcu/README.md) | Checked routed views, parasitics and pre-stamp GDS |
+| Rebuild the submitted route | Same tools, private parent checkpoint and OpenROAD 26Q4 | Recreated route and extracted timing |
+
+For all three, enter `nix develop` and run `make clone-pdk` once, or set `PDK_ROOT` to the directory containing `gf180mcuD/`. Use a fresh `PROFILE2_BUILD` for each run. Leave `PROFILE2_LAYOUT` unset to select that build’s `candidate/`. Set `RELEASE_ARCHIVE` if the bundle lives outside its [default directory](../../../releases/gf180mcu/README.md#manufacturing-input).
+
+### Explore a design
+
+```sh
+make build-profile2 PROFILE2_BUILD=build/asic/explore
+```
+
+LibreLane stops after global routing. A changed design needs its own detailed routing, placement repairs and signoff. The P4 repairs depend on exact cell names, positions and checkpoint hashes.
+
+### Inspect the submitted design
 
 ```sh
 export PROFILE2_BUILD=build/asic/replay
@@ -14,18 +30,23 @@ make signoff-profile2 check-half-rate
 make review-gates verify-array
 ```
 
-Restoration synthesizes the current sources, verifies the mapped netlist and restores the five routed views, extracted parasitics and pre-stamp GDS. It avoids stale absolute paths in archived tool configurations. The viewers open `$PROFILE2_BUILD/candidate`. Bridge tests use the [local KR260 sources](../kr260-host/README.md).
+Restoration synthesizes the source, checks the mapped netlist and restores five routed views, extracted parasitics and pre-stamp GDS. Use `make librelane-openroad` or `make librelane-klayout` to inspect the saved layout. The [bridge tests](../kr260-host/README.md#simulate-the-bridge) use local FPGA sources.
 
 ## Generate a new route
 
-The saved guide database requires **OpenROAD 26Q4** for routing and refill. LibreLane’s `lln-26.4.post5` reads the final layout and passes timing but rejects the parent guide for `net13`. The make target selects the exact cached Apple Silicon build when present. Otherwise set `P4_ROUTER_DIR` to a directory containing the 26Q4 `openroad` executable. Restoring a layout and running the normal verification suite need only the pinned shell.
+To repeat the P4 [route edits](profile2-fp32/revise.py) and [filler placement](profile2-fp32/refill.py), supply the released ODB, DEF and SDC in the archive’s `parent/` directory. The saved guide database needs **OpenROAD 26Q4**. Set `P4_ROUTER_DIR` to the directory containing that executable unless the Makefile finds the cached Apple Silicon build. The pinned LibreLane version can read the final layout and check timing but rejects the parent guide for `net13`.
 
-Run `make asic PROFILE2_BUILD=build/asic/rebuild` to repeat the [layout-specific edits](profile2-fp32/revise.py) and [filler placement](profile2-fp32/refill.py) from the checked parent ODB, DEF and SDC. These edits rely on fixed instance names, positions and a precise input hash. The flow checks all five routed outputs before running timing. Recheck equivalence and the full physical flow before accepting any regenerated layout.
+```sh
+export PROFILE2_BUILD=build/asic/rebuild
+make asic
+make backend-profile2
+make verify-gds
+```
 
-For a different design, `make build-profile2 PROFILE2_BUILD=build/asic/explore` runs LibreLane through global routing only. Plan new placement and route repairs for the new geometry.
+`make asic` checks all five routed outputs before running timing. Keep the same build selected for the [backend and independent extraction](../../../verification/physical/README.md). The compact restored layout already includes GDS but lacks the intermediate backend reports required by `make verify-gds`.
 
 ## Physical review
 
-1. For a newly routed design, run `make backend-profile2` to stream and fill it. Use `make verify-gds` with the completed backend reports for [independent extraction](../../../verification/physical/README.md). The compact restored route contains the final GDS and omits the intermediate backend run.
-2. Check [gate behavior](../../../verification/README.md), [supply margin](../../../verification/electrical/power/README.md) and host timing against the matching carrier. Die timing alone excludes board flight time.
-3. With the pinned precheck in `artifacts/precheck-1.8.3`, run `make precheck-reviewed` for the frozen layout. For a new layout run `make precheck-profile2` with a fresh `WS_OUT`. The latter requires zero findings. Both use the assigned ID and leave the upload file untouched.
+Recheck [equivalence and powered gates](../../../verification/README.md), [supply margin](../../../verification/electrical/power/README.md) and host timing with the matching carrier. Die timing excludes board flight time.
+
+Install the [pinned precheck](../../../nix/README.md#pins-and-integration) in `artifacts/precheck-1.8.3`. Use `make precheck-reviewed` only for the exact submitted layout and its recorded bond-pad finding. Use `make precheck-profile2` with a fresh `WS_OUT` for a new layout. This requires zero findings. Both commands use the assigned ID and leave the upload file untouched.

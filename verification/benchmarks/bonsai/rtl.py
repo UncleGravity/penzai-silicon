@@ -12,29 +12,25 @@ from __future__ import annotations
 from pathlib import Path
 import struct
 import subprocess
-import os
 
 ROOT = Path(__file__).resolve().parents[3]
-MODELS = Path(os.environ.get("SHOHIN_MODELS", ROOT / "artifacts/models"))
 
 from verification.reference import fp32_matmul as m
 from verification.sim.test_fp32_endpoint import WireScript, build_sim, verify_output
+from verification.benchmarks.bonsai import inputs
 from verification.benchmarks.validate_fp32_models import index_gguf, rel_l2
 
 
 def main() -> None:
-    gguf_path = MODELS / "Bonsai-2-2B/Ternary-Bonsai-2-2B-Q2_0.gguf"
-    ref_dir = ROOT / "artifacts/ml/runs/bonsai-block-20261118/reference/m1/attn_k"
-    if not gguf_path.is_file() or not ref_dir.is_dir():
-        raise SystemExit(f"Missing benchmark inputs. Check {gguf_path} and {ref_dir}")
+    gguf_path, reference = inputs(("m1/attn_k/activations.q8", "m1/attn_k/expected.f32le"))
+    ref_dir = reference / "m1/attn_k"
+    data_off, tensors = index_gguf(gguf_path)
+    (k_total, n_total), kind, rel_off = tensors["blk.3.attn_k.weight"]
+    if kind != 42 or k_total != 2048 or n_total < 64:
+        raise SystemExit("Expected the Bonsai-2 Q2_0 key projection with input width 2048")
 
     build_dir = ROOT / "build/verification/benchmarks/bonsai"
     exe = build_sim(build_dir, phase_gates=True)
-
-    data_off, tensors = index_gguf(gguf_path)
-    dims, _, rel_off = tensors["blk.3.attn_k.weight"]
-    k_total, n_total = dims[0], dims[1]
-    assert k_total == 2048
 
     N = 64
     act_bytes = (ref_dir / "activations.q8").read_bytes()

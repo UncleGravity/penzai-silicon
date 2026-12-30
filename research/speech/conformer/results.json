@@ -1,0 +1,123 @@
+{
+  "split": "test",
+  "created_utc": "2026-12-22T21:20:10.730799+00:00",
+  "onnxruntime": "1.23.2",
+  "threads": 1,
+  "check_threads": 4,
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "endpoint_hz": 25000000,
+  "packages": {
+    "teacher": "5a89a36e223d71ce5c8ad9e54768a17039759d78d2e0d2b90008af04b8f591e7",
+    "original-native": "490b9c947781e792465be1e0155999856e5e8728afeafb0eedd0eb1357a263b7",
+    "original-fp32": "8d48266ecedefe0c7100e5b97dba1f3dc5c43c042cb70152bc916bcda5232e4d",
+    "fast-fp32": "f6d3f2e5c0fdc11c394a8189cc18abb094addd44038f94d31c68c5052b1e27bf",
+    "fast-native": "5a659feba3581583d7a52c32dcf751d0afceab1be37180e33cbae2f8f9475820"
+  },
+  "summary": {
+    "teacher": {
+      "known": 336,
+      "correct": 226,
+      "wrong": 83,
+      "rejected": 27,
+      "unrelated": 96,
+      "false_triggers": 69,
+      "policy": {
+        "kind": "no-gate",
+        "confidence_threshold": 0.3
+      },
+      "native_projections": 0,
+      "disagreements": {
+        "saved": 0,
+        "kr260": 0,
+        "thread_check": 0
+      }
+    },
+    "original-native": {
+      "known": 336,
+      "correct": 298,
+      "wrong": 12,
+      "rejected": 26,
+      "unrelated": 96,
+      "false_triggers": 15,
+      "policy": {
+        "kind": "gate",
+        "confidence_threshold": 0.3,
+        "gate_threshold": 0.2
+      },
+      "native_projections": 44,
+      "disagreements": {
+        "saved": 7,
+        "kr260": 9,
+        "thread_check": 3
+      },
+      "rtl_pairs": 30,
+      "median_ms": 1401.38504,
+      "p95_ms": 1668.1412,
+      "median_wire_bytes": 15157648.0
+    },
+    "original-fp32": {
+      "known": 336,
+      "correct": 286,
+      "wrong": 22,
+      "rejected": 28,
+      "unrelated": 96,
+      "false_triggers": 7,
+      "policy": {
+        "kind": "gate",
+        "confidence_threshold": 0.3,
+        "gate_threshold": 0.6
+      },
+      "native_projections": 0,
+      "disagreements": {
+        "saved": 0,
+        "kr260": 0,
+        "thread_check": 0
+      }
+    },
+    "fast-fp32": {
+      "known": 336,
+      "correct": 283,
+      "wrong": 32,
+      "rejected": 21,
+      "unrelated": 96,
+      "false_triggers": 7,
+      "policy": {
+        "kind": "gate",
+        "confidence_threshold": 0.3,
+        "gate_threshold": 0.6
+      },
+      "native_projections": 0,
+      "disagreements": {
+        "saved": 0,
+        "kr260": 0,
+        "thread_check": 0
+      }
+    },
+    "fast-native": {
+      "known": 336,
+      "correct": 252,
+      "wrong": 25,
+      "rejected": 59,
+      "unrelated": 96,
+      "false_triggers": 25,
+      "policy": {
+        "kind": "gate",
+        "confidence_threshold": 0.3,
+        "gate_threshold": 0.2
+      },
+      "native_projections": 44,
+      "disagreements": {
+        "saved": 9,
+        "kr260": 13,
+        "thread_check": 7
+      },
+      "rtl_pairs": 19,
+      "median_ms": 718.02984,
+      "p95_ms": 846.68848,
+      "median_wire_bytes": 8278644.0
+    }
+  },
+  "cohort_sha256": "4c841588d2aced2f94c9e9f75e7d3d5050f8afcd13d6b680da7820fc3a057ece",
+  "recordings": 432,
+  "flagged_for_review": 48
+}

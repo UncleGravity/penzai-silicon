@@ -1,9 +1,13 @@
 # Contributing to Shohin
 
-Try [one tile](docs/architecture.md), then choose the smallest [test](verification/README.md) that exercises your change. The [workspace guide](docs/workspace.md) explains the development shells and optional inputs.
+Start with [one tile](docs/architecture.md) or [a model experiment](research/README.md).
+Pick the smallest [test](verification/README.md) that exercises your change.
+Use the [Accord shell](docs/workspace.md#build-the-runtime) for model and runtime work.
 
 | Changing | Include in the change |
 | --- | --- |
+| Research | Keep model-specific code under `research/`. State the model, data split, decision rule, dimensions, measurement scope and exclusions. Check examples with `sh verification/quickstart.sh`. |
+| Runtime | Run `make test-runtime`. For changes to scheduling or packing also run `make accord-quick`. |
 | Arithmetic or commands | Update the [contract](docs/spec/fp32-block-matmul.md), reference model and RTL together. Include an example and check stalls, faults and reset. Check the matching runtime code with `make test-runtime accord-quick`. |
 | Hardware integration | Keep process-specific cells in the target wrapper. Verify both the shared logic and the affected target. |
 | Layout | Use a fresh run directory. Record inputs, commands, worst margins and exclusions in a new [review](releases/gf180mcu/README.md). Preserve earlier evidence. |

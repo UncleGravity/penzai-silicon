@@ -14,7 +14,7 @@ Dimensions are in mm from the upper left, X right and Y down. Add (50, 50) for K
 | M3 holes | (5, 5), (95, 18), (5, 95), (95, 95) | 3.2 bore. Use centered hardware up to 7 mm outside diameter. |
 | J3–J6 Pmods | Centers at X 20, 42.86, 65.72, 88.58 on the top edge | Both rows match the Würth 61301221021 pattern. Check pin 1 and simultaneous seating on the physical kit before ordering. |
 | J7 ribbon | Center (60, 20), pin 1 (35.87, 21.27) | Reserve a 60 × 12 area for the 40-pin IDC assembly. |
-| J1 | (58, 57), 180° | Pin 1 faces lower right. Fit only the five-core, three-I/O CoB with power disconnected. |
+| J1 | (58, 57), 180° | Pin 1 faces lower right. With power disconnected, fit only the CoB with five VDD and three DVDD contacts. |
 | USB-C and RUN | Left edge, J2 (3.10, 64) and SW1 (2.30, 83) | The 20 × 12 plug envelope extends 2.77 below the PCB. Leave the left edge clear for the plug and switch travel. |
 
 The [mating study](../shared/references/mechanical/pmod-mating-evidence.json) predicts 4.92–5.32 mm insertion at a 0.5 mm board gap using post tolerance alone. The [20 mm SFP accessory corridor](../shared/references/mechanical/assembly-access.json) leaves only 0.36 mm beside the board. Check the actual accessories, header orientation, support height and ribbon folds before locking down the interface.

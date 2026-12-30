@@ -6,4 +6,4 @@ The [P4 carrier](shohin/README.md) connects the KR260 to a single wafer.space ch
 
 [Power and startup](shohin/schematic.md) · [Header map and reset](shohin/host.md) · [Placement](shohin/placement.md) · [Assembly](shohin/assembly.md) · [Verification](../../verification/boards/README.md)
 
-The single-supply board and ECP5 daughterboard are [historical fixtures](../../verification/boards/legacy/README.md). They are incompatible with P4.
+The [single-supply board](../../verification/boards/legacy/README.md) and [ECP5 daughterboard](../targets/ecp5-accelerator/README.md) are test fixtures. They are incompatible with P4.

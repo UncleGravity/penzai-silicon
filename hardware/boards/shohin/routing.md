@@ -1,4 +1,4 @@
-# Shohin power routing
+# Shohin carrier routing
 
 The outer signal layers reference ground on L2 and L5. L3 supplies VIO. L4 supplies VCORE, including J1.19 and J1.54 with local 470 nF capacitors C42 and C45. Check the [bond map and rail targets](README.md) before fitting a module.
 

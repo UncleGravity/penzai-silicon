@@ -6,4 +6,4 @@ The [saved geometry](cob-geometry.json) maps all 70 socket contacts to their bon
 
 Compared with revision `aaadc60ce24d95209dc50a1f335d8121dc738437`, one trace, `/bidir_30`, shortened by 0.232 mm. Return routes and contact assignments stayed the same.
 
-In a KiCad Python environment, run `extract_cob_geometry.py --help` for the old and new PCB path arguments. The [extractor](../../../tools/extract_cob_geometry.py) measures board trace centerlines and connectivity. Via vertical travel, bond wires and the mated connector require separate models.
+From the repository root, run `python3 hardware/boards/tools/extract_cob_geometry.py --help` for the two PCB paths and revision arguments. Use KiCad’s Python environment for extraction. The [extractor](../../../tools/extract_cob_geometry.py) measures board trace centerlines and connectivity. Via vertical travel, bond wires and the mated connector require separate models.

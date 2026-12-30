@@ -1,12 +1,12 @@
-# Coupled package and pad check
+# Single-supply package and pad check
 
-These tests use the single-supply motherboard as a control for pad transitions, simultaneous switching and reset. For separate supplies follow the [split-rail procedure](../power/README.md). Run from the checkout root in the [physical Nix shell](../../../nix/README.md).
+These controls use the [single-supply fixture](../../boards/legacy/README.md). Its U7/U8 drivers, terminations and 47 nF bypass assumption differ from P4. For P4, follow the [split-rail procedure](../power/README.md) and [carrier checks](../../boards/README.md). Run from the checkout root in the [physical Nix shell](../../../nix/README.md).
 
 ## Inputs
 
 Restore the [single-supply control](../../boards/legacy/README.md) once with `make pcb-fixtures`.
 
-The external model bundle consists of `models/` and `geometry.json`. Keep it with the verification artifacts. [sources.json](sources.json) pins every input, including the TI models, output circuits, extracted receivers, supply mesh, bond geometry, transistor inventory, two reviewed channel helpers and relevant PDK files. Changes to the carrier, motherboard or I/O library require a new extraction and review.
+The private model bundle consists of `models/` and `geometry.json`. Keep it with the verification artifacts. [sources.json](sources.json) pins every input, including the TI models, output circuits, extracted receivers, supply mesh, bond geometry, transistor inventory, two reviewed channel helpers and relevant PDK files. Changes to the carrier, motherboard or I/O library require a new extraction and review.
 
 Use the verified fixture bundle under `POWER_INPUTS` alongside the [CoB board input](../../../docs/research-inputs.md#populated-pcb-fit) and pinned PDK. The archive checksum below pins the tied-supply geometry. Re-extract that geometry for any PCB change.
 
@@ -21,7 +21,7 @@ tar -xzf "$archive" -C "$work"
 python3 verification/electrical/package/bundle.py "$work/models"
 ```
 
-To reconstruct the bundle from individual source files instead, pass the original verification archive to `bundle.py "$work/models" --archive "$archive"`. Generate `"$work/geometry.json"` with [extract_inputs.py](../signal_integrity/extract_inputs.py) under KiCad Python with pcbnew and wx.
+To reconstruct the bundle from individual source files instead, pass a directory containing the original source files to `bundle.py "$work/models" --archive SOURCE_DIR`. Generate `"$work/geometry.json"` with [extract_inputs.py](../signal_integrity/extract_inputs.py) under KiCad Python with pcbnew and wx.
 
 ## Check output transitions
 
