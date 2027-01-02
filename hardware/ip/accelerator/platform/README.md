@@ -23,7 +23,5 @@ The [GF180 chip](../../../targets/gf180-asic/rtl/chip_top.sv) uses sixteen
 SRAM blocks. Clock gates let idle circuits hold their state. For example,
 single-row work leaves the second row of integer lanes idle. The floating-point
 accumulators are clocked in groups of four words.
-The [ECP5 prototype](../../../targets/ecp5-accelerator/rtl/ecp5_stream_top.sv)
-uses inferred FPGA memory and one shared clock.
-The [KR260 host bridge](../../../targets/kr260-host/rtl/stream_link_host.sv)
-drives the other end of the link.
+The [KR260 bridge](../../../targets/kr260-host/README.md) drives the other end of the link.
+The separate [ECP5 fixture](../../../targets/ecp5-accelerator/README.md) uses inferred FPGA memory and one shared clock. Its power pinout is incompatible with the Shohin carrier.

@@ -8,7 +8,7 @@ Start with the question a reader should be able to answer from the picture. Put 
 | Which way does data travel? | Put the host on the left. Label direction and units next to each path. | [System](diagrams/architecture.svg) |
 | Where is it on the chip? | Use the actual layout. End leaders on the relevant region. | [SRAM banks](diagrams/memory.webp) |
 | What works in parallel? | Separate the layers in a cutaway. Keep corresponding columns aligned. | [Paired rows](diagrams/paired-rows.svg) |
-| How do the numbers compare? | Use flat marks, a common scale and direct labels. State the workload and measurement method. | [Projection times](architecture-search.md) |
+| How do the numbers compare? | Use flat marks, a common scale and direct labels. State the workload and measurement method. | [Projection times](../research/speech/README.md) |
 
 ## Lettering and color
 
@@ -23,4 +23,4 @@ Use a self-contained SVG with a viewBox, title and description for line art. Use
 
 For the [worked tile](architecture.md), use `python3 -m examples.matmul` to check the numbers. The [guide data](viz/data.js) gives the SRAM positions in micrometers from the bottom left. Use `y = die height − macro y − macro height` for a top-left image origin.
 
-To reproduce the [die view](diagrams/shohin.webp), install the Python package `klayout` and the `cwebp` command, then run `python3 docs/viz/render_die.py /path/to/chip_top.gds.gz`. The renderer checks the [release hash](../releases/gf180mcu/manifest.json) before drawing selected layers.
+Reproducing the [die view](diagrams/shohin.webp) requires the [private layout archive](../releases/gf180mcu/README.md#manufacturing-input). Install the Python package `klayout` and the `cwebp` command, then run `python3 docs/viz/render_die.py /path/to/chip_top.gds.gz`. The renderer checks the [release hash](../releases/gf180mcu/manifest.json) before drawing selected layers.

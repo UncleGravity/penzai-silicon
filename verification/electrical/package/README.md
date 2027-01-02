@@ -1,14 +1,17 @@
-# Coupled package and pad check
+# Single-supply package and pad check
 
-These tests use the single-supply motherboard as a control for pad transitions, simultaneous switching and reset. For separate supplies follow the [split-rail procedure](../power/README.md). Run from the checkout root in the [physical Nix shell](../../../nix/README.md).
+This simulation uses the [single-supply fixture](../../boards/legacy/README.md),
+its U7/U8 drivers and terminations, and 47 nF per bypass capacitor. Shohin uses
+separate core and I/O supplies and assumes 1 µF per capacitor. For Shohin,
+use the [supply analysis](../power/README.md) and [carrier checks](../../boards/README.md).
 
 ## Inputs
 
-Restore the [single-supply control](../../boards/legacy/README.md) once with `make pcb-fixtures`.
+Run from the repository root in the [physical Nix shell](../../../nix/README.md). Use `make pcb-fixtures` once to restore the [fixture designs](../../boards/legacy/README.md).
 
-The external model bundle consists of `models/` and `geometry.json`. Keep it with the verification artifacts. [sources.json](sources.json) pins every input, including the TI models, output circuits, extracted receivers, supply mesh, bond geometry, transistor inventory, two reviewed channel helpers and relevant PDK files. Changes to the carrier, motherboard or I/O library require a new extraction and review.
+The private model bundle consists of `models/` and `geometry.json`. [sources.json](sources.json) pins every input, including the TI models, output circuits, extracted receivers, supply mesh, bond geometry, transistor inventory, two reviewed channel helpers and relevant PDK files. Changes to the module, fixture or I/O library require a new extraction and review.
 
-Use the verified fixture bundle under `POWER_INPUTS` alongside the [CoB board input](../../../docs/research-inputs.md#populated-pcb-fit) and pinned PDK. The archive checksum below pins the tied-supply geometry. Re-extract that geometry for any PCB change.
+Use the verified fixture bundle under `POWER_INPUTS` alongside the [CoB board input](../../../docs/research-inputs.md#populated-pcb-fit) and pinned PDK. The checksum below pins the fixture geometry.
 
 ```sh
 set -e
@@ -21,7 +24,7 @@ tar -xzf "$archive" -C "$work"
 python3 verification/electrical/package/bundle.py "$work/models"
 ```
 
-To reconstruct the bundle from individual source files instead, pass the original verification archive to `bundle.py "$work/models" --archive "$archive"`. Generate `"$work/geometry.json"` with [extract_inputs.py](../signal_integrity/extract_inputs.py) under KiCad Python with pcbnew and wx.
+To reconstruct the bundle from individual source files instead, pass a directory containing the original source files to `bundle.py "$work/models" --archive SOURCE_DIR`. Generate `"$work/geometry.json"` with [extract_inputs.py](../signal_integrity/extract_inputs.py) under KiCad Python with pcbnew and wx.
 
 ## Check output transitions
 
@@ -33,7 +36,7 @@ python3 verification/electrical/pads/transitions.py build/verification/output-sl
 
 The test compares both SL ties at 80, 500 and 1,000 ps input transitions. It pairs FF, TT and SS with 8.055, 12.2 and 17.1 pF external load. The output model is the LVS-matched 24t pad with ideal equal core and I/O rails. The Liberty load axis includes intrinsic PAD capacitance. Each run records 50% delay, 10–90% transition and minimum unloaded Liberty rise. The 5 ns PAD limit in PDK `18519922` applies independently of transaction frequency. Repeat in a fresh folder with `--step 5` for numerical sensitivity.
 
-## Run a routed candidate
+## Simulate a routed layout
 
 Choose the routed directory under a build with matching `models`. The example uses the lower socket source for active reads, the upper source for reset and nominal 3.3 V U7/U8 drivers. Choose a new output directory for each comparison. A 25 MHz replay takes several minutes on a laptop.
 
@@ -58,7 +61,7 @@ run release --volts 3.442 --stress --step 12
 python3 "$pkg/compare.py" "$out/quiet" "$out/routed"
 ```
 
-Use a new output directory and fresh overlay for each comparison. To test the upper socket voltage use `--volts 3.442` on both read commands. Discard incomplete traces even when the simulator exits successfully. Use `--d31-high` on both commands to test the other held header polarity. The stock control for the high header used `--step 12 --window 25`. For a held-low reset assertion, remove `--d31-high` from `run warm` and choose fresh output names. The two readback workloads in [readback.py](../power/readback.py) leave D31 low for a 1,032-byte read and high for a 1,024-byte read. Both hold IRQ high while compute is active.
+Regenerate the overlay whenever the route changes. To test the upper socket voltage use `--volts 3.442` on both read commands. Discard incomplete traces even when the simulator exits successfully. Use `--d31-high` on both commands to test the other held header polarity. For the high-header reference case, use `--step 12 --window 25`. For a held-low reset assertion, remove `--d31-high` from `run warm` and choose fresh output names. The two readback workloads in [readback.py](../power/readback.py) leave D31 low for a 1,032-byte read and high for a 1,024-byte read. Both hold IRQ high while compute is active.
 
 The overlay checks all 72 fixed pad sites, electrical ties and selected fanouts. OpenROAD reads the ODB and minimum SPEF for fast silicon at −40 °C. It measures CLK, RESET and D31 loads and each byte output's rising and falling input slew and earliest arrival. A separate local copy of the SDC exposes the reset-to-data and reset-to-VALID paths for this analysis. The routed SDC remains unchanged. Input ramps and path delays use FF Liberty at 3.60 V logic and 3.63 V I/O, while the transistor model sees the selected socket supply and dynamic rails. The replay does not recompute the internal logic delay during a voltage transient. The warm reset test requires constant output enables. Shohin drives the return byte to zero during powered reset.
 
@@ -68,13 +71,13 @@ The overlay checks all 72 fixed pad sites, electrical ties and selected fanouts.
 
 ## How to read a result
 
-Inspect `summary.json` alongside `params.json`. `logic` covers the expected number and direction of crossings at the receiver pins and die, plus the three extracted input paths. Read voltage excursions, branch currents, absolute exposure time and device terminal stresses separately. The ±300 mV pad screen, 3.0–3.63 V rail screen and 5 ns Liberty output transition check answer different questions. A clean logic result gives no transient reliability waiver.
+Inspect `summary.json` alongside `params.json`. `logic` covers the expected number and direction of crossings at the receiver pins and die, plus the three extracted input paths. Read voltage excursions, branch currents, absolute exposure time and device terminal stresses separately. The ±300 mV pad screen, 3.0–3.63 V rail screen and 5 ns Liberty output transition check answer different questions. A correct logic level alone cannot establish transient reliability.
 
 The extracted return paths include the pin-specific TI receiver package and the fast 3.6 V IBIS input model. The deck models the U8 Y7 and Y6 pins through R68/R67 and routed copper. D31 uses U7 B8's quiet IBIS slope (11.12 Ω low, 12.495 Ω high at 3.3 V), its package, R61, RN16.4 and J1.38. It solves 30 mutually coupled bond wires, including the eight output bits, READY, VALID and IRQ, against the CoB and motherboard supply network. The center profile assumes 25 µm copper bonds, 0.25 mm die elevation, 0.45 mm loop apex, 90 mΩ and 0.6 nH contacts, and 47 nF effective bypass per CoB site. The core surrogate is 70 mA and 2.244 nF. This sweep omits simultaneous activity on other input nets, package tolerances and upstream FPGA jitter.
 
 Use `--bond low` for a lower-inductance sensitivity at the same pad and finger coordinates. It uses 32 µm copper, 0.15 mm die elevation and a 0.25 mm loop apex. The `high` profile uses 20 µm, 0.40 and 0.70 mm. All 30 series resistances and self terms and 435 mutual terms change together. These bounds are geometric assumptions. Only the center profile feeds the powered readback check.
 
-The default 25 ps KU/KD bin averages preserve integrated driver coefficients. Repeat with `--window 0` to retain the converter's time points and with a finer `--step` to check numerical sensitivity. The low-clamp current includes displacement through two explicit diodes and excludes other junctions. The raw reader rejects truncated, aborted or nonfinite runs. Never count a partial waveform. `params.json` records the simulator binary hash. The summary recognizes the reviewed stock build and a separate sidewall-charge diagnostic build. A reported diagnostic run is sensitivity evidence only. A new stock binary on a different platform will appear as unrecognized until its provenance is checked.
+The default 25 ps KU/KD bin averages preserve integrated driver coefficients. Repeat with `--window 0` to retain the converter's time points and with a finer `--step` to check numerical sensitivity. The low-clamp current includes displacement through two explicit diodes and excludes other junctions. The raw reader rejects truncated, aborted or nonfinite runs. Never count a partial waveform. `params.json` records the simulator binary hash. The summary recognizes the pinned stock ngspice build and a separate sidewall-charge diagnostic build. A reported diagnostic run is sensitivity evidence only. A new stock binary on a different platform will appear as unrecognized until its provenance is checked.
 
 `--series` changes the simulated byte termination only. `--slow-byte` sets SL high on the eight byte outputs for a separate slew experiment. Omit `--stress` for this case, as the FET mapping assumes the released SL ties.
 

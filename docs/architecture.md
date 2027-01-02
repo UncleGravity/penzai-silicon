@@ -4,7 +4,7 @@ A model can be much larger than Shohin’s **16 KiB of SRAM**. The KR260 keeps t
 
 ## Follow one output
 
-Run `python3 -m examples.matmul` from the repository root, or open the [interactive guide](viz/index.html) locally. The [example](../examples/matmul.py) multiplies **one row of 64 signed bytes by 16 columns of ternary weights**. The [command format](spec/fp32-block-matmul.md) calls this shape `M=1, N=16, K=64`.
+With Python 3.10 or later, run `python3 -m examples.matmul` from the repository root, or open the [interactive guide](viz/index.html) locally. The [example](../examples/matmul.py) multiplies **one row of 64 signed bytes by 16 columns of ternary weights**. The [command format](spec/fp32-block-matmul.md) calls this shape `M=1, N=16, K=64`.
 
 The sixth number in the output is **2.0**. Follow it from the memory banks to lane 5, counting from zero.
 
@@ -25,7 +25,7 @@ The host writes **356 bytes** of data in four `WRITE` commands. Each command als
 | 2 | `0x2A00` | One input scale per 32 inputs | 4 B |
 | 3 | `0x3000` | 16 floating-point results written by Shohin | 64 B |
 
-The host then sends a 32-byte `RUN` descriptor selecting bank 0 and starting fresh sums. The engine owns banks 0, 2 and 3 until it finishes. The host can fill bank 1 concurrently, subject to one bank grant per clock. The [carrier bring-up procedure](../hardware/boards/shohin/host.md#link-timing) keeps uploads and compute separate for power margin.
+The host then sends a 32-byte `RUN` descriptor selecting bank 0 and starting fresh sums. The engine owns banks 0, 2 and 3 until it finishes. The hardware allows concurrent writes to bank 1, with one bank grant per clock. On the [Shohin carrier](../hardware/boards/shohin/host.md#link-timing), wait for the tile to finish before uploading the next weights to preserve power margin.
 
 ### 2. Unpack one word
 
@@ -70,7 +70,7 @@ For 64 inputs and 16 ternary output columns, each pass reads 64 weight words fro
 | 2 | Rows 0 and 1 together | — | 64 | 32 |
 | 3 | Rows 0 and 1 together | Row 2 alone | 128 | 48 |
 
-The engine handles wider layers in panels of 16 columns. A short panel or a job with a fused activation uses one row at a time. Pairing halves weight reads for a full pair. Both rows still share a scaler, so the speedup depends on the [shape of the layer](architecture-search.md).
+The engine handles wider layers in panels of 16 columns. A short panel or a job with a fused activation uses one row at a time. Pairing halves weight reads for a full pair. Both rows still share a scaler, so the speedup depends on the [shape of the layer](../research/speech/README.md).
 
 The lanes also support binary weights, sparse ternary weights with exactly one zero per four values (Sherry 3:4), and 4-bit or 8-bit integers. Wider integers take additional shift-and-add steps.
 

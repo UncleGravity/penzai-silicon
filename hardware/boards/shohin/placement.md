@@ -2,7 +2,7 @@
 
 Open [Shohin](shohin.kicad_pro) in KiCad 10. The [board](shohin.kicad_pcb) carries 281 components on top, 14 bare test pads and four mounting holes. Keep J3–J7 fixed relative to the outline. Toggle User.1 for connector guides and User.2 for the installed CoB outline.
 
-The [host interface](host.md) and [power network](routing.md) are routed. Use `make pcb-placement` to check schematic wiring, BOM, design rules, connectivity and parity. Use `make pcb-power` for the power review and `make pcb-dfm` for the manufacturing plots.
+Run `make pcb-placement` to check the [host wiring](host.md), BOM, design rules, connectivity and schematic parity. Use `make pcb-power` for the [power review](routing.md) and `make pcb-dfm` for the manufacturing plots.
 
 ## Mechanical references
 
@@ -14,10 +14,10 @@ Dimensions are in mm from the upper left, X right and Y down. Add (50, 50) for K
 | M3 holes | (5, 5), (95, 18), (5, 95), (95, 95) | 3.2 bore. Use centered hardware up to 7 mm outside diameter. |
 | J3–J6 Pmods | Centers at X 20, 42.86, 65.72, 88.58 on the top edge | Both rows match the Würth 61301221021 pattern. Check pin 1 and simultaneous seating on the physical kit before ordering. |
 | J7 ribbon | Center (60, 20), pin 1 (35.87, 21.27) | Reserve a 60 × 12 area for the 40-pin IDC assembly. |
-| J1 | (58, 57), 180° | Pin 1 faces lower right. Fit only the five-core, three-I/O CoB with power disconnected. |
+| J1 | (58, 57), 180° | Pin 1 faces lower right. With power disconnected, fit only the CoB with five VDD and three DVDD contacts. |
 | USB-C and RUN | Left edge, J2 (3.10, 64) and SW1 (2.30, 83) | The 20 × 12 plug envelope extends 2.77 below the PCB. Leave the left edge clear for the plug and switch travel. |
 
-The [mating study](../shared/references/mechanical/pmod-mating-evidence.json) predicts 4.92–5.32 mm insertion at a 0.5 mm board gap using post tolerance alone. The [20 mm SFP accessory corridor](../shared/references/mechanical/assembly-access.json) leaves only 0.36 mm beside the board. Check the actual accessories, header orientation, support height and ribbon folds before locking down the interface.
+The [mating study](../shared/references/mechanical/pmod-mating-evidence.json) predicts 4.92–5.32 mm insertion at a 0.5 mm board gap using post tolerance alone. The [20 mm SFP accessory corridor](../shared/references/mechanical/assembly-access.json) leaves only 0.36 mm beside the board. Check the actual accessories, header orientation, support height and ribbon folds before assembly.
 
 ## Power geometry
 

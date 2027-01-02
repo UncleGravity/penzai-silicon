@@ -6,20 +6,16 @@ group of 32 terms as one block. It computes exact integer dots, applies FP16
 scales and accumulates the results in FP32 in Bank 3. An optional activation
 and requantization step prepares inputs for the next layer.
 
-The wire protocol version (V3) describes the frames. The accelerator profile
-(Profile 2) describes the matrix job inside a frame. Profile revision 3
-adds `K` up to 256, activation and requantization. Rev 2 descriptors leave
-control bits 15–17 clear and remain valid. Check the profile and revision in
-`INFO` before sending a job. See the [physical link](physical-link.md) for pin
-timing and reset.
+Shohin accepts only **wire version 3**. Before sending a job, issue `INFO`
+and check the matrix job format in word 4 (profile `2`) and its revision in
+word 7 (`3`). Each dot product can have up to 256 terms. Clear control bits
+15–17 to skip activation and requantization. See [pin timing and reset](physical-link.md)
+for the electrical interface.
 
-Use [`verification/reference/fp32_matmul.py`](../../verification/reference/fp32_matmul.py) for the V3 header
-(`proto_request`), job (`FP32Descriptor`), packing and numerical result
-(`execute_tile`). Some frozen RTL and Python headers still say Rev 2. The
-controller's `INFO` word 7 and the model's `PROFILE2_REV` both report Rev 3.
-[`memory_transfer.py`](../../verification/reference/memory_transfer.py) supplies shared CRC
-and byte utilities. Its legacy `request()` defaults to V1 and lacks
-`STATS` and `WAIT`. The accelerator accepts V3 only.
+Use the [Python reference](../../verification/reference/fp32_matmul.py)
+to build a header with `proto_request`, describe the job with `FP32Descriptor`
+and calculate the result with `execute_tile`. Use [the shared helpers](../../verification/reference/memory_transfer.py)
+for CRC and byte conversion only. Their `request()` defaults to wire version 1.
 
 ## 1. Wire protocol and discovery
 
@@ -65,7 +61,7 @@ or malformed frame, reset both ends and discard the affected job. A failed
 
 ### `INFO` payload (8 × 32-bit words + CRC-32C)
 
-| Word | Field | Profile-2 Rev 3 Value |
+| Word | Field | Shohin value |
 |---:|---|---|
 | 0 | Scratchpad capacity (bytes) | `16384` |
 | 1 | Maximum `READ`/`WRITE` payload (bytes) | `4096` |
@@ -156,7 +152,7 @@ at most four SRAM macros together.
 
 1. Write packed weights to Bank 0 and `X`, `Sw` and `Sx` to Bank 2. Pad each transfer to a multiple of four bytes, with no padding between rows.
 2. Launch `RUN` with `FIRST=1` and `WBANK=0`. For a partial sum, set `ACT_MODE=NONE` and `REQUANT_TO_BANK2=0`.
-3. By default, wait for [completion](#completion) with `WAIT` before sending the next weights to Bank 1. Concurrent uploads to the idle bank are optional. Bank 2 stays busy throughout compute.
+3. On the [Shohin carrier](../project-status.md#first-power-up), wait for [completion](#completion) with `WAIT` before uploading weights to Bank 1 to preserve supply margin. You can test concurrent uploads to the idle bank in simulation. Bank 2 stays busy throughout compute.
 4. Read the result from Bank 3 or continue as below.
 
 **More terms for the same outputs.** Keep `M`, `N` and the output order fixed.
@@ -177,7 +173,7 @@ any Bank 3 output the host still needs before starting the new layer.
 Output columns `0..N-1` are grouped into `P = ceil(N/16)` panels of 16 lanes (`1 ≤ P ≤ 4`).
 Within panel `p`, lane `l ∈ {0..15}` maps to column `n = 16*p + l`.
 
-| `WFORMAT` | Name | Encoding | Words per K32 panel | Max bank use | MAC slices per term | MACs/clock |
+| `WFORMAT` | Name | Encoding | Words per K32 panel | Max bank use | MAC slices per term | MACs/clock per row |
 |---:|---|---|---:|---:|---:|---:|
 | `0` | `Q1_0` | 1-bit binary (`0=-1, 1=+1`); 2 K-rows/word (`k` even in `[15:0]`, odd in `[31:16]`) | `16` | `2,048 B` | `1` | `16` |
 | `1` | `Q2_0` | 2-bit ternary (`00=-1, 01=0, 10=+1, 11=0`); 1 K-row/word (`2*l +: 2`) | `32` | `4,096 B` | `1` | `16` |

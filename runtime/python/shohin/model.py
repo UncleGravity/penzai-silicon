@@ -83,9 +83,10 @@ class Model:
         self.path = path
         self.backend = backend
         manifest = self.path / "package.json"
+        if not manifest.is_file():
+            raise FileNotFoundError(f"Expected a Shohin package at {manifest}. See docs/cli.md#model-packages")
         self.digest = sha(manifest)
         meta = json.loads(manifest.read_text())
-        # Older speech packages predate the explicit input declaration.
         inputs = meta.get("inputs", ["wav"])
         if inputs not in ([], ["wav"]):
             raise ValueError('Expected package inputs [] or ["wav"]')
@@ -95,9 +96,14 @@ class Model:
                 or any(not isinstance(label, str) or not label.strip() for label in self.labels)
                 or len(set(self.labels)) != len(self.labels) or "unrelated" in self.labels):
             raise ValueError("Expected unique intent labels distinct from unrelated")
-        self.gated = meta["policy"]["kind"] == "gate"
+        policy = meta.get("policy", {}).get("kind")
+        if policy not in ("gate", "no-gate"):
+            raise ValueError("package.json needs policy.kind gate or no-gate")
+        self.gated = policy == "gate"
         self.arch = meta.get("model_metadata", {}).get("architecture", path.name)
         self.count = meta.get("model_metadata", {}).get("native_ffns", 0)
+        if type(self.count) is not int or self.count < 0:
+            raise ValueError("model_metadata.native_ffns must be a nonnegative integer")
         self.layers = {}
         self.split = backend != "onnx"
         if self.split and not self.count:
@@ -108,30 +114,49 @@ class Model:
         if self.split:
             required += ["native-ffns.npz", "host.onnx"]
         for name in required:
+            if name not in meta.get("artifacts", {}):
+                raise ValueError(f"Missing SHA-256 for {name} in package.json artifacts")
             if sha(self.path / name) != meta["artifacts"][name]:
                 raise ValueError(f"Checksum mismatch for {name}")
         self.frontend = session(self.path / "frontend.onnx") if self.inputs else None
-        self.graph = session(self.path / ("host.onnx" if self.split else "full.onnx"))
+        if self.inputs:
+            frontend_in = [p.name for p in self.frontend.get_inputs()]
+            frontend_out = {p.name for p in self.frontend.get_outputs()}
+            if frontend_in != ["audio"] or not {"mel/features", "mel/features_lens"} <= frontend_out:
+                raise ValueError("frontend.onnx must accept audio and output mel/features and mel/features_lens")
+        graph = "host.onnx" if self.split else "full.onnx"
+        self.graph = session(self.path / graph)
         if self.split:
             with np.load(self.path / "native-ffns.npz", allow_pickle=False) as data:
-                for name in data["layer_names"].tolist():
+                names = data["layer_names"].tolist()
+                if (not isinstance(names, list) or len(names) != self.count
+                        or any(not isinstance(n, str) or not n for n in names) or len(set(names)) != len(names)):
+                    raise ValueError("Expected one unique layer name per projection in native-ffns.npz")
+                for name in names:
                     w = data[f"{name}.codes_int8"]
                     if w.ndim != 2 or w.dtype != np.int8 or not w.size or w.min() < -1 or w.max() > 1:
                         raise ValueError(f"{name}: expected a ternary matrix")
                     self.layers[name] = w
-            if len(self.layers) != self.count:
-                raise ValueError("Split graph and weight manifest disagree")
         expected = ["mel", "lengths"] if self.inputs else []
         expected.extend(f"raw{i}" for i in range(len(self.layers)))
-        if [p.name for p in self.graph.get_inputs()] != expected:
-            raise ValueError("Graph inputs do not match the package")
+        ports = self.graph.get_inputs()
+        if [p.name for p in ports] != expected:
+            raise ValueError(f"{graph} must have these inputs in order: {expected}")
         self.until_tap = ort.RunOptions()
         self.until_tap.only_execute_path_to_fetches = True
-        self.outputs = [p.name for p in self.graph.get_outputs() if not p.name.startswith("a8_")]
+        outputs = self.graph.get_outputs()
+        self.outputs = [p.name for p in outputs if not p.name.startswith("a8_")]
         taps = [f"a8_{i}" for i in range(len(self.layers))]
-        if ([p.name for p in self.graph.get_outputs()] != self.outputs + taps
+        if ([p.name for p in outputs] != self.outputs + taps
                 or not {"probs", "gate_probability", "action"} <= set(self.outputs)):
-            raise ValueError("Unsupported graph output ports")
+            raise ValueError(f"{graph} needs probs, gate_probability and action, followed by taps {taps}")
+        raw = ports[len(expected) - len(taps):]
+        for w, result, tap in zip(self.layers.values(), raw, outputs[len(self.outputs):], strict=True):
+            for port, dtype, width in ((result, "int32", w.shape[0]), (tap, "int8", w.shape[1])):
+                if (port.type != f"tensor({dtype})" or len(port.shape) != 3
+                        or (isinstance(port.shape[0], int) and port.shape[0] != 1)
+                        or (isinstance(port.shape[2], int) and port.shape[2] != width)):
+                    raise ValueError(f"{graph} expects {port.name} to be {dtype} [1, rows, {width}]")
 
     def _input(self, path):
         if self.inputs and path is None:
@@ -165,7 +190,7 @@ class Model:
         if self.layers:
             notes = [dict(name=name, n=n, k=k, padded_k=k + (-k % 64))
                      for name, (n, k) in ((s, w.shape) for s, w in self.layers.items())]
-            info["activation"] = "INT8 per row, FP16 scale, ties to even"
+            info["activation"] = "INT8, scaling in host graph"
             info["weights"] = "ternary Q2"
             if layers:
                 info["layers"] = notes
@@ -300,8 +325,11 @@ def evaluate(paths, dataset, *, backend="onnx", limit=None, output=None):
         raise ValueError("Models must have identical intent labels and order")
     if output and output.exists():
         raise ValueError(f"Report already exists: {output}")
-    with dataset.open(newline="") as stream:
-        rows = list(csv.DictReader(stream))[:limit]
+    with dataset.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        if not {"id", "wav", "label"}.issubset(reader.fieldnames or ()):
+            raise ValueError("Dataset CSV requires id,wav,label columns")
+        rows = list(reader)[:limit]
     if (not rows or any(not (row.get("id") or "").strip() for row in rows)
             or len({row["id"] for row in rows}) != len(rows)):
         raise ValueError("Expected a nonempty manifest with unique ids")
@@ -311,8 +339,10 @@ def evaluate(paths, dataset, *, backend="onnx", limit=None, output=None):
         path = dataset.parent / row["wav"]
         if not path.is_file():
             raise FileNotFoundError(path)
-        if row.get("sha256") and sha(path) != row["sha256"]:
+        digest = sha(path)
+        if row.get("sha256") and digest != row["sha256"]:
             raise ValueError(f"Clip checksum mismatch: {row['id']}")
+        row["sha256"] = digest
     counts = [dict(correct=0, wrong=0, rejected=0, false_triggers=0) for _ in models]
     results = []
     with _engine(backend) as dev:
@@ -331,11 +361,12 @@ def evaluate(paths, dataset, *, backend="onnx", limit=None, output=None):
                 else:
                     score["correct" if action == label else "wrong"] += 1
                 decisions.append(decision)
-            results.append(dict(id=row["id"], label=label, decisions=decisions))
+            results.append(dict(id=row["id"], label=label, sha256=row["sha256"], decisions=decisions))
     unrelated = sum(r["label"] == "unrelated" for r in rows)
     summary = [dict(model=str(m.path), package_sha256=m.digest, known=len(rows)-unrelated, unrelated=unrelated,
                     **s) for m, s in zip(models, counts, strict=True)]
-    report = dict(backend=backend, summary=summary, clips=results)
+    report = dict(backend=backend, onnxruntime=ort.__version__, dataset_sha256=sha(dataset),
+                  limit=limit, summary=summary, clips=results)
     if output:
         with output.open("x") as f:
             json.dump(report, f, indent=2, allow_nan=False)

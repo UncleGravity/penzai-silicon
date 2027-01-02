@@ -1,53 +1,26 @@
-"""Run the frozen car-intent frontend and full classifier on CPU."""
-
-from math import gcd
+# SPDX-License-Identifier: Apache-2.0
+"""Independent CPU reference for the five exports in this study."""
+import json
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
-import soundfile as sf
-from scipy.signal import resample_poly
 
-from .assets import PACKAGE_SHA256, verify_package
+from verification.accord.host.inputs import MAX_SAMPLES, MIN_SAMPLES, check_file, cpu_session
 
-SAMPLE_RATE = 16_000
-MAX_SECONDS = 3
-MAX_SAMPLES = MAX_SECONDS * SAMPLE_RATE
-# The exported mel normalizer needs two valid 10 ms frames.
-MIN_SAMPLES = 320
+PACKAGE_SHA256 = json.loads(Path(__file__).with_name("results.json").read_text())["packages"]
 
 
-def read_wav(path: Path) -> np.ndarray:
-    """Mix to mono, resample, and return the first three seconds as [1, samples]."""
-    try:
-        source = sf.SoundFile(path)
-    except sf.LibsndfileError as error:
-        raise ValueError(f"Could not open audio file {path}: {error}") from error
-    with source:
-        rate = source.samplerate
-        # Keep a little filter context past the crop so the last samples match
-        # resampling the full recording, even for high-rate or very long WAVs.
-        context = 32 * max(1, (rate + SAMPLE_RATE - 1) // SAMPLE_RATE)
-        samples = source.read(MAX_SECONDS * rate + context, dtype="float32", always_2d=True)
-    if not samples.size:
-        raise ValueError(f"Empty audio: {path}")
-    mono = samples.mean(axis=1)
-    if rate != SAMPLE_RATE:
-        common = gcd(rate, SAMPLE_RATE)
-        mono = resample_poly(mono, SAMPLE_RATE // common, rate // common)
-    return np.ascontiguousarray(mono[None, :MAX_SAMPLES], dtype=np.float32)
-
-
-def cpu_session(path: Path | bytes, threads: int = 1):
-    """Keep audio preprocessing and classifier arithmetic consistent across runners."""
-    if threads < 1:
-        raise ValueError("Use at least one ONNX Runtime thread")
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = threads
-    options.inter_op_num_threads = 1
-    options.log_severity_level = 3
-    options.add_session_config_entry("session.intra_op.allow_spinning", "0")
-    return ort.InferenceSession(path if isinstance(path, bytes) else str(path), options, providers=["CPUExecutionProvider"])
+def verify_package(model_root: Path, name: str, *extras: str) -> dict:
+    """Verify one baseline's metadata and executable ONNX graphs, then return its metadata."""
+    if name not in PACKAGE_SHA256:
+        raise ValueError(f"Unknown model export {name!r}. Expected one of {', '.join(PACKAGE_SHA256)}.")
+    directory = model_root / name
+    manifest = directory / "package.json"
+    check_file(manifest, PACKAGE_SHA256[name])
+    metadata = json.loads(manifest.read_text(encoding="utf-8"))
+    for filename in ("frontend.onnx", "full.onnx", *extras):
+        check_file(directory / filename, metadata["artifacts"][filename])
+    return metadata
 
 
 class IntentModel:
@@ -55,8 +28,6 @@ class IntentModel:
 
     def __init__(self, directory: Path, *, threads: int = 1, extras=()):
         self.metadata = metadata = verify_package(directory.parent, directory.name, *extras)
-        self.package_sha256 = PACKAGE_SHA256[directory.name]
-        self.graph_sha256 = {name: metadata["artifacts"][name] for name in ("frontend.onnx", "full.onnx")}
         self.intents = tuple(metadata["intents"])
         self.policy = {key: value for key, value in metadata["policy"].items()
                        if key in ("kind", "confidence_threshold", "gate_threshold")}

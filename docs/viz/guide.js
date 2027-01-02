@@ -33,7 +33,7 @@ function highlight(id, index) {
 // Placed coordinates start at the lower left. Browser coordinates start at the top.
 const banks = [
   ["Current weights", "Each word holds 16 two-bit weights. The lanes read 64 words, one for each input in this tile."],
-  ["Next weights", "This bank is idle for the example. The host can fill it while Shohin uses bank 0, then swap their roles."],
+  ["Next weights", "This bank is free. On the carrier, wait for this tile to finish before loading the next weights here."],
   ["Inputs and scales", "One row of 64 signed bytes uses 64 B. The 16 weight scales and two input scales use another 36 B."],
   ["Output sums", "Each lane writes one 32-bit result. The host can read all 64 bytes or leave them here to continue a longer sum."],
 ];

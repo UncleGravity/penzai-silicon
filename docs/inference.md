@@ -24,8 +24,9 @@ run counts 520 bytes sent and 133 received per tile, including protocol overhead
 
 The [classifier runner](../runtime/python/shohin/model.py) keeps both
 16-element result tensors for the final graph evaluation, 128 bytes in all.
-The separate [feed-forward benchmark](../runtime/workers/audio_ffn.cpp)
-knows exactly when each value has been read for the last time.
+To see how memory can be reused, run the [feed-forward benchmark](../runtime/workers/audio_ffn.cpp).
+It generates a layer that expands 176 features to 704, applies SiLU on the
+host and projects back to 176.
 
 ```sh
 shohin bench ffn --frames 4 --backend rtl --json
@@ -36,10 +37,10 @@ buffers at three points in the run. Hatching marks unused capacity.
 
 ![Shohin expands four frames from 176 to 704 features. The host applies bias and SiLU, then quantizes all 704 features before Shohin’s contraction can overwrite the hidden values.](diagrams/inference-buffers.svg)
 
-The host quantizes **all four frames** before it lets the second projection
-overwrite the first result. Check that `reused_buffers` is true. The
-reported `workspace_bytes` value is 14,256 for this build. It covers the two
-buffers shown plus 176 bytes of FP16 scales. It excludes weights, other allocations
-and Shohin’s [on-chip memory](architecture.md).
+The host quantizes **all four frames** before the second projection
+overwrites the first result. Check that `reused_buffers` is true.
+The two buffers use 2,816 bytes for INT8 codes and 11,264 bytes for FP32
+results. Another 176 bytes of FP16 scales bring `workspace_bytes` to 14,256.
+This excludes weights, other allocations and Shohin’s [on-chip memory](architecture.md).
 
 [See how Accord catches an early overwrite](../verification/accord/README.md#check-a-feed-forward-block).

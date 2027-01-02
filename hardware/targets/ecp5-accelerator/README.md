@@ -1,15 +1,13 @@
-# ECP5 interface prototype
+# ECP5 interface fixture
 
 **Never plug the ECP5 module into the Shohin carrier.** The connector fits,
-but the [historical fixture](../../../verification/boards/legacy/README.md)
-uses a different power map. The current two-row engine also needs a new
-FPGA fit and timing review before using any hardware image.
+but the ECP5 module requires the [single-supply fixture](../../../verification/boards/legacy/README.md).
+Verify FPGA fit and timing for the two-row engine before programming a board.
 
 This simulation fixture exercises the
 [Shohin command interface](../../ip/accelerator/README.md) on an FPGA.
 
-The [pin wrapper](rtl/ecp5_stream_top.sv) connects the accelerator RTL
-to a Lattice LFE5U-25F-7BG256I. Eight FPGA memory blocks provide 16 KiB of
+The [pin wrapper](rtl/ecp5_stream_top.sv) and [constraints](constraints/README.md) target a Lattice LFE5U-25F-7BG256I. Eight FPGA memory blocks provide 16 KiB of
 local storage. Each input data pin feeds one register. Memory requests launch
 on falling edges, and reset is synchronous. All registers share the link clock
 with the chip's clock gates disabled.
@@ -30,7 +28,7 @@ image for a byte-for-byte comparison. It writes `profile2-rev3.bit` and
 Neither command programs the module.
 
 **Before using the board**, check clock duty cycle, hold time, cable delay and
-receiver timing with the matching [historical host](../kr260-host/README.md#historical-fixture).
+receiver timing with the matching [fixture host](../kr260-host/README.md#single-supply-fixture).
 The nextpnr estimate covers internal setup only. The ASIC clock and sampling
 settings need separate validation on the FPGA.
 

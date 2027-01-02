@@ -1,32 +1,41 @@
 # Return pad transitions
 
-Start with the selected layout's `pad-load/pad-load.json` from
-`make signoff-profile2` and the build's final GDS. New reports use the
-[reviewed external loads](../../../hardware/targets/gf180-asic/profile2-fp32/constraints/pad-loads.json).
-An archived report needs the exact load file named by that report. In the pinned ASIC shell, set
-`BUILD` to the build directory and `OUT` to a new results directory. Use
-`LAYOUT` for the chosen `candidate` or `eco-final` directory.
+The [manufacturing record](../../../releases/gf180mcu/README.md) lists the
+worst transition for the submitted layout. To check another run, use the
+[physical shell and a routed build](../../../hardware/targets/gf180-asic/README.md#choose-a-layout)
+with the pinned ngspice 47 binary. Use the final GDS from the same build
+and the `pad-load/pad-load.json` produced by `make signoff-profile2`. The [load file](../../../hardware/targets/gf180-asic/profile2-fp32/constraints/pad-loads.json)
+must match the hash in that report.
+
+From the repository root, set `PROFILE2_BUILD` to the same build used for
+signoff. If you selected a different layout, keep `PROFILE2_LAYOUT` set too.
 
 ```sh
+build=${PROFILE2_BUILD:?Select the signed-off build}
+layout=${PROFILE2_LAYOUT:-"$build/candidate"}
+mkdir -p build
+out=$(mktemp -d "$PWD/build/pads.XXXXXX")
 python3 hardware/targets/gf180-asic/profile2-fp32/pad_pex.py \
-  --build "$BUILD" --output "$OUT/pad"
-python3 verification/electrical/pads/feasibility.py "$OUT/pad-sweep" \
-  --build "$BUILD" --layout "$LAYOUT" --pad "$OUT/pad"
+  --build "$build" --output "$out/pad"
+python3 verification/electrical/pads/feasibility.py "$out/pad-sweep" \
+  --build "$build" --layout "$layout" --pad "$out/pad" \
+  --pdk "${PDK_ROOT:-artifacts/pdk-18519922}/gf180mcuD"
 ```
 
-The first command extracts one copy of the driven pad from the final
-geometry and checks its devices against the reference schematic. The second
+`pad_pex.py` extracts one copy of the driven pad from the final
+geometry and checks its devices against the reference schematic. `feasibility.py`
 checks the GDS, pad extraction, ODB, load file, Liberty and model hashes.
 It replays the fastest and slowest routed input ramps for each of the 11
 outputs at each process, voltage and temperature point. Where a ramp falls
 below the first Liberty point, it also replays that table boundary. The
 10–90% measurements use ideal supplies and the retained lumped load for
-each pin. Use the [package study](../package/README.md) for simultaneous
-switching and the [channel analysis](../../../hardware/boards/shohin/routing.md)
-for receiver timing.
+each pin. See the [channel analysis](../../../hardware/boards/shohin/routing.md)
+for receiver timing and the [supply analysis](../power/README.md) for
+switching activity. The [package study](../package/README.md) models only
+the single-supply fixture.
 
-In `pad-sweep/summary.json`, `strict_pad_sweep_pass` preserves the original
-electrical result. The separate `all_modes_fail_rise` diagnostic checks the
+In `$out/pad-sweep/summary.json`, `strict_pad_sweep_pass` reports the result
+from signoff. The separate `all_modes_fail_rise` diagnostic checks the
 minimum rise time over every characterized A-to-PAD table entry for every
 digital driver mode at the slow corner. Linear interpolation cannot beat
 that minimum. A table minimum says nothing about extrapolated operation.
@@ -38,7 +47,7 @@ alone do not establish the intended scope of the pad transition rule.
 
 The pinned [OCD 24t library](https://github.com/RTimothyEdwards/gf180mcu_ocd_io/pull/12)
 sets different transition limits on the two sides of the driver. All 11
-P4 return pads passed across nine corners with the reviewed board loads.
+Shohin return pads passed across nine corners with the reviewed board loads.
 
 | Pin on `gf180mcu_ocd_io__bi_24t` | Library limit | Worst modeled transition |
 | --- | ---: | ---: |

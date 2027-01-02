@@ -16,6 +16,6 @@ The [endpoint](platform/fp32_matmul_endpoint.sv) connects the host, engine and f
 
 A full 16-column panel with two available input rows and no fused activation uses all 32 lanes. A single remaining row, a short panel or a fused activation uses one row at a time. The host sees the same result layout in either case.
 
-While the engine works, the host can fill the idle weight bank. Send `WAIT` and check for `DONE` before reading the results. The [platform guide](platform/README.md) explains memory ownership and the clock interface.
+On the Shohin carrier, send `WAIT` and check for `DONE` before reading results or uploading the next weights. The engine permits uploads to the idle weight bank during compute, but [waiting improves the core voltage margin](../../../verification/electrical/power/README.md). The [platform guide](platform/README.md) explains memory ownership and the clock interface.
 
 Run `make test-fp32` in the [core shell](../../../docs/workspace.md) to check the endpoint against the [numerical model](../../../verification/reference/fp32_matmul.py).

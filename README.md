@@ -1,72 +1,87 @@
 # Shohin
 
-Shohin is a **32-lane neural network accelerator** with **16 KiB of on-chip
-memory**. It works on a few rows and columns at a time so it can process
-matrices much larger than its memory.
+Shohin is a 32-lane matrix multiplication accelerator for low-bit neural
+networks. It has 16 KiB of SRAM and targets the GlobalFoundries 180 nm process.
 
-The [chip design](hardware/targets/gf180-asic/README.md), [carrier board](hardware/boards/shohin/README.md),
-[FPGA bridge](hardware/targets/kr260-host/README.md) and [inference engine](docs/cli.md)
-are all in this repository. You can [run a classifier](#try-it) on
-simulated Shohin with just a laptop.
+It supports binary, ternary, sparse ternary (Sherry 3:4), INT4 and INT8
+weights with INT8 activations, FP16 block scales and FP32 accumulation.
 
-**Submitted for fabrication** on GlobalFoundries’ 180 nm process (GF180MCU).
-The design [passed timing analysis at 25 MHz](docs/project-status.md).
-Silicon measurements are pending.
+We use [RTL simulation](research/README.md) to compare layer shapes and
+weight formats before training. Our [speech experiments](research/speech/README.md)
+measure how those choices affect latency, data movement and classification accuracy.
 
-[![A wireframe KR260 connects to Shohin’s 100 × 100 mm carrier board. A gold line links the chip-on-board module to an enlarged view of the 3.932 × 2.531 mm die.](docs/diagrams/carrier-and-die.webp)](releases/gf180mcu/README.md)
+This repository includes the [ASIC](hardware/targets/gf180-asic/README.md),
+[carrier board](hardware/boards/shohin/README.md),
+[KR260 FPGA bridge](hardware/targets/kr260-host/README.md),
+[inference engine](docs/cli.md) and [verification tools](verification/README.md).
 
-*Four Pmod headers and a ribbon cable connect the KR260 to Shohin’s carrier.
-Each teal region in the enlarged [die layout](docs/diagrams/shohin.webp) holds 4 KiB.*
+[Submitted for fabrication](releases/gf180mcu/README.md).
+[Passed timing analysis at 25 MHz](docs/project-status.md). Awaiting silicon.
 
-## How it works
+[![The AMD Kria KR260 connects to a 100 × 100 mm carrier. The enlarged Shohin die measures 3.932 × 2.531 mm.](docs/diagrams/carrier-and-die.webp)](hardware/boards/shohin/README.md)
 
-The full model stays in memory on an AMD Kria KR260. Its Arm CPU splits
-large matrix multiplications into pieces called **tiles**. The FPGA sends
-each tile to Shohin and brings the results back.
+## Architecture
 
-![The FPGA sends 32-bit words to Shohin. Four SRAM banks feed two rows of 16 lanes and a shared scaler. Results return one byte at a time.](docs/diagrams/architecture.svg)
+Shohin can process layers much larger than its 16 KiB of SRAM. The KR260
+holds the full model in memory and streams weights and activations to
+Shohin in small tiles.
 
-Each lane multiplies its row’s input by its column’s weight. A ternary
-weight of **+1** keeps the input, **−1** flips its sign and **0** contributes
-nothing to the [sum](docs/architecture.md#follow-one-output).
+![The FPGA sends 32 bits at a time. Four SRAM banks supply 32 lanes in two rows of 16. Results return eight bits at a time.](docs/diagrams/architecture.svg)
 
-![Rows A and B share 16 weights. In the first column, 2 × (+1) = 2 and 5 × (+1) = 5. The next two columns show multiplication by −1 and 0.](docs/diagrams/row-pairing.svg)
+[Two rows of 16 lanes](docs/diagrams/row-pairing.svg) can share one weight
+read. Each lane computes integer products with shifts and additions.
+INT4 and INT8 use [radix-4 Booth recoding](docs/spec/fp32-block-matmul.md#radix-4-modified-booth-decomposition)
+to reuse the same lanes.
 
-All 16 columns work in parallel. Both rows share the same weights, so one
-memory read feeds 32 lanes. For a [tile with 64 inputs per row](docs/architecture.md#where-the-32-lanes-go),
-two rows produce **32 outputs from the same 64 weight reads** as one row.
-
-## Designing models for Shohin
-
-These two speech encoder designs each have **5,406,720 ternary weights**
-in their feed-forward layers. The first expands to fewer columns and takes
-**9% fewer cycles**.
-
-| Layer shape | Tiles | Simulated time |
+| Weights | Bits per weight | Steps per term |
 | --- | ---: | ---: |
-| 192 → 640 → 192 | 1,452 | 598 ms |
-| 160 → 768 → 160 | 1,584 | 657 ms |
+| Binary | 1 | 1 |
+| Ternary | 2 | 1 |
+| Sherry 3:4 | 1.25 | 1 |
+| INT4 | 4 | Up to 2 |
+| INT8 | 8 | Up to 4 |
 
-These times cover the feed-forward projections in 11 encoder blocks over
-28 frames at 25 MHz. [Compare 20 shapes](docs/architecture-search.md) or
-[try your own layers](docs/performance.md) before training.
+Shohin can fuse ReLU or an approximation of SiLU and
+[requantize outputs](docs/architecture.md#4-read-accumulate-or-reuse)
+to INT8 for on-chip reuse.
 
-## Try it
+## Codesign
 
-With [Nix and flakes](docs/workspace.md), run a classifier that distinguishes
-high and low tones. The [example](examples/tone.py) generates the model and
-audio locally. Shohin’s simulated logic runs both matrix multiplications.
+Before training a model, you can [try different layer shapes in Python](docs/performance.md).
+The simulator runs the same logic we submitted for fabrication and reports
+how many clock cycles each shape takes and how much data moves between
+the FPGA and Shohin.
+
+![A 176-to-704 projection becomes packed weights, a tile schedule and RTL waveforms. Accord checks tensors and transfers. Accuracy, traffic, latency and power inform the next design.](docs/diagrams/codesign.svg)
+
+We simulated 20 designs for a speech encoder’s feed-forward layers. Two had
+the same number of weights, but one needed **9% fewer cycles** for the
+matrix multiplications.
+
+[Explore architectures](research/speech/README.md) · [Try your own model](research/README.md)
+
+### Accord
+
+Accord compares recorded activations, integer sums and execution schedules
+with the model and chip specifications. It can replay the matrix products on RTL.
+
+In a separate [Conformer test](verification/accord/README.md#check-a-feed-forward-block),
+Accord checks whether two operations can safely reuse a buffer. It also
+rejects a plan that skips a bias addition. The bias is zero, so comparing
+outputs alone would miss the error.
+
+## Quickstart
+
+With [Nix and flakes](docs/workspace.md), compare 20 encoder shapes and
+five weight formats in simulation. No trained weights or board required.
 
 ```sh
 nix develop .#accord
 make runtime
-demo=$(mktemp -d build/demo.XXXXXX)
-uv run --locked --extra export examples/tone.py "$demo/model"
-shohin run "$demo/model" "$demo/model/high.wav" --backend rtl --capture "$demo/run"
-accord check "$demo/run" --rtl
+python3 research/speech/explore.py
+python3 examples/quantization.py
 ```
 
-Expect **`high`**. [Accord](verification/accord/README.md) replays
-[both multiplications](docs/inference.md) and checks the decision against the original model.
+[Check PyTorch tensors](examples/torch_projection.py) · [Follow a WAV through Shohin](docs/inference.md) · [Verify inference](verification/accord/README.md)
 
-[Architecture](docs/architecture.md) · [Development](docs/workspace.md) · [Verification](verification/README.md) · [First power-up](docs/project-status.md#first-power-up) · [Contributing](CONTRIBUTING.md) · [Credits](AUTHORS.md) · [Apache 2.0](LICENSE)
+[Architecture](docs/architecture.md) · [Development](docs/workspace.md) · [First power-up](docs/project-status.md#first-power-up) · [Contributing](CONTRIBUTING.md) · [Credits](AUTHORS.md) · [Apache 2.0](LICENSE)

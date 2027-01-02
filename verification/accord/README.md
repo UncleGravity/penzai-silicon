@@ -1,6 +1,15 @@
 # Accord · Checking inference on Shohin
 
-Accord checks how the runtime executes a model on Shohin. It follows each matrix multiplication down to individual chip commands and checks how the host combines the results into a Conformer feed-forward block.
+Accord checks an inference by comparing its recorded inputs, intermediate
+tensors and outputs with an independent execution of the model. For offloaded
+projections it also checks the commands and data sent to Shohin.
+
+| What do you have? | What can you check? |
+| --- | --- |
+| A classifier [recording](#check-a-recorded-decision) | Input and model identity, quantization, matrix products, transfer schedule and decision |
+| Two recordings | The [first difference](#check-a-capture-from-python) in their shared evidence |
+| An [execution plan](#check-a-feed-forward-block) | Whether each operation sees the correct value and whether a buffer can be reused |
+| RTL and a [hardware contract](#what-is-proved) | Specific arithmetic and scheduling properties under stated assumptions |
 
 ## Check a recorded decision
 
@@ -19,11 +28,28 @@ accord check "$RUNS/rtl" --rtl
 ```
 
 - `check RUN` reopens the model and any input WAV recorded in `manifest.json`. Use `--model DIR` and `--input WAV` if you moved them. Their hashes must match. Captures contain audio and weights. Keep them private and check only trusted packages.
-- CPU checks cover preprocessing, full graph outputs and the decision. Split runs also check each actual matrix operand against the full ONNX graph, reconstruct row rounding and integer sums, and check the recorded V3 frames in `tensors.npz` against the wait-first Q2 schedule. Labels come from the expected tile order and matching bytes. Identical bytes cannot reveal a source swap. Internal host buffer lifetimes are outside this recording.
+- CPU checks cover preprocessing, full graph outputs and the decision. Split runs also check each actual matrix operand against the full ONNX graph, reconstruct row rounding and integer sums, and check the recorded [command frames](../../docs/spec/fp32-block-matmul.md) in `tensors.npz` against the ternary (Q2) schedule, which waits for each tile to finish before uploading new weights. Labels come from the expected tile order and matching bytes. Identical bytes cannot reveal a source swap. Internal host buffer lifetimes are outside this recording.
 - The report lists each completed check. If Lean is on PATH, it also checks the decoded schedule. `--rtl` rebuilds the host observer and replays captured projections on simulated Shohin. Use the Nix shell for both checks.
 - `diff A B` compares common checkpoints without rerunning either model. It stops at the first difference. `--all` shows one difference per changed tensor. For kernel benchmarks it compares command bytes and FP32 output bits, excluding return telemetry. Kernel captures lack a reference model, so only `diff` accepts them.
 
 Both commands support `--json` and return a nonzero exit code for a mismatch or incomplete evidence.
+
+### Export requirements
+
+Start with the [model package contract](../../docs/cli.md#model-packages).
+For a split recording, Accord also looks inside the ONNX graphs.
+
+- In `full.onnx`, expose each projection as a single float `MatMul` whose
+  left input comes from a cast of `a8_i`. The [checker](host/offline.py)
+  also recognizes named projections from the Conformer study.
+- In `host.onnx`, the last four operations producing each INT8 tap must be
+  `Div → Round → Clip → Cast`. Accord independently checks the
+  [row scales and codes](#where-rounding-happens).
+
+An equivalent graph with different operators may run in the inference engine
+and still need a separate observer. The tone example demonstrates the
+supported structure. Graph proofs and host buffer lifetimes require a separate
+plan, so those two checks appear as skipped on a recording.
 
 ## Check a capture from Python
 
@@ -58,7 +84,7 @@ wire bytes `tx{i}` and `rx{i}`. Indices start at zero in manifest order.
 
 ## Try it
 
-Run from the silicon repository root. No private models or physical board are needed.
+Run from the repository root with generated inputs. These checks work without a board.
 
 | Command | Coverage |
 | --- | --- |
@@ -68,7 +94,7 @@ Run from the silicon repository root. No private models or physical board are ne
 
 Read `build/verification/accord/report.json` for the outcome of each phase, the source revision and whether the checkout had local changes. Git metadata is optional.
 
-For performance experiments, [compare tile sizes and encodings](../benchmarks/tiling/README.md) with synthetic inputs. With private model files, [compare speech models](../benchmarks/audio_intent/accord.md), [replay a decision](../benchmarks/audio_intent/accord.md#check-a-speech-decision) or [measure Bonsai projections](../benchmarks/bonsai/README.md).
+For performance experiments, [compare tile sizes and encodings](../benchmarks/tiling/README.md) with synthetic inputs. With private model files, [compare speech models](../../research/speech/conformer/README.md), [replay a decision](../../research/speech/conformer/README.md#replay-one-recording) or [measure Bonsai projections](../benchmarks/bonsai/README.md).
 
 ## Where to look
 
@@ -83,7 +109,7 @@ The [runner](__main__.py) brings together four parts.
 
 ## Check a feed-forward block
 
-The [public test](tests/conformer.py) uses three rows and the speech encoder’s real widths. To use trained weights and recordings, [run speech replay with `--graph`](../benchmarks/audio_intent/accord.md#check-a-feed-forward-block).
+The [public test](tests/conformer.py) generates three rows of 176 inputs and expands each row to 704 values. To use trained weights and recordings, [run speech replay with `--graph`](../../research/speech/conformer/README.md#replay-one-recording).
 
 ```text
 input (176) ───────────────────────────────────────────────────────────┐
@@ -109,13 +135,13 @@ Two programs can agree on every matrix product while sharing the same incorrect 
 
 Both divide the peak magnitude by 127 in FP32, store the scale with ties to even, then divide by the stored scale and clamp the codes to ±127. Shohin’s conversion between resident layers uses a separate [hardware rule](shohin/Requant.lean).
 
-The [public test](tests/numerics.py) exercises both conventions, rejects changed input bytes and checks the resulting schedules. It uses synthetic speech inputs. The [optional speech probe](../benchmarks/audio_intent/accord.md#check-a-speech-decision) checks the ONNX graph itself. These are numerical comparisons on the supplied inputs.
+The [public test](tests/numerics.py) exercises both conventions, rejects changed input bytes and checks the resulting schedules. It uses synthetic speech inputs. The [optional speech probe](../../research/speech/conformer/README.md#replay-one-recording) checks the ONNX graph itself. These are numerical comparisons on the supplied inputs.
 
 ## Inspect a projection
 
 The runtime splits a large matrix multiplication into jobs that fit Shohin’s 16 KiB scratchpad. Each job covers a rectangle of outputs and a slice of the inner dimension, K. The first slice sets `FIRST` to start from zero. Later slices reload the partial sums from SRAM. The host can read the rectangle once every group of 32 products has contributed in order.
 
-After `make accord`, enter `nix develop .#accord` to compare two tile sizes for the same 9 × 67 × 320 projection. Each capture must succeed before checking its trace.
+From the repository root, enter `nix develop .#accord` and run `make accord`. Then compare two tile sizes for the same 9 × 67 × 320 projection. Each capture must succeed before checking its trace.
 
 ```sh
 cd build/verification/accord
@@ -124,7 +150,7 @@ cd build/verification/accord
   LEAN_PATH=. lean --run Schedule.lean wide.trace narrow.trace
 ```
 
-The arguments are schedule (`seq` or `overlap`), transport (`cpu` or `rtl`), M, N, K and maximum K per job. For K64 scales, both K and the tile limit must be multiples of 64. The maximum tile depth is 256. The fixture generates deterministic inputs and checks each output, including the sign of zero. Timing starts after reset and device INFO. To inspect an overlap experiment, run `lean --run Schedule.lean --allow-overlap file.trace` with the same `LEAN_PATH`. Otherwise the checker rejects any upload before WAIT.
+The arguments are schedule (`seq` or `overlap`), transport (`cpu` or `rtl`), M, N, K and maximum K per job. With one scale per 64 weights (K64), both K and the tile limit must be multiples of 64. The maximum tile depth is 256. The fixture generates deterministic inputs and checks each output, including the sign of zero. Timing starts after reset and device INFO. To inspect an overlap experiment, run `lean --run Schedule.lean --allow-overlap file.trace` with the same `LEAN_PATH`. Otherwise the checker rejects any upload before WAIT.
 
 ### Why order matters
 
@@ -160,7 +186,7 @@ line 9 (READ 12288 256 0 64): host destination (0,64), expected (0,0)
 - [SymbiYosys](shohin/rtl/transactions.sby) checks the [controller ports](shohin/rtl/transactions.sv) against those policies. Reset safety passes induction. Starting at reset, the bounds are 16 steps for READ/WRITE headers, 34 for RUN and 29 for a two-word WRITE at 0x1ff8. Host words are consecutive, stalls vary within the bounds and eight witnesses exercise acceptance and rejection.
 - The [engine check](shohin/rtl/accumulation.sv) exercises a 2 × 16 × 64 unit-product tile. Each prior sum independently ranges from 64 to 95. FIRST must skip those reads and write 64. Continuation must reload all 32 words and add 64. The [500 half-step bound](shohin/rtl/accumulation.sby) includes completion by cycle 240 with immediate grants and three-cycle memory responses.
 
-These checks leave arbitrary C++ executions, every possible FP32 input and physical hardware behavior outside the proof. The ggml plugin tests separately check packed weight reuse and invalidation.
+These checks leave arbitrary C++ executions, every possible FP32 input and physical hardware behavior outside the proof. The [optional ggml tests](../runtime/test_ggml_plugin.cpp) check packed weight reuse and invalidation separately.
 
 ## Reading a trace
 
@@ -168,4 +194,4 @@ These checks leave arbitrary C++ executions, every possible FP32 input and physi
 
 **A standalone trace checks scheduling only.** Lean trusts its labels. A failed numerical comparison can still produce a valid trace. Use the combined runner to check the bytes and results too.
 
-**Keep wait-first enabled on hardware.** Shohin permits an upload to the idle weight bank while computing. The separate [power study](../electrical/power/README.md) found supply excursions in three of five overlap controls under increased resistance or wider tolerance. Accord checks digital behavior.
+**On hardware, wait for each tile to finish before uploading new weights.** Shohin permits an upload to the idle weight bank while computing. The separate [power study](../electrical/power/README.md) found supply excursions in three of five overlap controls under increased resistance or wider tolerance. Accord checks digital behavior.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Replay runtime captures on Shohin RTL and count activity on the P4 bus."""
+"""Replay runtime captures on Shohin RTL and count activity on the KR260 link."""
 
 import argparse
 import csv
@@ -328,7 +328,7 @@ def measure(pins, data, link=None, check_spice=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("capture", type=Path, nargs="?", help="otherwise run the public full-bank stress")
-    parser.add_argument("--link", type=Path, help="optional P4 link study with per-profile arrival.csv")
+    parser.add_argument("--link", type=Path, help="optional carrier timing study with arrival.csv for each clock rate")
     parser.add_argument("--spice", action="store_true", help="cross-check U17 peaks with ngspice")
     args = parser.parse_args()
     calls = capture(args.capture) if args.capture else stress()

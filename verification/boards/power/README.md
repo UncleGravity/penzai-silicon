@@ -3,9 +3,9 @@
 Run `make pcb-power-replay` from the repository root with Python, NumPy and ngspice.
 The [board checks](../../../hardware/boards/shohin/power.py) cover DC and 84 initial ramps.
 These additional simulations write CSVs in `build/boards/shohin/power/`.
-A successful run reproduces the known risks too.
+Check the CSVs for the startup retries and shutdown imbalance below. Completing the sweep does not guarantee a safe power sequence.
 
-**Start with dummy loads and no CoB.** Capture RUN, PERMIT, VCORE and VIO together.
+**Start with dummy loads and leave the chip module out.** Capture RUN, PERMIT, VCORE and VIO together.
 If the rails cycle, switch off. Check the relative regulator delays before changing C19.
 Then check both load directions, PG_ASIC, buffer enable, Q2 gate drive and unplug behavior.
 Follow the [schematic guide](../../../hardware/boards/shohin/schematic.md).
@@ -31,7 +31,7 @@ This includes time for the output capacitors to discharge. Permanent loss produc
 retries while the host stays isolated.
 
 **STABLE is only the power permission.** Run `make host-check` separately.
-The [P4 bridge](../../../hardware/targets/kr260-host/README.md) revokes an active
+The [KR260 bridge](../../../hardware/targets/kr260-host/README.md) revokes an active
 request on power loss. An ARM written while power is already absent can wait for
 its return. Clear pending ARM before changing SW1.
 
@@ -63,8 +63,10 @@ runs out of margin at 3.129 V, just below the [3.135 V operating floor](https://
 A 3.30 → 2.50 V fall over 100 µs or 1 ms leaves about 63–112 µs or 285–575 µs
 respectively beyond that screen before STABLE drops. These are sensitivities
 for a high return and continued IF_EN. Actual clamp current, FPGA pin state
-and tracking of the two supplies during shutdown remain unknown. **Disarm,
-switch SW1 off, then shut down the KR260.** Compare J6.11 and VCCO on the bench. On the [A02 host](../../../hardware/boards/shohin/host.md#bench-checks) the two nodes share a parent regulator but J6.11 is downstream of a power switch.
+and tracking of the two supplies during shutdown remain unknown. Follow the [shutdown sequence](../../../hardware/boards/shohin/host.md#bench-checks).
+Verify isolation and remove USB power before shutting down the KR260.
+Compare J6.11 and VCCO on the bench. On revision A02 of the KR260,
+the two nodes share a regulator, but J6.11 sits downstream of a power switch.
 
 ## Limits
 

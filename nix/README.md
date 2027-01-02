@@ -1,7 +1,13 @@
 # Toolchain
 
-Use `nix develop .#core` for portable RTL and formal checks. The default
-`nix develop` shell supplies the [ASIC flow](../hardware/targets/gf180-asic/README.md), patched KLayout and the GF180 runset. The first use may compile KLayout. Use `nix develop .#memory-link` for standalone numerical studies that only need Python, NumPy, SciPy, ngspice, Magic and Netgen.
+Use Nix with flakes enabled. Run the command for your task from the repository root. Runtime and RTL checks work without a process kit.
+
+| Shell | Use |
+| --- | --- |
+| `nix develop .#core` | [Runtime](../docs/workspace.md), RTL simulation and formal hardware checks |
+| `nix develop .#accord` | The core tools plus the Lean theorem prover for [Accord](../verification/accord/README.md) |
+| `nix develop .#memory-link` | Standalone [electrical studies](../verification/electrical/README.md) with NumPy, SciPy, ngspice, Magic and Netgen |
+| `nix develop` | [ASIC implementation](../hardware/targets/gf180-asic/README.md), patched KLayout and the GF180 runset. The first use may compile KLayout. |
 
 ## Pins and integration
 
@@ -22,9 +28,8 @@ The project uses the template's exact lock file, including the LibreLane release
 | nix-eda | 8.0.0 at `c5fbb79555008ea7d14fd34c0dcc8d48d5a8a239` |
 | Submission precheck | 1.8.3 at `f4fd988132611075e1ddb874bc0feefbf37a0baf` |
 
-Both simulation shells include pytest because cocotb imports it at runtime.
 The [nix-eda package](https://github.com/fossi-foundation/nix-eda/blob/c5fbb79555008ea7d14fd34c0dcc8d48d5a8a239/nix/cocotb.nix)
-builds cocotb 2.1.0 even though its Python metadata reports `0.0.0`.
+provides cocotb 2.1.0. Its Python metadata reports `0.0.0`. Keep pytest in the simulation shells because cocotb imports it at runtime.
 
 Run `make clone-pdk` from the repository root to install the PDK under
 `artifacts/pdk-18519922`. For the optional [shuttle check](../hardware/targets/gf180-asic/README.md#physical-review), install the precheck in a fresh directory. Its Git metadata is required to verify the revision.
@@ -38,13 +43,13 @@ The pinned OpenROAD 26.4.post5 requires an explicit scene in multi-corner
 build directory and checks that the upstream command still matches. The final
 timing audit runs a separate process for each of nine PVT and RC combinations.
 
-The store YAML overrides all three LibreLane DRC, density and antenna runset paths.
-The project launcher reads it from `LIBRELANE_RUNSET_CONFIG`. Include it before
-the design configuration when invoking the generic LibreLane CLI, which infers
-the design directory from the last configuration file. If changing `PDK_COMMIT`,
+The physical shell sets `LIBRELANE_RUNSET_CONFIG` to a YAML file with paths
+to the patched design-rule, density and antenna checks. The project launcher
+loads it automatically. When running LibreLane directly, pass this file before
+the design configuration. LibreLane takes the design directory from the last file. If changing `PDK_COMMIT`,
 update the runset source and hash to match it.
 
-## Local patches and upstream destinations
+## Local patches
 
 | Patch | Purpose | Upstream |
 | --- | --- | --- |

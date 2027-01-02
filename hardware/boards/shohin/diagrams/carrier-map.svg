@@ -122,7 +122,7 @@
   <text class="note" x="861" y="113">Pin 1</text>
   <text class="label" x="835" y="228">J7 notch</text>
   <text class="note" x="835" y="254">Faces J1</text>
-  <text class="label" x="835" y="318">J1 · P4 socket</text>
+  <text class="label" x="835" y="318">J1 · CoB socket</text>
   <text class="note" x="835" y="344">CoB outline dashed</text>
   <text class="label" x="835" y="397">Core</text>
   <text class="probe" x="835" y="423">TP8 / TP9</text>

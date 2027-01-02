@@ -1,6 +1,6 @@
 # KR260 host interface
 
-Use the [Shohin polling bridge](../../targets/kr260-host/README.md) with four direct Pmods and a 300 mm straight-through 40-way ribbon. The KR260 and carrier share ground. USB-C on the carrier powers the buffers and chip.
+The [KR260 bridge](../../targets/kr260-host/README.md) connects through four Pmods and a 300 mm straight-through 40-way ribbon. Software polls for responses because the chip’s interrupt output stays disconnected. The KR260 and carrier share ground. USB-C on the carrier powers the buffers and chip.
 
 ## Connections
 
@@ -13,7 +13,7 @@ The FPGA swaps the outer write bytes to match the copper. Physical bytes 0–3 c
 | J20 → J6 | 2 return VALID, 3 clock, 4 return READY, 5 forward VALID, 6 enable, 7 forward READY, 8 active-low power status, 11 host 3.3 V sense and status pull-up |
 | J21 → J7 | ASIC data 16–23 then 0–7, reset on 7 (AG14), quiet guard on 11 (AB14) |
 
-**Keep R80 fitted on D14.** Poll for completion. The FPGA drives AB14 low even in reset. With power disconnected, verify that J7.11 is isolated from J1.26, the ASIC’s active IRQ output. Connect all grounds. Leave host power contacts open except J6.11.
+**Keep R80 fitted on D14.** This 47 Ω resistor is in the write data path. The FPGA drives AB14 low even in reset. With power disconnected, verify that J7.11 is isolated from J1.26, the ASIC’s active IRQ output. Connect all grounds. Leave host power contacts open except J6.11.
 
 - J6.1 (AC12) and J7.21 (AC13) each have a 10 kΩ pull-down.
 - At J1, 10 kΩ resistors pull pins 12 and 13 low and pin 23 up to VIO. Leave pins 16, 17, 20, 21, 22, 26 and 27 open.
@@ -33,7 +33,7 @@ All 46 buffer inputs and 36 forward destinations have 10 kΩ pull-downs. The ten
 U20 drives two active-low enables. **Both must be low** to connect.
 
 1. [U19](https://www.ti.com/lit/ds/symlink/tps3808e.pdf) qualifies J6.11 and PG_ASIC for 180–420 ms, covering the required 25 ms of continuous good power. U20 drives EN_PWR_N on pin 1. U21 reports power good on J6.8 through an open-drain output pulled up to J6.11. Check status before requesting enable.
-2. J6.6 defaults low through 2.2 kΩ. When the host requests enable, U20 pulls EN_HOST_N low on pin 19. Clear stale ARM requests before RUN. Keep the carrier disarmed during FPGA configuration.
+2. J6.6 defaults low through 2.2 kΩ. When the host requests enable, U20 pulls EN_HOST_N low on pin 19. Clear any pending software enable request (ARM) before setting SW1 to RUN. Keep the carrier disarmed during FPGA configuration.
 
 [U3](https://www.ti.com/lit/ds/symlink/tps7a20.pdf) supplies up to 300 mA. The [AUX budget](routing.md#carrier-checks) is 164 mA with alternating data at 25 MHz and 199 mA under stress. At 5.15 V in, 3.2505 V out and 164 mA plus 2 mA ground allowance, U3 dissipates about 0.32 W. The DBV thermal reference predicts a 60 °C rise. Start at room temperature and measure U3 under load before testing warm.
 
@@ -78,11 +78,15 @@ The bridge reserves the whole word before launching the four physical bytes at d
 
 Start with one row at 12.5 MHz. Wait for compute to finish before uploading the next weights. Keep that sequential schedule at 25 MHz. The 25 MHz clock has little pulse-width margin at the 85 °C buffer limits and fails the 125 °C stress screen. These limits describe component timing. Measure actual operating temperatures.
 
-From the repository root run `make pcb-host` to [trace the netlist](host.py) and `make pcb-link` to audit both [timing profiles](../../../verification/boards/signal/). Run `make host-check` for the bridges and `make verify-bridge` for the powered ASIC netlist. These checks run offline.
+From the repository root run `make pcb-host` to [trace the netlist](host.py) and `make pcb-link` to audit both [timing profiles](../../../verification/boards/signal/). Run [`make host-check`](../../targets/kr260-host/README.md#simulate-the-bridge) to simulate the bridges from source. The additional `make verify-bridge` needs the powered ASIC netlist and process kit. All these checks run offline.
 
 ## Bench checks
 
-**Start the KR260 first and shut it down last.** Connect and disconnect boards only with all power removed. Before shutting down the host, end transfers, stop the clock cleanly, cancel ARM, verify isolation, set SW1 to OFF and disconnect USB. A pending ARM can reconnect when power returns.
+**Start the KR260 first and shut it down last.** Mate or disconnect boards only with all power removed. Follow the [assembly checks](assembly.md#hand-assembly-and-first-power) before fitting the CoB.
+
+- **Start.** Keep SW1 OFF and the bridge disarmed while configuring the KR260. Connect [USB power](schematic.md#follow-the-power) and clear pending ARM requests before setting SW1 to RUN. Check the rails and power status before enabling the [12.5 MHz link](#link-timing).
+- **Stop.** Finish transfers, stop the clock cleanly and cancel ARM in the bridge. Verify isolation at the [buffer enables](#isolation), set SW1 to OFF and unplug USB before shutting down the KR260.
+- **After an interruption.** A pending ARM can reconnect when power returns. Keep SW1 OFF until you have cleared the software request and verified isolation. SW1 stops the chip rails only. USB still powers AUX.
 
 On KR260 A02, PL_3V3 powers the FPGA bank. U19 sees J20.11 through [U42](https://www.st.com/resource/en/datasheet/stmps2141.pdf) and local capacitance. Treat J6.11 as a presence signal. A 3.05 V plateau can leave return drive enabled. Short faults can outrun the monitors.
 

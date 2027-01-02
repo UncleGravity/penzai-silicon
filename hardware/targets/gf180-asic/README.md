@@ -1,10 +1,40 @@
-# Building Shohin
+# Building Shohin on GF180MCU
 
-Use the [physical Nix shell](../../../nix/README.md) from the repository root. Install the pinned process kit with `make clone-pdk` or set `PDK_ROOT` to its parent directory. The [source list](profile2-fp32/sources.json) pairs the shared accelerator with the P4 pad wrapper and gated [configuration](profile2-fp32/config.json).
+Run `make check-design` from the repository root to check a checkout against
+the [manufacturing record](../../../releases/gf180mcu/README.md). This needs
+only Python and Make. It verifies the [RTL sources](profile2-fp32/sources.json),
+[physical inputs](profile2-fp32/config.json), carrier and FPGA profiles.
 
 ## Choose a layout
 
-`make check-design` works with the public checkout alone. Full reproduction requires the private [manufacturing bundle](../../../releases/gf180mcu/README.md). Set `RELEASE_ARCHIVE` to its directory if it lives elsewhere. Use a fresh output directory for each run.
+| Goal | Inputs beyond this checkout | Result |
+| --- | --- | --- |
+| [Explore a design](#explore-a-design) | Public process kit | New floorplan through global routing |
+| [Inspect the submitted design](#inspect-the-submitted-design) | Process kit and private manufacturing bundle | Routed layout, extracted parasitics and GDS before ID insertion |
+| [Rebuild the submitted route](#rebuild-the-submitted-route) | Same bundle including its routing checkpoint, process kit and OpenROAD 26Q4 | Reproduced route and timing |
+
+For any of these tasks, enter the [physical shell](../../../nix/README.md)
+with `nix develop`. Install the process kit with `make clone-pdk` once, or
+point `PDK_ROOT` at the directory containing `gf180mcuD/`.
+
+Use a fresh `PROFILE2_BUILD` directory for each run. The tools read the layout
+from its `candidate/` subdirectory unless you set `PROFILE2_LAYOUT`.
+`profile2` in build commands refers to the [matrix job format](../../../docs/spec/fp32-block-matmul.md).
+The [build rules](targets.mk) use `P4` as the archive identifier for this layout.
+If you have the bundle, set `RELEASE_ARCHIVE` to its root or use the
+[default directory](../../../releases/gf180mcu/README.md#manufacturing-input).
+
+### Explore a design
+
+```sh
+make build-profile2 PROFILE2_BUILD=build/asic/explore
+```
+
+LibreLane stops after global routing. A changed design needs its own
+detailed routing, placement repairs and signoff. The route edits below
+depend on exact cell names, locations and checkpoint hashes.
+
+### Inspect the submitted design
 
 ```sh
 export PROFILE2_BUILD=build/asic/replay
@@ -14,18 +44,39 @@ make signoff-profile2 check-half-rate
 make review-gates verify-array
 ```
 
-Restoration synthesizes the current sources, verifies the mapped netlist and restores the five routed views, extracted parasitics and pre-stamp GDS. It avoids stale absolute paths in archived tool configurations. The viewers open `$PROFILE2_BUILD/candidate`. Bridge tests use the [local KR260 sources](../kr260-host/README.md).
+Restoration synthesizes the sources, checks the mapped netlist and restores
+five routed files, extracted parasitics and the GDS. Use `make librelane-openroad`
+or `make librelane-klayout` to view the layout. The
+[bridge tests](../kr260-host/README.md#simulate-the-bridge) use local FPGA sources.
 
-## Generate a new route
+### Rebuild the submitted route
 
-The saved guide database requires **OpenROAD 26Q4** for routing and refill. LibreLane’s `lln-26.4.post5` reads the final layout and passes timing but rejects the parent guide for `net13`. The make target selects the exact cached Apple Silicon build when present. Otherwise set `P4_ROUTER_DIR` to a directory containing the 26Q4 `openroad` executable. Restoring a layout and running the normal verification suite need only the pinned shell.
+The [route edits](profile2-fp32/revise.py) and [filler placement](profile2-fp32/refill.py)
+start from the ODB, DEF and SDC files in the bundle's `parent/` directory.
+Only this step needs **OpenROAD 26Q4** to read the saved routing guides.
+Point `P4_ROUTER_DIR` at the directory containing that executable if the
+Makefile cannot find it. Keep the pinned toolchain for timing and layout checks.
 
-Run `make asic PROFILE2_BUILD=build/asic/rebuild` to repeat the [layout-specific edits](profile2-fp32/revise.py) and [filler placement](profile2-fp32/refill.py) from the checked parent ODB, DEF and SDC. These edits rely on fixed instance names, positions and a precise input hash. The flow checks all five routed outputs before running timing. Recheck equivalence and the full physical flow before accepting any regenerated layout.
+```sh
+export PROFILE2_BUILD=build/asic/rebuild
+make asic
+make backend-profile2
+make verify-gds
+```
 
-For a different design, `make build-profile2 PROFILE2_BUILD=build/asic/explore` runs LibreLane through global routing only. Plan new placement and route repairs for the new geometry.
+`make asic` checks the five routed files before running timing. Use the same
+build for [layout checks and independent extraction](../../../verification/physical/README.md).
+The restored GDS alone lacks the intermediate reports required by `make verify-gds`.
 
 ## Physical review
 
-1. For a newly routed design, run `make backend-profile2` to stream and fill it. Use `make verify-gds` with the completed backend reports for [independent extraction](../../../verification/physical/README.md). The compact restored route contains the final GDS and omits the intermediate backend run.
-2. Check [gate behavior](../../../verification/README.md), [supply margin](../../../verification/electrical/power/README.md) and host timing against the matching carrier. Die timing alone excludes board flight time.
-3. With the pinned precheck in `artifacts/precheck-1.8.3`, run `make precheck-reviewed` for the frozen layout. For a new layout run `make precheck-profile2` with a fresh `WS_OUT`. The latter requires zero findings. Both use the assigned ID and leave the upload file untouched.
+Check [equivalence and gate simulations](../../../verification/README.md),
+[supply margin](../../../verification/electrical/power/README.md) and
+[host timing](../../../verification/boards/README.md#what-the-margins-mean).
+Die timing excludes board propagation delay.
+
+Install the [pinned precheck](../../../nix/README.md#pins-and-integration) in
+`artifacts/precheck-1.8.3`. Use `make precheck-reviewed` only for the submitted
+layout and its recorded bond-pad finding. For a different layout use
+`make precheck-profile2` with a fresh `WS_OUT` directory. This requires zero
+findings. Both commands use the assigned ID and leave the upload file untouched.

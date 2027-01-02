@@ -2,7 +2,7 @@
 
 Angel Viera ([@UncleGravity](https://github.com/UncleGravity)) designed Shohin, its host interface and prototype boards, and developed the verification flow.
 
-The physical design builds on Leo Moser’s [wafer.space GF180MCU project template](https://github.com/wafer-space/gf180mcu-project-template). The original development history also credits Julia Desmazes, Tim ‘mithro’ Ansell and TrevorPeyton. See the [toolchain](nix/README.md) for the library and process versions.
+The physical design builds on Leo Moser’s [wafer.space GF180MCU project template](https://github.com/wafer-space/gf180mcu-project-template). Additional credits go to Julia Desmazes, Tim ‘mithro’ Ansell and TrevorPeyton. See the [toolchain](nix/README.md) for the library and process versions.
 
 The chip image in the README is a false-color rendering of the filled [Shohin layout](releases/gf180mcu/README.md) before ID stamping. It uses the five metal layers and bond-pad openings. The color and lighting are illustrative.
 

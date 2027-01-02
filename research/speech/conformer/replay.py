@@ -2,6 +2,7 @@
 """Check all 44 ternary projections in a local speech package on recorded inputs."""
 import argparse
 import csv
+from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
@@ -12,8 +13,9 @@ from verification.accord.core.trace import Replay
 from verification.accord.host.capture import build_host
 from verification.accord.host.capture import raw_projection as projection
 from verification.accord.shohin.schedule import prepare_schedule, schedule
-from verification.benchmarks.audio_intent.assets import DEFAULT_MODEL_ROOT
-from verification.benchmarks.audio_intent.inference import IntentModel, cpu_session
+from verification.accord.host.inputs import cpu_session
+
+from .exports import IntentModel
 
 
 class Call(NamedTuple):
@@ -63,9 +65,8 @@ def check_rounding(blocks, names, archive, clip):
     print(f"Verified row scales and INT8 rounding for {len(names)} projections")
 
 
-def replay(model, clips, capture, *, held_out=False, rounding=False, graph=False):
-    package = DEFAULT_MODEL_ROOT / f"{model}-native"
-    folder = OUT / "speech" / model
+def replay(package, clips, capture, *, held_out=False, rounding=False, graph=False):
+    folder = OUT / "speech" / package.name
     if held_out:
         folder /= "test"
     archive = "test-cohort.npz" if held_out else "fixtures.npz"
@@ -138,15 +139,17 @@ def replay(model, clips, capture, *, held_out=False, rounding=False, graph=False
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--model", choices=("fast", "original"), default="original")
+    p.add_argument("package", type=Path, help="Path to original-native or fast-native")
     p.add_argument("--check-rounding", action="store_true", help="verify host row scales and codes (requires onnx)")
     p.add_argument("--graph", action="store_true", help="check full residual FFNs and storage plans (requires onnx)")
     source = p.add_mutually_exclusive_group()
     source.add_argument("--test-index", type=int, action="append", help="repeat to replay held-out examples")
     source.add_argument("--clip", type=int, choices=range(3), action="append", help="default all three fixtures")
     args = p.parse_args()
+    if args.package.name not in ("fast-native", "original-native") or not args.package.is_dir():
+        p.error("Point to an existing original-native or fast-native study package")
     prepare_schedule()
-    replay(args.model, args.test_index or args.clip or range(3), build_host() / "capture",
+    replay(args.package, args.test_index or args.clip or range(3), build_host() / "capture",
            held_out=bool(args.test_index), rounding=args.check_rounding, graph=args.graph)
 
 

@@ -1,7 +1,7 @@
 name: Verify Shohin
 on:
   push:
-    branches: [main, self-contained]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -35,6 +35,8 @@ jobs:
           determinate: false
       - name: Check release inputs, bridge, runtime and silicon diagnostic
         run: nix develop .#accord --accept-flake-config --no-update-lock-file --command make check-design host-check verify-clock-stop check-silu-host test-runtime silicon-test
+      - name: Run the public ML quickstart
+        run: nix develop .#accord --accept-flake-config --no-update-lock-file --command sh verification/quickstart.sh
       - name: Inject power-good faults into the centered bridge
         run: nix develop .#core --accept-flake-config --no-update-lock-file --command python3 verification/electrical/startup/bridge.py --out build/tests/bridge-faults
       - name: Check recorded wire traffic and fault cases
