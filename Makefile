@@ -20,8 +20,8 @@ help: ## List available project commands
 clone-pdk: ## Install the pinned GF180 PDK into PDK_ROOT
 	ciel enable $(PDK_COMMIT) --pdk-root "$(PDK_ROOT)" --pdk $(PDK) --include-libraries all
 
-librelane-openroad: ## Inspect the saved Profile-2 layout in OpenROAD
+librelane-openroad: ## Inspect the selected chip layout in OpenROAD
 	python3 hardware/targets/gf180-asic/open_layout.py openroad --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" $(if $(RUN_TAG),--run-tag $(RUN_TAG))
 
-librelane-klayout: ## Inspect the saved Profile-2 layout in KLayout
+librelane-klayout: ## Inspect the selected chip layout in KLayout
 	python3 hardware/targets/gf180-asic/open_layout.py klayout --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" $(if $(RUN_TAG),--run-tag $(RUN_TAG))

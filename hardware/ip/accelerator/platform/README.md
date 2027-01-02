@@ -24,4 +24,4 @@ SRAM blocks. Clock gates let idle circuits hold their state. For example,
 single-row work leaves the second row of integer lanes idle. The floating-point
 accumulators are clocked in groups of four words.
 The [KR260 bridge](../../../targets/kr260-host/README.md) drives the other end of the link.
-The separate [ECP5 fixture](../../../targets/ecp5-accelerator/README.md) uses inferred FPGA memory and one shared clock. Its pinout is incompatible with the P4 carrier.
+The separate [ECP5 fixture](../../../targets/ecp5-accelerator/README.md) uses inferred FPGA memory and one shared clock. Its power pinout is incompatible with the Shohin carrier.

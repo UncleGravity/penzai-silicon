@@ -3,13 +3,13 @@ KICAD_CLI ?= kicad-cli
 export KICAD_CLI
 
 .PHONY: pcb-check pcb-power pcb-power-replay
-pcb-check: pcb-placement pcb-power pcb-link ## Check the P4 carrier with KiCad and review its saved electrical results
+pcb-check: pcb-placement pcb-power pcb-link ## Check the carrier in KiCad and verify saved power and timing results
 
 pcb-power-replay: pcb-power ## Run startup, skew, shutdown and feedback screens (NumPy, ngspice)
 	python3 -B $(PCB_DIR)/shohin/power.py --replay
 	python3 -B verification/boards/power/replay.py
 
-pcb-power: ## Check the P4 lab setpoints and saved board results without ngspice
+pcb-power: ## Check carrier supply targets and saved results without ngspice
 	python3 -B $(PCB_DIR)/shohin/power.py
 
 .PHONY: pcb-power-check
@@ -30,7 +30,7 @@ pcb-host: pcb-power-check ## Trace the buffered host paths between the KR260 and
 	python3 -B $(PCB_DIR)/shohin/host.py
 
 .PHONY: pcb-link pcb-link-replay pcb-host-replay pcb-workload pcb-fit pcb-models
-pcb-link: check-design ## Audit both saved P4 link profiles against all 44 active lane assignments
+pcb-link: check-design ## Verify 44 data and handshake pins at 12.5 and 25 MHz
 	python3 -B -m verification.boards.signal.screen
 
 pcb-link-replay: pcb-link ## Recompose both profiles and verify the archived firmware (local studies)

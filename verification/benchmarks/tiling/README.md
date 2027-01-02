@@ -10,9 +10,10 @@ nix develop .#accord --command python3 -m verification.benchmarks.tiling.search 
 ```
 
 Each `--shape M N K` gives rows, output channels and **padded** input width.
-For K64 groups, 176 inputs occupy 192 slots. The [search](search.py) tries
+With one scale per 64 weights, 176 inputs occupy 192 slots. The [search](search.py) tries
 tile depths of 64, 128, 192 and 256 up to the padded width. The runtime chooses
-the remaining tile dimensions. Each candidate uses the same inputs.
+the remaining tile dimensions. The tables use K128 to mean 128 inputs per
+tile. Each candidate for a given shape uses the same inputs.
 [Accord](../../accord/README.md) compares CPU and RTL results and command
 streams, then checks each schedule in Lean.
 

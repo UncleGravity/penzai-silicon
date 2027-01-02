@@ -24,13 +24,15 @@ command counts as a miss. Any action on unrelated speech counts as a false
 trigger. The test includes all 48 clips flagged for review. Voices and
 phrases repeat, and synthetic speech tells us little about microphone noise.
 
-The teacher uses a confidence threshold of 0.3. The other exports also require
-a gate score of 0.6 for FP32 or 0.2 for ternary. These scores compare complete
-classifiers. To isolate quantization loss, hold the decision rule fixed.
+All five models use a confidence threshold of 0.3. The teacher uses that
+threshold alone. The others also use a gate threshold of 0.6 for FP32
+or 0.2 for ternary. These scores compare complete classifiers.
+To isolate quantization loss, hold the decision rule fixed.
 
-**Time and traffic** cover the two ternary exports' 44 feed-forward matrix
-products per clip. They have 5,451,776 ternary weights. The host computes
-scales, biases, nonlinearities, attention, convolutions and the rest of the model.
+**Time and traffic** cover only the 44 feed-forward matrix products per clip.
+Each ternary model uses 5,451,776 weights for those products. The host
+handles scales, biases, nonlinearities, attention, convolutions and the
+rest of the model.
 
 For each distinct encoder length, the [evaluator](evaluate.py) simulates one
 expansion and one contraction with real activations. It multiplies the cycles
@@ -61,12 +63,13 @@ uv run --locked python -m research.speech.conformer.evaluate \
 
 Every export needs `package.json`, `frontend.onnx` and `full.onnx`.
 The [reference evaluator](exports.py) verifies the package hashes.
-Repeat `--model` to select a subset, e.g. `--model original-native --model fast-native`.
+Repeat `--model` to select a subset. For the ternary Conformer and
+FastConformer, use `--model original-native --model fast-native`.
 
 | Option | Additional inputs |
 | --- | --- |
 | `--test` | Each package's `test-cohort.npz` contains the same held-out recordings, labels and archived decisions |
-| `--kr260` | Archived `kr260-cohort-audit.json` and `kr260-cohort-audit.predictions.npz` per package. All comparisons run locally |
+| `--kr260` | Compare against saved KR260 CPU decisions in `kr260-cohort-audit.json` and `kr260-cohort-audit.predictions.npz` per package. No board connection required |
 | `--rtl` | `host.onnx` and `native-ffns.npz` for each ternary package |
 | `--audio-root DIR` instead of `--test --kr260` | [68 development WAVs](data/dev.csv) under `DIR/validation`. Add `--smoke` to check [six expected decisions](data/smoke.csv) on three WAVs under `DIR/train` |
 

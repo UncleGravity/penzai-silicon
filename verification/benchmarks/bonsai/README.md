@@ -7,7 +7,7 @@ as described in the [experiment guide](../../../docs/performance.md).
 ## Replay block 3 on the CPU and RTL
 
 The [Bonsai-2 2B replay](replay.py) measures seven projections at 1, 8 and 16
-positions. Set the directories below to your copies of the model and captures.
+token positions. Set the directories below to your copies of the model and captures.
 The examples show the defaults. Run from the repository root.
 
 ```sh
@@ -28,7 +28,7 @@ The Q2 weights must be at `Bonsai-2-2B/Ternary-Bonsai-2-2B-Q2_0.gguf` under
 The projections are `attn_q`, `attn_k`, `attn_v`, `attn_output`, `ffn_gate`,
 `ffn_up` and `ffn_down`. Each starts from its own recorded input. Accord checks
 the INT8 activations and FP16 scales against [NumPy](../../accord/core/quantization.py),
-the output words against the K128 CPU schedule and the commands in Lean.
+the output words against a CPU reference with tile depth 128 and the commands in Lean.
 
 Read `build/verification/accord/bonsai/results.csv` for cycles and bytes per
 projection. The totals exclude attention scores, softmax and other host work.

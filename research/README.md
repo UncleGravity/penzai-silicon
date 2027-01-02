@@ -6,7 +6,7 @@ checkpoints wherever you work.
 
 Run these commands from the repository root on a CPU. The [Nix shell](../docs/workspace.md)
 supplies the simulator, Lean and uv. The first build downloads tools and Python
-packages. All the examples below generate their own inputs.
+packages. The demos generate their own inputs.
 
 ```sh
 nix develop .#accord
@@ -19,9 +19,9 @@ the chip's digital logic in Verilator. Neither accesses a physical board.
 
 ## Before training
 
-For a linear layer with input `[rows, inputs]` and weight `[outputs, inputs]`,
-pass the three dimensions as `m`, `k` and `n`. Use rows **after** any subsampling.
-This compares a layer with 63 outputs to one with 64.
+For a linear layer, `m` counts input rows, `n` counts output features and
+`k` counts input features. Count rows **after** any subsampling. Here we
+compare 63 outputs with 64 using ternary weights (`q2`).
 
 ```sh
 python3 - <<'PY'
@@ -38,13 +38,13 @@ A full 16-column panel lets two rows share a weight read. The extra column
 saves 9% of the cycles at the cost of 116 extra bytes. Include the reverse
 projection too if the next layer consumes that extra column.
 
-- [Compare 20 speech encoders](speech/README.md) or supply your own shapes.
+- [Compare 20 feed-forward designs for speech](speech/README.md) or supply your own shapes.
 - [Compare five weight formats](../examples/quantization.py) with `python3 examples/quantization.py`.
 - [Try a decoder block](../examples/transformer.py) with `python3 examples/transformer.py`.
 
-The simulated cycles cover matrix operations and transfers on an always-ready
-link. They exclude host layers and physical FPGA delays. Use your own validation
-set for model quality. [Measurement details](../docs/performance.md)
+Cycle counts cover matrix operations and transfers, assuming the host
+always accepts results. They exclude host layers and physical FPGA delays.
+Use your own validation set for model quality. [Measurement details](../docs/performance.md)
 
 ## With a PyTorch layer
 
@@ -63,7 +63,7 @@ supply your own INT8 activations and ternary codes to
 [`shohin.project`](../docs/performance.md#check-real-values). The scales stay
 on the host. The simulator accepts NumPy arrays, so PyTorch is optional.
 
-To work from your existing Python environment, build the workers once.
+To use your training environment, first run `make runtime` in the Nix shell.
 Then set these paths in your training shell with PyTorch and NumPy installed.
 
 ```sh
@@ -78,7 +78,7 @@ from examples.torch_projection import check_projection
 check_projection(activation.reshape(-1, layer.in_features), layer.weight)
 ```
 
-Only the selected tensors leave your training loop. The worker runs locally.
+The check copies both tensors to the CPU and runs locally.
 
 ## With a classifier
 

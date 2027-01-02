@@ -23,4 +23,4 @@ Use a self-contained SVG with a viewBox, title and description for line art. Use
 
 For the [worked tile](architecture.md), use `python3 -m examples.matmul` to check the numbers. The [guide data](viz/data.js) gives the SRAM positions in micrometers from the bottom left. Use `y = die height − macro y − macro height` for a top-left image origin.
 
-To reproduce the [die view](diagrams/shohin.webp), install the Python package `klayout` and the `cwebp` command, then run `python3 docs/viz/render_die.py /path/to/chip_top.gds.gz`. The renderer checks the [release hash](../releases/gf180mcu/manifest.json) before drawing selected layers.
+Reproducing the [die view](diagrams/shohin.webp) requires the [private layout archive](../releases/gf180mcu/README.md#manufacturing-input). Install the Python package `klayout` and the `cwebp` command, then run `python3 docs/viz/render_die.py /path/to/chip_top.gds.gz`. The renderer checks the [release hash](../releases/gf180mcu/manifest.json) before drawing selected layers.

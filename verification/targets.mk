@@ -41,7 +41,7 @@ BRIDGE_CENTERED = --bridge "$(SHOHIN_CENTERED)/penzai" --host-rtl "$(SHOHIN_CENT
 BRIDGE_BRINGUP = --bridge "$(SHOHIN_BRINGUP)/penzai" --host-rtl "$(SHOHIN_BRINGUP)/penzai-silicon/$(KR260_TOOLS)/rtl" --half-rate
 
 .PHONY: sim-bridge verify-bridge verify-bridge-centered verify-bridge-bringup verify-bridge-recovery
-sim-bridge: host-prepare-centered ## Replay the centered 25 MHz bridge through powered ASIC gates
+sim-bridge: host-prepare-centered ## Simulate the 25 MHz KR260 bridge with the powered chip netlist
 	$(BRIDGE_TEST) $(BRIDGE_CENTERED) --output "$(TEST_OUT)/rev3-bridge"
 
 verify-bridge: verify-bridge-centered verify-bridge-bringup verify-bridge-recovery ## Check accumulation, startup loss and recovery at both link rates
@@ -101,10 +101,10 @@ FP32_ENDPOINT_RTL = \
 	hardware/ip/accelerator/platform/matmul_scratchpad.sv \
 	hardware/ip/accelerator/platform/fp32_matmul_endpoint.sv
 
-test-unit: ## Run Python unit tests (Profile-2 math/wire, KR260, ECP5, and pad/IRQ reviews)
+test-unit: ## Run Python tests for arithmetic, protocol, FPGA interfaces and pads
 	python3 -m unittest discover -s verification/unit -p 'test_*.py'
 
-test-fp32: ## Lint and run bit-exact Verilator tests for Profile-2 Rev 3 (5 formats + epilogue + K<=256 + ping-pong)
+test-fp32: ## Lint and simulate all five weight formats, output processing and bank overlap
 	verilator --lint-only --Wall -Wno-DECLFILENAME -DBEHAVIORAL_SRAM -DSYNCHRONOUS_STATE_RESET -DFP32_PHASE_GATES -DMATMUL_SINGLE_LOAD_INGRESS --top-module fp32_matmul_endpoint $(FP32_ENDPOINT_RTL)
 	verilator --lint-only --Wall -Wno-DECLFILENAME -Wno-PINCONNECTEMPTY -Wno-UNUSEDSIGNAL -DBEHAVIORAL_SRAM -DSYNCHRONOUS_STATE_RESET -DFP32_MATMUL_IMAGE --top-module ecp5_stream_top $(FP32_ENDPOINT_RTL) hardware/targets/gf180-asic/rtl/chip_core.sv hardware/targets/ecp5-accelerator/rtl/ecp5_stream_top.sv
 	verilator --lint-only --Wall --top-module stream_link_host verification/stream_link_host.vlt hardware/targets/kr260-host/rtl/stream_link_host.sv
@@ -128,7 +128,7 @@ PHASE1_OUT ?= $(PROFILE2_BUILD)/qualification/gates
 verify-equivalence: ## Compare gated RTL, mapped logic and the selected routed netlists
 	python3 -B verification/formal/profile2_equivalence.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)" --out "$(PHASE1_OUT)/equivalence"
 
-verify-startup: verify-bridge-recovery ## Randomized boots, powered package resets and live Penzai bridge interruptions
+verify-startup: verify-bridge-recovery ## Simulate randomized boots, package resets and KR260 bridge interruptions
 	python3 -B verification/sim/fuzz_fp32_startup.py --output "$(PHASE1_OUT)/random"
 	python3 -B verification/sim/run_fp32_chip.py --phase-gates --startup --output "$(PHASE1_OUT)/random/rtl"
 	python3 -B verification/sim/run_fp32_chip.py --startup --netlist "$(GATE_NETLIST)" --output "$(PHASE1_OUT)/random/gate"
@@ -143,13 +143,13 @@ verify-clock-stop: host-prepare-centered host-prepare ## Check full final pulses
 	python3 -B $(PROFILE2_FLOW)/reset_stop.py --profile bringup --bridge "$(SHOHIN_BRINGUP)/penzai" \
 		--host-rtl "$(SHOHIN_BRINGUP)/penzai-silicon/$(KR260_TOOLS)/rtl" --out "$(PHASE1_OUT)/reset/stop-slow"
 
-sim-gate: ## Simulate routed powered Profile-2 Rev 3 gate netlist (1 & 2 chips)
+sim-gate: ## Simulate one and two chips using the routed gate netlist with power pins
 	python3 verification/sim/run_fp32_chip.py --netlist "$(GATE_NETLIST)" --output "$(TEST_OUT)"/fp32-rev3-gate-chip
 	python3 verification/sim/run_fp32_chip.py --netlist "$(GATE_NETLIST)" --array 2 --output "$(TEST_OUT)"/fp32-rev3-gate-array2
 
 SILU_OUT ?= build/verification/silu
 .PHONY: check-silu check-silu-host silicon-test
-check-silu: ## Bound SiLU over [-10,10] and replay the revised segment through the RTL
+check-silu: ## Bound SiLU error on [-10,10] and check the RTL against reference values
 	python3 -B verification/system/check_silu.py "$(SILU_OUT)"
 	iverilog -g2012 -s silu_tb -o "$(SILU_OUT)/sim" hardware/ip/accelerator/core/fp32_epilogue.sv verification/sim/silu_tb.sv
 	cd "$(SILU_OUT)" && vvp ./sim
@@ -181,10 +181,10 @@ verify-array: sim-array ## Compare paired and serial results and activity at RTL
 
 REVIEW_OUT ?= $(PROFILE2_BUILD)/qualification
 .PHONY: restore-layout candidate-check legacy-candidate-check
-restore-layout: reproduce-synth ## Prepare fresh library views and verify the archived P4 layout
+restore-layout: reproduce-synth ## Prepare library views and restore the submitted chip layout
 	python3 -B verification/physical/release.py --archive "$(RELEASE_ARCHIVE)" --restore "$(PROFILE2_BUILD)"
 
-candidate-check: check-release power-check ## Match P4 RTL, synthesis, route, GDS and saved power cases
+candidate-check: check-release power-check ## Verify the submitted design from RTL through GDS and check saved power cases
 	python3 -B verification/physical/release.py --build "$(PROFILE2_BUILD)" --layout "$(PROFILE2_LAYOUT)"
 
 legacy-candidate-check: legacy-input # Historical two-group board evidence only

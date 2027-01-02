@@ -20,7 +20,7 @@
     <text x="1048" y="102" class="column" text-anchor="end">TOTAL</text>
   </g>
 
-  <!-- One unit per ms. Each segment is cycles × 22 / 25,000, from examples/measure.py. -->
+  <!-- One unit per ms. Each segment is cycles × 22 / 25,000, from research/speech/explore.py. -->
   <g transform="translate(205 119)">
     <path stroke="#c7cabc" d="M0 0V193M100 0V193M200 0V193M300 0V193M400 0V193M500 0V193M600 0V193M700 0V193"/>
     <g fill="#b1381c">

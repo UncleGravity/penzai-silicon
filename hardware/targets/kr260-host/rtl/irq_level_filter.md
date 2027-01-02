@@ -1,6 +1,6 @@
 # Standalone IRQ filter
 
-The [P4 polling bridge](../README.md) leaves this circuit disconnected. The carrier isolates IRQ from the ribbon and the FPGA drives AB14 low. These tests cover the [filter](irq_level_filter.sv) in isolation.
+The [KR260 bridge](../README.md#polling-and-reset) polls for responses and leaves this circuit disconnected. The carrier isolates IRQ from the ribbon and the FPGA drives AB14 low. These tests cover the [filter](irq_level_filter.sv) in isolation.
 
 Two synchronizer registers feed a consecutive-sample counter. Both transitions require `STABLE_SAMPLES` matching samples. The default of three adds 40–50 ns from an input transition to notification at 100 MHz. Active-low synchronous reset clears the synchronizer, counter and output and requires a running clock.
 

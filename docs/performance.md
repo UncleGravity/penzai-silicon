@@ -20,7 +20,7 @@ use `cli/shohin info` and replace `python3` with `uv run --locked python`.
 | 1 | 666 | 673 | 1.1% more | 1,001 → 1,009 |
 | 16 | 5,856 | 4,545 | 22.4% fewer | 3,941 → 4,009 |
 
-With 128 inputs per row and Q2 weights, the full 16-column panel can
+With 128 inputs per row and ternary (`q2`) weights, the full 16-column panel can
 [process two rows together](../hardware/ip/accelerator/core/fp32_matmul_engine.sv).
 A single row gains nothing. The script checks every useful output against
 an independent integer product and verifies that the extra column is zero.
@@ -33,7 +33,7 @@ an independent integer product and verifies that the extra column is zero.
 | How do formats compare? | [`python3 examples/quantization.py`](../examples/quantization.py) | Five format costs and a separate Q2 numerical check |
 | What changes between prefill and decode? | [`python3 examples/transformer.py`](../examples/transformer.py) | Seven projections of a decoder block with 8 or 2 KV heads |
 
-For scheduling checks, use the Accord shell to
+For scheduling checks, use [`nix develop .#accord`](workspace.md#build-the-runtime) to
 [choose a tile under a transfer budget](../verification/benchmarks/tiling/README.md#choose-a-tile-under-a-transfer-budget).
 
 ## Measure a new shape
@@ -70,7 +70,7 @@ a compute cycle when it issues a MAC, scale or activation operation. Other
 active cycles count as waits, including internal loads and stores. These
 counts cannot tell you how long the host spent sending data.
 
-Use an unprofiled batch for budgets. For `Matmul(76, 176, 704)`, reading
+Use an unprofiled batch for budgets. For `Matmul(m=76, n=176, k=704)`, reading
 counters after each of 96 tiles raises traffic from 477,196 to 481,516
 bytes. Only the unprofiled run fits a 480,000-byte budget.
 
@@ -99,10 +99,10 @@ Captures can contain private audio and model data.
 | Change | Why to measure it |
 | --- | --- |
 | Cross a multiple of 16 columns | A partial panel runs one row at a time. Fusing an activation also disables pairing. |
-| Cross a scale group | K rounds up to 128 for Q1, 64 for Q2, 32 for Q4, Q8 and the batch Sherry fixture. Check `padded_k`. |
+| Cross a scale group | The benchmark pads K to a multiple of 128 for `q1`, 64 for `q2` and 32 for `q4`, `q8` and `sherry`. Check `padded_k`. |
 | Change scale values | The [tiler](../runtime/core/asic_tiler.cpp) skips identical scale uploads. Recheck with actual data for varying scales. |
 | Move more results to the host | The [link](spec/physical-link.md) takes four bytes in and returns one byte per transfer. Compare each direction. |
-| Reuse resident tensors or overlap transfers | Independent projections no longer model that schedule. Measure the actual sequence. Keep hardware on wait-first. |
+| Reuse resident tensors or overlap transfers | Independent projections no longer model that schedule. Measure the actual sequence. On the carrier, [wait for each tile to finish](project-status.md#first-power-up) before uploading the next weights. |
 
 Read [how to interpret timings](cli.md#interpreting-results) before
 comparing batch and standalone runs. The `chip` backend resets real

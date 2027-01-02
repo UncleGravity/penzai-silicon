@@ -46,7 +46,7 @@ Run `make pcb-power-replay` to sweep the four combinations of independent DC end
   The standard sweep assumes one regulator responds immediately. With
   hypothetical 10 and 35 µs delays and stacked tolerances, the tracking
   comparator crossed its trip point by 10.94 mV for a 12.55 µs excursion.
-  The [feedback check](../../../verification/boards/power/README.md) predicts repeated restarts there. A 33 nF C19 trial still cycles for a 15/40 µs pair. Keep 10 nF pending actual delay measurements. Test both fault directions before fitting silicon.
+  The [feedback check](../../../verification/boards/power/README.md) predicts repeated restarts there. Keep C19 at 10 nF until you measure the delays. Increasing it to 33 nF still produces repeated starts at 15/40 µs. Test both fault directions before fitting silicon.
 - **Step the loads independently.** Check oscillation, settling and rail
   interaction. Probe raw VBUS at J2 and protected V5 at TP1. Measure U3 temperature under load.
   The capacitor model estimates 25.85 µF effective per rail. Mounted
@@ -61,4 +61,4 @@ Sense OUTS at C20 and C26 with separate short traces. Keep each regulator’s fo
 
 ## Parts
 
-The [BOM](bom.csv) covers 281 parts per carrier. The [assembly checklist](assembly.md) covers 276 factory placements across 71 codes. For hand-fit U11, use the matching alternate stencil, BOM and placements. Install and inspect U11 before power. Check the [2.2 kΩ arrays](https://www.lcsc.com/product-detail/C414595.html) against the quoted minimum and feeder allowance. Hand-fit four [Würth 61301221021](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61301221021/4846845) and one [Würth 61204021621](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61204021621/4846944) per board. The 14 bare test pads need no parts. Stock is unreserved. Recheck availability, the [socket](https://jlcpcb.com/partdetail/C19089262), assembly minimums, the USB shell process and orientation at quoting.
+The [BOM](bom.csv) covers 281 parts per carrier. The [assembly checklist](assembly.md) covers 276 factory placements across 71 codes. For hand-fit U11, use the matching alternate stencil, BOM and placements. Install and inspect U11 before power. Check the [2.2 kΩ arrays](https://www.lcsc.com/product-detail/C414595.html) against the quoted minimum and feeder allowance. Hand-fit four [Würth 61301221021](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61301221021/4846845) and one [Würth 61204021621](https://www.digikey.com/en/products/detail/w%C3%BCrth-elektronik/61204021621/4846944) per board. The 14 bare test pads need no parts. Confirm availability, the [socket](https://jlcpcb.com/partdetail/C19089262), assembly minimums, the USB shell process and orientation at quoting.

@@ -1,22 +1,22 @@
 # Optional inputs
 
-Keep private files at their own paths or in the ignored `artifacts/` directory. Write generated results to `build/`. The [digital tests](workspace.md) run without these inputs.
+The [digital tests](workspace.md) and [research examples](../research/README.md) run from a public checkout. Some hardware studies need local files at the paths below. Git ignores `artifacts/` for inputs and `build/` for results.
 
 ## Populated PCB fit
 
-Restore the two Würth header models from the [part inventory](../hardware/boards/shared/references/parts/README.md). Install the [AMD KR260 A02 STEP](../hardware/boards/shared/references/mechanical/kr260-mechanics.json) at `artifacts/boards/KR260-A02.stp` and the [Run 2 half-slot native board](../hardware/boards/shared/references/cob/README.md) at `artifacts/boards/mezzanine-1x0p5.kicad_pcb`.
+Obtain the two Würth header models listed in the [part inventory](../hardware/boards/shared/references/parts/README.md). Install the [AMD KR260 A02 STEP](../hardware/boards/shared/references/mechanical/kr260-mechanics.json) at `artifacts/boards/KR260-A02.stp` and the [Run 2 half-slot native board](../hardware/boards/shared/references/cob/README.md) at `artifacts/boards/mezzanine-1x0p5.kicad_pcb`.
 
 ```sh
 make pcb-models PCB_VENDOR_DIR=/path/to/downloaded/models
 make pcb-fit
 ```
 
-The full [P4 replay](../verification/boards/README.md#reproducing-the-lab-studies) requires macOS with KiCad 10, FreeCAD and the local fit archives. Results go to `build/boards/shohin/fit/`.
+The assembly fit check requires macOS, KiCad 10, FreeCAD and two [local fit archives](../verification/boards/README.md#reproducing-the-lab-studies). Results go to `build/boards/shohin/fit/`.
 
 ## Model experiments
 
-The [research examples](../research/README.md) generate their own data.
-Pass your own model packages and manifests directly to [the CLI](cli.md#evaluate-local-data).
+Pass local model directories and a labeled CSV directly to [the CLI](cli.md#evaluate-local-data).
+You only need the files below to repeat specific published comparisons.
 
 | Reproduction | Inputs outside Git |
 | --- | --- |

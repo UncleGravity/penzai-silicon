@@ -95,7 +95,7 @@ shohin bench ffn --frames 4 --backend rtl --profile
 shohin diagnose --backend rtl --paired --march
 ```
 
-The matmul kernel accepts `q1`, `q2`, `sherry`, `q4` and `q8`. `--overlap` compares an alternative upload schedule in simulation. The FFN kernel measures two projections that [reuse host buffers](inference.md#when-a-buffer-can-be-reused). See [first silicon](../verification/silicon/README.md) for memory tests.
+Choose `q1` for binary weights, `q2` for ternary, `sherry` for sparse ternary, `q4` for INT4 or `q8` for INT8. `--overlap` compares an alternative upload schedule in simulation. The FFN kernel measures two projections that [reuse host buffers](inference.md#when-a-buffer-can-be-reused). See [first silicon](../verification/silicon/README.md) for memory tests.
 
 ## Batch measurements
 
@@ -138,15 +138,20 @@ batch, it [adds transfers](performance.md#find-where-cycles-go). Compare the
 
 ## KR260
 
-Start with the [P4 bring-up procedure](../hardware/boards/shohin/host.md) and the [bridge profiles](../hardware/targets/kr260-host/README.md). Keep the board disarmed during image changes. Check the loaded image and use the 12.5 MHz bring-up profile first. A successful `info` command only establishes which backends were compiled. The bridge ID is the same across profiles, including an older incompatible board. Verify the firmware separately before opening the device.
+Follow the [bench procedure](../hardware/boards/shohin/host.md#bench-checks).
+Start with the [12.5 MHz image](../hardware/targets/kr260-host/README.md#programming-images)
+and keep the bridge disarmed during image changes. Verify the loaded
+firmware before accessing the chip. The bridge ID is shared with the
+incompatible single-supply fixture. `shohin info` lists compiled backends
+without checking the FPGA.
 
-Use a checkout on the KR260 or set `SHOHIN_REMOTE_DIR` on your laptop to the path of a prepared checkout there (default `/opt/shohin`). [Build without Verilator](../verification/silicon/README.md#on-the-bench) on the board. Native benchmarks and diagnostics need only the workers, launcher and standard-library Python. Model runs also need uv, a writable environment and the model files.
+[Prepare a checkout](../verification/silicon/README.md#on-the-bench) on the KR260. To run commands remotely, set `SHOHIN_REMOTE_DIR` on your laptop to the checkout path on the board (default `/opt/shohin`). Build without Verilator on the board. Native benchmarks and diagnostics need only the workers, launcher and standard-library Python. Model runs also need uv, a writable environment and the model files.
 
 ```sh
 shohin info --board ubuntu@kria
 ```
 
-`--board HOST` runs the command over SSH. All input, report and capture paths refer to the remote machine. `SHOHIN_SSH_IDENTITY` selects an optional SSH key. `BOARD` supplies a default host only for an explicit `--backend chip`. The CLI never changes the FPGA image. The chip driver accesses the bridge at `0xA0010000` and needs permission to open `/dev/mem`. The diagnostic resets the chip and overwrites SRAM.
+Replace `ubuntu@kria` with the SSH destination of your KR260. `--board HOST` runs the command there. All input, report and capture paths refer to the remote machine. `SHOHIN_SSH_IDENTITY` selects an optional SSH key. `BOARD` supplies a default host only for an explicit `--backend chip`. The CLI never changes the FPGA image. The chip driver accesses the bridge at `0xA0010000` and needs permission to open `/dev/mem`. The diagnostic resets the chip and overwrites SRAM.
 
 ## Optional ggml plugin
 

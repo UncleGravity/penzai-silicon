@@ -1,10 +1,12 @@
 # Shohin pin timing and reset
 
-The [Rev 3 command and numerical specification](fp32-block-matmul.md) defines framing, CRC-32C, allowed transfers and errors. The [host guide](../../hardware/targets/kr260-host/README.md) identifies the compatible polling image. This document describes the transfer at the package pins.
+The [KR260 bridge](../../hardware/targets/kr260-host/README.md) sends 32 bits
+to Shohin and receives 8 bits per transfer. The [command specification](fp32-block-matmul.md)
+defines framing, CRC-32C and error handling.
 
 ## Module front end
 
-One forward transfer carries a 32-bit word. One return transfer carries a byte. A transfer occurs on a rising link clock edge with both READY and VALID asserted for that direction. Hold the payload stable across stalls. The [front end](../../hardware/ip/accelerator/platform/link_frontend.sv) has a two-word ingress queue. Each pin feeds one input register. The second register holds a stalled word. Closing ingress accounts for the last registered READY grant.
+In either direction, a transfer occurs on a rising link clock edge with both READY and VALID asserted for that direction. Hold the payload stable across stalls. The [front end](../../hardware/ip/accelerator/platform/link_frontend.sv) has a two-word ingress queue. Each pin feeds one input register. The second register holds a stalled word. Closing ingress accounts for the last registered READY grant.
 
 The bridge can queue words before the chip accepts them. Verify the chip's CRC-protected `ACCEPT` before sending a `WRITE` or `RUN` payload. A successful `RUN` acknowledges launch. Check [completion](fp32-block-matmul.md#completion) with `WAIT` or `STATS` before using results. Reset invalidates partial frames and outstanding jobs.
 
@@ -12,7 +14,7 @@ The bridge can queue words before the chip accepts them. Verify the chip's CRC-p
 
 A 100 MHz source drives both [bridge profiles](../../hardware/boards/shohin/host.md#link-timing).
 The 12.5 MHz bring-up clock is high for 43 ns and low for 37 ns. The
-centered 25 MHz clock is high for 23.5 ns and low for 16.5 ns. Both
+25 MHz clock is high for 23.5 ns and low for 16.5 ns. Both
 sample returns at +7.5 ns relative to the FPGA base phase. All four write
 bytes must arrive before the same package capture edge despite their
 staggered launches.
@@ -30,16 +32,15 @@ The ASIC drives READY, VALID, IRQ and the dedicated return byte during powered r
 
 ## Timing evidence
 
-Run extracted timing on the selected layout, then combine the board channels with the matching Vivado implementation. Review startup separately from steady transfers. An internal timing pass alone cannot qualify the carrier. See [current evidence](../project-status.md).
+Run extracted timing on the selected layout, then combine the board channels with the matching Vivado implementation. Review startup separately from steady transfers. An internal timing pass alone cannot qualify the carrier. See [engineering limits](../project-status.md).
 
 ## Connecting multiple chips
 
-Every matrix chip must support independent V3 transactions and continue an
-accepted RUN while the host services another chip. One FPGA can assign each
-chip a set of output columns, upload its operands and read back its results.
-Each chip owns its scratchpad and one outstanding command. A future carrier
-supplies target selection outside the packages. This topology uses the
-existing single-chip pin map and the same V3 frames for each slot.
+The [Shohin carrier](../../hardware/boards/shohin/README.md) holds one chip.
+A board with several chips needs an external selector. One FPGA can split
+output columns across the chips, upload operands and read back results.
+Each chip owns its scratchpad and can run one job while the host talks to
+another chip. Address one slot at a time using the [standard commands](fp32-block-matmul.md).
 
 | Signal group | Array carrier connection |
 |---|---|
@@ -49,7 +50,7 @@ existing single-chip pin map and the same V3 frames for each slot.
 | `h2c_ready`, `c2h_valid`, `c2h_data[7:0]` | Route separate chip outputs into a mux or separately enabled external buffers. Return only the selected target's signals. Force ready/valid inactive when no target is selected. |
 | `irq` | Mux the selected IRQ or sample each chip separately. Each push-pull output needs a distinct input or isolating buffer. Pending work can also be serviced by polling selected targets. |
 
-The reserved SPI chip-select input leaves the return drivers active. In the full
-development shell, `make sim-array` tests an ideal selector with 2, 4 and 8
-powered RTL targets. A physical array still needs branch, turnaround, skew and
-power qualification on its own carrier.
+The reserved SPI chip-select input leaves the return drivers active.
+In the [physical shell](../../nix/README.md), `make sim-array` tests an ideal
+selector with 2, 4 and 8 powered RTL targets. Check branch loading,
+turnaround, skew and power separately on any multi-chip board.

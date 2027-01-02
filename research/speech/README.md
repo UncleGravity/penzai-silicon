@@ -1,15 +1,16 @@
 # Comparing speech encoders
 
-How much does the shape of a feed-forward block matter if we keep its weight
-count fixed? These three designs each use **5,406,720 weights**. At 28 frames,
-192 → 640 takes **9% less time** than 160 → 768 in RTL simulation.
+Each feed-forward block expands the encoder width to a hidden width
+and projects back. The three designs below use **5,406,720 ternary
+weights** each across 22 blocks. At 28 frames, the matrix products for
+192 → 640 take **9% less time** than for 160 → 768 in RTL simulation.
 
 ![Simulated time for 22 expansion and contraction pairs. Width 192 with hidden width 640 takes 597.5 ms, 128 with 960 takes 641.4 ms, and 160 with 768 takes 657.0 ms.](../../docs/diagrams/architecture-search.svg)
 
-Shohin rounds the input width of a ternary matrix up to a multiple of 64.
-The first and last designs both process 192 inputs per frame. The first
-only produces 640 outputs, saving 60.4 ms across 22 expansions. Its
-contractions take 1.0 ms longer.
+The runtime pads ternary (`q2`) input widths to multiples of 64. The
+160 → 768 and 192 → 640 expansions therefore both process 192 inputs per
+frame. Producing 640 outputs instead of 768 saves 60.4 ms across 22
+expansions. Projecting back takes 1.0 ms longer.
 
 ## Run the sweep
 
@@ -24,9 +25,9 @@ python3 research/speech/explore.py --frames 14 --pairs 22 --format q2 \
 ```
 
 The [default sweep](explore.py) compares 20 candidates at 28 frames and
-22 pairs per clip. One pair expands the encoder width to a hidden width and
-projects it back. Among the three equal-weight designs, 128 → 960 transfers the fewest
-bytes but takes 43.8 ms longer than 192 → 640.
+22 expansion/contraction pairs per clip. Among the three equal-weight
+designs, 128 → 960 transfers the fewest bytes but takes 43.8 ms longer
+than 192 → 640.
 
 | Width → hidden → width | Weights | Tiles | Wire bytes | Cycles | At 25 MHz |
 |---|---:|---:|---:|---:|---:|

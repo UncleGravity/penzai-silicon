@@ -7,6 +7,10 @@ board or model files.
 
 ## Choose a test
 
+Use the core shell for hardware logic tests and the Accord shell for
+inference. For Python unit tests alone, run `nix develop .#core --command make test-unit`.
+The tests use NumPy and `hashlib.file_digest` (Python 3.11 or later).
+
 | What changed? | Start here | What a pass means |
 | --- | --- | --- |
 | Arithmetic, packing or commands | `make test-fp32` | The Verilated endpoint returns the expected bytes for all five formats, epilogue, CRC and fault cases |
@@ -26,7 +30,7 @@ Run `make stress` before a release or after changes to memory scheduling. It exp
 
 Start with [one tile](../examples/matmul.py). The [endpoint driver](sim/test_fp32_endpoint.py) exercises the same example over the wire. For an engine failure, isolate a seed with `python3 verification/sim/test_fp32_engine.py --seeds 803`. Reduce the failure to the first mismatching word, record its inputs and expected bytes, and keep that case in the cheapest test that catches it.
 
-The [bench executable](silicon/diagnose.cpp) sends identical jobs to the CPU, RTL and eventually silicon. Its three-row tile checks all 48 results. On RTL it also checks that pairing rows cuts SRAM accesses from 915 to 643. Measure [model quality](../research/README.md) separately from bit-exact correctness.
+The [diagnostic](silicon/diagnose.cpp) uses the same jobs for the CPU reference, RTL simulator and physical chip. Its three-row tile checks all 48 results. On RTL it also checks that pairing rows cuts SRAM accesses from 915 to 643. Measure [model quality](../research/README.md) separately from bit-exact correctness.
 
 ## What the proofs cover
 
@@ -38,7 +42,7 @@ The [bench executable](silicon/diagnose.cpp) sends identical jobs to the CPU, RT
 
 Run `nix develop .#accord --command make accord-quick` for a CPU/RTL comparison and Lean schedule checks. The [full suite](accord/README.md#try-it) adds hardware proofs and two-layer handoffs. These checks run separately from the portable suite.
 
-[Compare tile sizes](benchmarks/tiling/README.md) without model files. With the private exports, [check speech decisions](../research/speech/conformer/README.md) or [replay Bonsai projections](benchmarks/bonsai/README.md).
+[Compare tile sizes](benchmarks/tiling/README.md) without model files. The [speech study](../research/speech/conformer/README.md) needs private exports and recordings. [Bonsai replay](benchmarks/bonsai/README.md) needs local weights and captured tensors.
 
 ## Powered and routed tests
 
@@ -53,11 +57,11 @@ Use the [physical shell](../nix/README.md) and pinned PDK for powered tests. Gat
 | `make verify-bridge` | KR260 AXI replay at 25 and 12.5 MHz, five-format accumulation and startup interruptions |
 | `make verify-startup` | Random boots, powered RTL and gate resets, plus full-rate transaction interruptions |
 | `make review-gates` | Gate simulation, both bridge suites, equivalence and stopped-clock checks |
-| `make candidate-check` | Match the checkout, synthesized netlist, routed views, upload file and saved P4 power cases |
+| `make candidate-check` | Match the source, synthesized netlist, routed views, submitted layout and saved power cases to the manufacturing record |
 | `make power-check` | Check the 26 saved cases and the three expected excursions, including local evidence when available |
 | `make power-smoke` or `make power-full` | Regenerate the limiting pair or all 26 cases using private [solver inputs](electrical/power/README.md) |
 
-To reuse the archived route, follow the [restore procedure](../hardware/targets/gf180-asic/README.md#choose-a-layout) with the private manufacturing bundle. The [physical review](physical/README.md) covers layout integrity. A powered simulation rebuilds the simulator for each configuration and records the compiled netlist digest. The P4 [host profiles](../hardware/targets/kr260-host/README.md) use four launch groups at both rates.
+To reuse the archived route, follow the [restore procedure](../hardware/targets/gf180-asic/README.md#choose-a-layout) with the private manufacturing bundle. The [physical review](physical/README.md) covers layout integrity. A powered simulation rebuilds the simulator for each configuration and records the compiled netlist digest. Both [KR260 profiles](../hardware/targets/kr260-host/README.md) launch the four bytes of each 32-bit write at different times within one link clock period.
 
 ## What still needs hardware
 

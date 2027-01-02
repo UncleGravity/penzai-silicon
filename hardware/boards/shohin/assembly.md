@@ -4,7 +4,7 @@ The 100 × 100 mm carrier takes **281 parts**. The [design BOM](bom.csv) include
 
 ## Local manufacturing files
 
-From the project root, generate **one** package. Use its `shohin-fab.zip`, `shohin-bom.csv` and `shohin-cpl.csv` together. Verify with `shasum -a 256 -c SHA256SUMS` inside the chosen directory. Each package includes `REVIEW.md`, `orientation.csv` and `hand-fit.csv`. No files are uploaded.
+From the repository root, generate **one** package. Use its `shohin-fab.zip`, `shohin-bom.csv` and `shohin-cpl.csv` together. Verify with `shasum -a 256 -c SHA256SUMS` inside the chosen directory. Each package includes `REVIEW.md`, `orientation.csv` and `hand-fit.csv`. No files are uploaded.
 
 | Command | Factory placements / codes | Fit by hand | Under `build/boards/shohin/` |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Use `make pcb-stock BOARDS=3` for a separate online inventory check. Add `HAND_F
 | Handling | Use [Standard PCBA](https://jlcpcb.com/capabilities/pcb-assembly-capabilities) with [fabricator-added rails, optical marks and tooling holes](https://jlcpcb.com/help/article/pcb-panelization). Request at least 5 mm rails along the top and bottom. Keep tabs off J2 and SW1. Return clean edges before the Pmods are fitted. The mounting holes and test pads serve other purposes. |
 | Fine pitch | Confirm the [fabricator accepts](https://jlcpcb.com/capabilities/pcb-capabilities) the 0.20 × 0.70 mm lands on J1 and 0.20 × 0.60 mm lands on U1. These are narrower than its generic 0.25 mm pad guidance. Keep the 0.15 mm mask webs and tent the vias on both faces. Check the stencil at J1 and the split exposed-pad apertures on U1, U7 and U8. |
 | USB-C | Include J2 in top assembly even though it has through-hole tabs. Confirm all four plated shell slots will be soldered. Their 0.15 mm nominal annular ring is at the multilayer minimum. Check wetting on the component side. |
-| Pmods | Ask for **1.02 ±0.05 mm finished diameter** on the 48 round solder holes at J3–J6 per [Würth](https://www.we-online.com/components/products/datasheet/61301221021.pdf). [General plated-hole tolerance](https://jlcpcb.com/capabilities/pcb-capabilities) is wider. Confirm the tighter tolerance for all 48 soldered holes before ordering. These headers are soldered. Review actual fit if the tighter tolerance is unavailable. |
+| Pmods | Ask for **1.02 ±0.05 mm finished diameter** on the 48 round solder holes at J3–J6 per [Würth](https://www.we-online.com/components/products/datasheet/61301221021.pdf). [General plated-hole tolerance](https://jlcpcb.com/capabilities/pcb-capabilities) is wider. Confirm the tighter tolerance or check actual fit before ordering. |
 | Orientation | Compare body markings and actual pads in the [assembly preview](https://jlcpcb.com/help/article/pcb-assembly-faqs-part-2). With Pmods up, J1, U1 and U7 pin 1 face lower right, U8 and U11 upper left, U12–U16 upper right and U17–U18 lower left. D5 cathode faces down. Check J2 opens left and SW1 terminal 1 is up. |
 
 ## Hand assembly and first power

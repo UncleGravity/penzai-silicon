@@ -1,6 +1,6 @@
 # First-silicon diagnostic
 
-Run one executable against the CPU reference and the accelerator RTL before trying hardware. Run from the repository root.
+From the repository root, run the diagnostic on the CPU reference and simulated accelerator before trying hardware.
 
 ```sh
 nix develop .#core --command make silicon-test
@@ -29,7 +29,11 @@ The command prints a short summary. Pass `--json` for one JSON record with `"pas
 
 ## On the bench
 
-**A real run resets the endpoint and overwrites all scratchpad memory.** Check the [P4 bond map and assembly](../../hardware/boards/shohin/assembly.md#hand-assembly-and-first-power) and use the [P4 firmware](../../hardware/targets/kr260-host/README.md#programming-images). Never power P4 from the single-supply fixture. The diagnostic cannot verify the physical switch, program the FPGA or set a safe voltage or clock.
+**Running on hardware resets the chip and overwrites all scratchpad memory.**
+Check the [bond map and assembly](../../hardware/boards/shohin/assembly.md#hand-assembly-and-first-power)
+and load the [KR260 bring-up image](../../hardware/targets/kr260-host/README.md#programming-images).
+Never power Shohin from the single-supply fixture. The diagnostic cannot
+verify the physical switch, program the FPGA or set a safe voltage or clock.
 
 Build on the KR260 in the same checkout. These commands compile the executable without touching the board registers.
 
@@ -40,4 +44,4 @@ cmake --build build/runtime --parallel 2
 
 Only select `--backend chip` with exclusive access and verified power, isolation and reset sequencing. Start at a measured 12.5 MHz with single rows. Enable `--paired` separately after confirming stable operation.
 
-The [hardware driver](../../runtime/drivers/asic_kr260.cpp) verifies link status and software disarm on successful completion. A bus error can bypass cleanup and the JSON report. Follow the [P4 shutdown and recovery sequence](../../hardware/boards/shohin/host.md#bench-checks). After a failure or interruption, keep SW1 OFF until you have cleared any pending ARM request and verified isolation. USB still powers AUX.
+The [hardware driver](../../runtime/drivers/asic_kr260.cpp) verifies link status and software disarm on successful completion. A bus error can bypass cleanup and the JSON report. Follow the [shutdown and recovery sequence](../../hardware/boards/shohin/host.md#bench-checks). After a failure or interruption, keep SW1 OFF until you have cleared any pending ARM request and verified isolation. USB still powers AUX.
